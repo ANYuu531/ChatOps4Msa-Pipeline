@@ -162,6 +162,101 @@ final class CalibrationSupport {
         return p;
     }
 
+    /**
+     * A setting as the bot would run with it: {@code application.properties}, else the committed
+     * template (a machine's own file can predate a setting — the refiner's band, say — and the
+     * experiment must not silently run without it), else the default.
+     */
+    static String setting(Properties p, String key, String fallback) {
+        String v = p.getProperty(key);
+        if (v != null && !v.isBlank()) return v.trim();
+        Properties template = new Properties();
+        Path file = Path.of("src/main/resources/application-template.properties");
+        if (Files.exists(file)) {
+            try (FileInputStream in = new FileInputStream(file.toFile())) {
+                template.load(in);
+            } catch (Exception ignored) {
+                // no template is the same as no setting
+            }
+        }
+        v = template.getProperty(key);
+        return v == null || v.isBlank() ? fallback : v.trim();
+    }
+
+    /** The refiner with the configured band, or {@code null} when {@code dependency.qa.question-refiner} is off. */
+    static QuestionRefiner refinerOrNull(Properties p, SemanticRouter router, SemanticRouter.Embedder embedder, QuestionRefiner.Chat chat) {
+        if (!Boolean.parseBoolean(setting(p, "dependency.qa.question-refiner", "true"))) return null;
+        return new QuestionRefiner(router, embedder, chat,
+                Double.parseDouble(setting(p, "dependency.qa.refiner.band.score", "0")),
+                Double.parseDouble(setting(p, "dependency.qa.refiner.band.lead", "0")));
+    }
+
+    static String refinerSettings(Properties p) {
+        return "question-refiner=" + setting(p, "dependency.qa.question-refiner", "true")
+                + ", band " + setting(p, "dependency.qa.refiner.band.score", "0") + "/" + setting(p, "dependency.qa.refiner.band.lead", "0");
+    }
+
+    // ---------- production's routing step ----------
+
+    /**
+     * What {@link ReportQaService#respond} decides for the first message of a thread (no
+     * partial graph before it, no edit open): the thresholds' route, then the rewording of
+     * an unsure question or the second opinion on a marginal one.
+     */
+    static final class Routing {
+        /** The thresholds alone. */
+        final SemanticRouter.Decision router;
+        /** What answers when {@link #byRouter()}: the rerouted rewording when one was accepted, else {@link #router}. */
+        final SemanticRouter.Decision decision;
+        /** The rewording tried on an unsure question; {@code null} when the step did not run. */
+        final QuestionRefiner.Result refined;
+        /** The second opinion on a marginal route; {@code null} when the route was not marginal. */
+        final QuestionRefiner.Opinion opinion;
+
+        Routing(SemanticRouter.Decision router, SemanticRouter.Decision decision, QuestionRefiner.Result refined, QuestionRefiner.Opinion opinion) {
+            this.router = router;
+            this.decision = decision;
+            this.refined = refined;
+            this.opinion = opinion;
+        }
+
+        boolean overruled() {
+            return opinion != null && opinion.verdict == QuestionRefiner.Verdict.DISAGREE;
+        }
+
+        /** The router's queries are run; otherwise the planner is asked. */
+        boolean byRouter() {
+            return decision != null && decision.confident && !overruled();
+        }
+
+        boolean rewritten() {
+            return refined != null && refined.accepted;
+        }
+
+        /** One line for a report: what the step did to this question. */
+        String describe() {
+            if (rewritten()) return "rewritten: \"" + refined.rewrite + "\" → " + decision;
+            if (refined != null) return "rewording rejected (" + refined.reason + ") → planner";
+            if (opinion != null) return "second opinion " + opinion.verdict + (overruled() ? " → planner" : " → route stands");
+            return byRouter() ? "untouched (confident, outside the band)" : "untouched (the step does not apply) → planner";
+        }
+    }
+
+    /** @param refiner {@code null} for the pipeline as it was before the refiner */
+    static Routing routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
+                                       List<DependencyGraph.Node> mentioned) {
+        double[] routingVector = rawVector == null ? null : router.routingVector(question, rawVector, mentioned);
+        SemanticRouter.Decision routed = routingVector == null ? null : router.route(routingVector, question, mentioned);
+        if (refiner != null && QuestionRefiner.applies(routed, routingVector)) {
+            QuestionRefiner.Result refined = refiner.refine(question, routingVector, mentioned);
+            return new Routing(routed, refined.accepted ? refined.rerouted : routed, refined, null);
+        }
+        if (refiner != null && routed != null && refiner.marginal(routed)) {
+            return new Routing(routed, routed, null, refiner.secondOpinion(question, routingVector, mentioned, routed));
+        }
+        return new Routing(routed, routed, null, null);
+    }
+
     static String embeddingModel(Properties p) {
         return p.getProperty("openai.api.embedding-model", "text-embedding-3-small");
     }

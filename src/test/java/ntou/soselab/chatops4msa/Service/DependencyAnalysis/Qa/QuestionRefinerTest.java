@@ -269,6 +269,39 @@ public class QuestionRefinerTest {
         assertTrue(new QuestionRefiner(router, FAKE, says("{}"), 0.05, 0.05).marginal(justOverT));
     }
 
+    /** The routing step the experiments replay ({@link CalibrationSupport#routeLikeProduction}), before and after the refiner. */
+    @Test
+    void theExperimentsReplayRoutesAsTheThreadDoes() {
+        SemanticRouter router = strictRouter();
+        String unsure = "流量 沒跑到 的邊 哪些";
+        // Before the refiner: an unsure question is the planner's.
+        CalibrationSupport.Routing before = CalibrationSupport.routeLikeProduction(router, null, unsure, vec(unsure), List.of());
+        assertFalse(before.byRouter());
+        assertNull(before.refined);
+        // With it: an accepted rewording answers through the router, with the rewording's queries.
+        CalibrationSupport.Routing accepted = CalibrationSupport.routeLikeProduction(router,
+                new QuestionRefiner(router, FAKE, says("{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}")), unsure, vec(unsure), List.of());
+        assertTrue(accepted.byRouter() && accepted.rewritten(), accepted.describe());
+        assertEquals("uncovered", accepted.decision.intent);
+        assertFalse(accepted.router.confident);
+        // A rejected rewording leaves the question with the planner, as before.
+        CalibrationSupport.Routing rejected = CalibrationSupport.routeLikeProduction(router,
+                new QuestionRefiner(router, FAKE, says("{\"intent\": \"none\", \"rewrite\": \"\"}")), unsure, vec(unsure), List.of());
+        assertFalse(rejected.byRouter());
+        assertNotNull(rejected.refined);
+
+        // A confident route outside the band is not touched; inside it, a disagreeing second opinion hands it to the planner.
+        String exact = "哪些邊沒跑到？";
+        QuestionRefiner disagrees = new QuestionRefiner(router, FAKE, says("{\"intent\": \"observed-edges\", \"rewrite\": \"哪些邊有被觀測到？\"}"), 0.05, 0.05);
+        CalibrationSupport.Routing exempt = CalibrationSupport.routeLikeProduction(router, disagrees, exact, vec(exact), List.of());
+        assertTrue(exempt.byRouter() && exempt.opinion == null, exempt.describe());
+        SemanticRouter noExemption = new SemanticRouter(FAKE, 0.99, 0.0, 1.01);
+        CalibrationSupport.Routing overruled = CalibrationSupport.routeLikeProduction(noExemption,
+                new QuestionRefiner(noExemption, FAKE, says("{\"intent\": \"observed-edges\", \"rewrite\": \"哪些邊有被觀測到？\"}"), 0.05, 0.05),
+                exact, vec(exact), List.of());
+        assertTrue(overruled.router.confident && overruled.overruled() && !overruled.byRouter(), overruled.describe());
+    }
+
     @Test
     void secondOpinionAgreesDisagreesOrFails() {
         SemanticRouter router = strictRouter();

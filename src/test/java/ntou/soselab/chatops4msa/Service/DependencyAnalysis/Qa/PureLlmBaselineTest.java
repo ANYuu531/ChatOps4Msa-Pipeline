@@ -34,9 +34,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li><b>rag</b> — the passages production's retriever returns, and nothing else. The
  *       usual RAG baseline.</li>
  *   <li><b>depweaver</b> — production: the semantic router (or, when it is not confident,
- *       the query planner) turns the question into graph queries, the engine runs them,
- *       and the answer is written over their result plus the same passages.</li>
+ *       the question refiner and then the query planner) turns the question into graph
+ *       queries, the engine runs them, and the answer is written over their result plus
+ *       the same passages.</li>
  * </ol>
+ *
+ * <p>A fourth row, <b>depweaver-before</b>, is the third arm without the question refiner
+ * (router, else planner — the pipeline until 2026-11-12), answered in the same run so the
+ * two are compared on the same model and the same day: the refiner must not make the
+ * grounded arm worse.
  *
  * <p>Scoring is by code, not by taste: every question in {@code qa/answer-labels.tsv} has
  * a gold answer that is a set of nodes — what the graph query engine returns for the
@@ -174,14 +180,27 @@ public class PureLlmBaselineTest {
     @Test
     void compareAnUngroundedModelWithTheGroundedPipeline() throws Exception {
         String archivePath = System.getProperty("qa.archive", "");
-        Assumptions.assumeTrue(!archivePath.isBlank(), "pass -Dqa.archive=<dep-reports/…json> to run");
+        // -Dqa.archive.repo=owner/name: no archive file is left (they expire) — clone, run the static
+        // analysis and archive it the way a greenfield request does. The report the first arm reads is
+        // then the analysis summary, not the narrative the bot would have written.
+        String archiveRepo = System.getProperty("qa.archive.repo", "");
+        Assumptions.assumeTrue(!archivePath.isBlank() || !archiveRepo.isBlank(), "pass -Dqa.archive=<dep-reports/…json> or -Dqa.archive.repo=<owner/name> to run");
         Assumptions.assumeTrue("true".equals(System.getProperty("qa.baseline")), "pass -Dqa.baseline=true: this one calls the chat API");
 
         Properties props = CalibrationSupport.applicationProperties();
         ChatCompletions chat = ChatCompletions.fromOrNull(props);
         Assumptions.assumeTrue(chat != null, "no openai.api.key in src/main/resources/application.properties");
 
-        ReportArchive archive = ReportArchive.fromJson(new JSONObject(Files.readString(Path.of(archivePath))));
+        ReportArchive archive;
+        if (!archivePath.isBlank()) {
+            archive = ReportArchive.fromJson(new JSONObject(Files.readString(Path.of(archivePath))));
+        } else {
+            ReportQaService service = GraphEditLiveProbeTest.service(props, GraphEditLiveProbeTest.liveModel(
+                    props.getProperty("openai.api.url"), props.getProperty("openai.api.key"), props.getProperty("openai.api.model"),
+                    CalibrationSupport.embeddingModel(props)));
+            archive = GraphEditLiveProbeTest.archiveOf(service, archiveRepo, GraphEditLiveProbeTest.analyse(archiveRepo));
+            archivePath = "(built from a fresh clone of " + archiveRepo + ")";
+        }
         DependencyGraph graph = DependencyGraph.fromJson(archive.graphJson);
         List<String> ids = graph.getNodes().stream().map(n -> n.id).toList();
         assertTrue(!ids.isEmpty(), "the archive has no graph");
@@ -197,17 +216,32 @@ public class PureLlmBaselineTest {
         EmbeddingCache cache = new EmbeddingCache(CalibrationSupport.CACHE_FILE, CalibrationSupport.embeddingModel(props),
                 embeddings == null ? null : embeddings::embed);
         SemanticRouter router = new SemanticRouter(texts -> cache.embed(texts),
-                Double.parseDouble(props.getProperty("dependency.qa.router.threshold", "0.51")),
-                Double.parseDouble(props.getProperty("dependency.qa.router.margin", "0.10")),
-                Double.parseDouble(props.getProperty("dependency.qa.router.high", "0.80")));
-        int topK = Integer.parseInt(props.getProperty("dependency.qa.top-k", "16"));
+                Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.threshold", "0.51")),
+                Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.margin", "0.10")),
+                Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.high", "0.80")));
+        // The rewording and second-opinion step added on 2026-11-12, as the bot is configured to run it.
+        QuestionRefiner refiner = CalibrationSupport.refinerOrNull(props, router, cache, (system, user) -> {
+            try {
+                return chat.ask(system, user);
+            } catch (Exception e) {
+                System.out.println("[WARNING] refiner call failed: " + e.getMessage());
+                return null;
+            }
+        });
+        int topK = Integer.parseInt(CalibrationSupport.setting(props, "dependency.qa.top-k", "16"));
         GraphQueryPlanner planner = new GraphQueryPlanner(null);     // only its prompt is used here
         String qaPrompt = Files.readString(Path.of("src/main/resources/prompts/report_qa.txt"));
         String report = archive.report.length() > REPORT_CHARS ? archive.report.substring(0, REPORT_CHARS) : archive.report;
 
         StringBuilder md = new StringBuilder("# Pure LLM vs the grounded pipeline\n\n");
         md.append("- archive: `").append(archivePath).append("` (").append(archive.repoName).append(", ").append(archive.mode).append(")\n");
-        md.append("- model: `").append(chat.model()).append("`, temperature 0; ").append(rows.size()).append(" questions × 3 arms\n");
+        md.append("- model: `").append(chat.model()).append("`, temperature 0; ").append(rows.size()).append(" questions × 4 arms\n");
+        md.append("- routing: T/M/H ").append(CalibrationSupport.setting(props, "dependency.qa.router.threshold", "0.51")).append('/')
+                .append(CalibrationSupport.setting(props, "dependency.qa.router.margin", "0.10")).append('/')
+                .append(CalibrationSupport.setting(props, "dependency.qa.router.high", "0.80"))
+                .append("; ").append(CalibrationSupport.refinerSettings(props)).append('\n');
+        md.append("- `depweaver-before` is the pipeline as it was until 2026-11-12 (router, else planner); `depweaver` adds the question ")
+                .append("refiner. When both run the same queries the answer is the same call, asked once.\n");
         md.append("- gold answers: the graph query engine's own result for the labelled query\n");
         md.append("- report given to arm 1: ").append(report.length()).append(" of ").append(archive.report.length()).append(" characters\n\n");
 
@@ -215,6 +249,8 @@ public class PureLlmBaselineTest {
                 "named_beyond_question", "hit_precision", "recall", "f1", "off_graph", "off_graph_and_docs", "negative", "answer_chars"));
         StringBuilder detail = new StringBuilder();
         Map<String, List<Score>> byArm = new java.util.LinkedHashMap<>();
+        StringBuilder refinerTable = new StringBuilder("| question | router alone | what the refiner did | queries before | queries now |\n|---|---|---|---|---|\n");
+        int rewordingsTried = 0, rewordingsUsed = 0, secondOpinions = 0, overruled = 0, plansChanged = 0;
 
         for (String[] row : rows) {
             String question = row[1].trim();
@@ -231,23 +267,29 @@ public class PureLlmBaselineTest {
             StringBuilder rag = new StringBuilder();
             for (TextChunk c : passages) rag.append(c.render()).append("\n\n");
 
-            // arm 3 = production: route (or plan), run, then answer over the result.
+            // arms 3 and 4 = production before and after the refiner: route (or plan), run, then answer over the result.
             List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
-            SemanticRouter.Decision routed = vector == null ? null : router.routeQuestion(question, vector, mentioned);
-            List<GraphQuery> queries = List.of();
-            String planSource;
-            if (routed != null && routed.confident) {
-                queries = routed.queries;
-                planSource = "router " + routed;
-            } else {
-                String plan = chat.ask(planner.systemPrompt(graph, ReportQaService.plannerHints(archive, question, vector), ""), question);
-                queries = GraphQuery.parse(plan, graph);
-                planSource = "llm planner";
-            }
-            String queryResults = GraphQueryEngine.execute(graph, queries);
-            Set<String> plannedNodes = new LinkedHashSet<>();
-            for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
-            String context = ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);
+            CalibrationSupport.Routing before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
+            CalibrationSupport.Routing now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
+            // One planner call serves both arms: the prompt is the same whichever of them needs it.
+            List<GraphQuery> planned = before.byRouter() && now.byRouter() ? List.of()
+                    : GraphQuery.parse(chat.ask(planner.systemPrompt(graph, ReportQaService.plannerHints(archive, question, vector), ""), question), graph);
+            List<GraphQuery> queriesBefore = before.byRouter() ? before.decision.queries : planned;
+            List<GraphQuery> queries = now.byRouter() ? now.decision.queries : planned;
+            String planSourceBefore = before.byRouter() ? "router " + before.decision : "llm planner";
+            String planSource = now.byRouter() ? (now.rewritten() ? "router after rewrite \"" + now.refined.rewrite + "\" " : "router ") + now.decision
+                    + (now.opinion == null ? "" : ", second opinion " + now.opinion.verdict)
+                    : "llm planner" + (now.overruled() ? ", second opinion DISAGREE" : "");
+            boolean samePlan = queries.toString().equals(queriesBefore.toString());
+            if (now.refined != null) rewordingsTried++;
+            if (now.rewritten()) rewordingsUsed++;
+            if (now.opinion != null) secondOpinions++;
+            if (now.overruled()) overruled++;
+            if (!samePlan) plansChanged++;
+            refinerTable.append("| ").append(question).append(" | ").append(before.router == null ? "(no vector)" : before.router)
+                    .append(before.byRouter() ? "" : " (unsure)").append(" | ").append(now.describe()).append(" | ")
+                    .append(queriesBefore).append(" | ").append(samePlan ? "same" : "**" + queries + "**").append(" |\n");
+            String context = contextOf(archive, graph, question, vector, topK, queries);
             // What the arms can actually see: the narrative report AND every archived
             // passage (provenance tables, k8s inventories) — a name from the provenance appendix
             // is not invented just because the narrative never used it.
@@ -263,12 +305,16 @@ public class PureLlmBaselineTest {
                     "You answer questions about a microservice system from the report passages below. "
                             + "Answer in the language of the question. Do not invent services.\n\n# PASSAGES\n\n" + rag,
                     question));
-            answers.put("depweaver", chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + context, question));
+            String answerNow = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + context, question);
+            answers.put("depweaver-before", samePlan ? answerNow
+                    : chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, queriesBefore), question));
+            answers.put("depweaver", answerNow);
 
             detail.append("### ").append(question).append("\n\n");
             detail.append("- gold (").append(row[2].trim()).append("): ")
                     .append(gold.isEmpty() ? "(none — the graph's answer is \"nothing\"; scored right/wrong)" : gold).append('\n');
-            detail.append("- plan: ").append(planSource).append(" → ").append(queries).append("\n\n");
+            detail.append("- plan: ").append(planSource).append(" → ").append(queries).append('\n');
+            detail.append("- plan before the refiner: ").append(samePlan ? "the same queries" : planSourceBefore + " → " + queriesBefore).append("\n\n");
             for (Map.Entry<String, String> a : answers.entrySet()) {
                 Score s = score(a.getValue(), gold, ids, question, visible.toString());
                 byArm.computeIfAbsent(a.getKey(), k -> new ArrayList<>()).add(s);
@@ -307,12 +353,26 @@ public class PureLlmBaselineTest {
         }
         md.append("\n- chat calls: ").append(chat.calls()).append(" (").append(chat.promptTokens())
                 .append(" prompt + ").append(chat.completionTokens()).append(" completion tokens)\n");
+        md.append("\n## What the refiner changed\n\n");
+        md.append("Of ").append(rows.size()).append(" questions: a rewording was tried on ").append(rewordingsTried).append(" unsure ones and used on ")
+                .append(rewordingsUsed).append("; a second opinion was asked on ").append(secondOpinions).append(" marginal routes and overruled ")
+                .append(overruled).append("; **the queries that were run differ on ").append(plansChanged).append("**. ")
+                .append("On every other question `depweaver` and `depweaver-before` are the same answer.\n\n").append(refinerTable);
         md.append("\n## Every question\n\n").append(detail);
 
         Files.createDirectories(CalibrationSupport.OUT_DIR);
         Files.writeString(CalibrationSupport.OUT_DIR.resolve("pure-llm-baseline.md"), md.toString());
         Files.writeString(CalibrationSupport.OUT_DIR.resolve("pure-llm-baseline.csv"), csv.toString());
         System.out.println(md);
+    }
+
+    /** The context production writes the answer over, for one set of queries. */
+    private static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK,
+                                    List<GraphQuery> queries) {
+        String queryResults = GraphQueryEngine.execute(graph, queries);
+        Set<String> plannedNodes = new LinkedHashSet<>();
+        for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
+        return ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);
     }
 
     private static double mean(List<Score> scores, java.util.function.ToDoubleFunction<Score> field) {

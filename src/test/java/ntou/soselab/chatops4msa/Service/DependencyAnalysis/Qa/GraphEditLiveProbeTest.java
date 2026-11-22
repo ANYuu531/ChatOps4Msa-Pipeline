@@ -134,35 +134,17 @@ public class GraphEditLiveProbeTest {
         }
 
         String repo = System.getProperty("probe.live.repo");
-        Path work = Files.createTempDirectory("edit-live-");
-        DependencyAnalysisStateStore stateStore = new DependencyAnalysisStateStore(work.resolve("dep-state").toString(), 24);
-        ReportQaService service = new ReportQaService(new ReportArchiveStore(work.resolve("reports"), Duration.ofDays(1)),
-                stateStore, llm, null, new GraphQueryPlanner(llm),
-                true, true, false, 16,
-                Double.parseDouble(p.getProperty("dependency.qa.router.threshold", "0.51")),
-                Double.parseDouble(p.getProperty("dependency.qa.router.margin", "0.10")),
-                Double.parseDouble(p.getProperty("dependency.qa.router.high", "0.80")),
-                Boolean.parseBoolean(p.getProperty("dependency.qa.question-refiner", "true")),
-                Double.parseDouble(p.getProperty("dependency.qa.refiner.band.score", "0")),
-                Double.parseDouble(p.getProperty("dependency.qa.refiner.band.lead", "0")));
-
-        // The analysis the report came from: the same static run a greenfield request makes.
-        GreenfieldProbeTest.Probe probe;
-        try (RepoWorkspace ws = RepoWorkspace.clone(repo)) {
-            Assumptions.assumeTrue(ws.isCloned(), "cannot clone " + repo + ": " + ws.getFailure());
-            probe = GreenfieldProbeTest.run(ws.getRoot(), new AliasResolution.Answers());
-        }
-        DependencyAnalysisStateStore.State state = new DependencyAnalysisStateStore.State();
-        state.repoName = repo;
-        state.stages.put(DependencyAnalysisStateStore.STAGE_CODE_EDGES, probe.ledger.toJson().toString());
-        ReportArchive base = service.buildArchive("probe", state, "greenfield", probe.summary, probe.graph, "");
+        ReportQaService service = service(p, llm);
+        GreenfieldProbeTest.Probe probe = analyse(repo);
+        ReportArchive base = archiveOf(service, repo, probe);
 
         StringBuilder out = new StringBuilder("# graph-edit live probe · " + repo + "\n\n");
         out.append("model `").append(p.getProperty("openai.api.model")).append("` · graph ")
                 .append(probe.graph.getNodes().size()).append(" nodes / ").append(probe.graph.getEdges().size())
-                .append(" edges · router T=").append(p.getProperty("dependency.qa.router.threshold", "0.51")).append("\n\n");
+                .append(" edges · router T=").append(CalibrationSupport.setting(p, "dependency.qa.router.threshold", "0.51"))
+                .append(" · ").append(CalibrationSupport.refinerSettings(p)).append("\n\n");
         StringBuilder table = new StringBuilder("| 情境 | 預期 | 結果 |\n|---|---|---|\n");
-        int passed = 0;
+        int passed = 0, turns = 0, refinerTurns = 0, refinerAccepted = 0;
         for (int s = 0; s < YAS.size(); s++) {
             Scenario sc = YAS.get(s);
             ReportArchive archive = ReportArchive.fromJson(base.toJson());
@@ -175,11 +157,20 @@ public class GraphEditLiveProbeTest {
                 String reply = captured(() -> service.respond(archive, turn).text, captured);
                 String plan = captured[0].lines().filter(l -> l.contains("[DEBUG] graph query plan")).findFirst()
                         .map(l -> l.replaceFirst("^.*\\[DEBUG\\] ", "")).orElse("(no plan: the edit dialogue took the message)");
+                // The refiner's own line, when it ran on this turn: a rewording of an unsure message or a second opinion.
+                String refinerLine = captured[0].lines().filter(l -> l.contains("[DEBUG] question refined") || l.contains("[DEBUG] second opinion"))
+                        .findFirst().map(l -> l.replaceFirst("^.*\\[DEBUG\\] ", "")).orElse("");
+                if (!refinerLine.isEmpty()) {
+                    refinerTurns++;
+                    if (plan.contains("router after rewrite")) refinerAccepted++;
+                }
+                turns++;
                 run.replies.add(reply);
                 run.plans.add(plan);
                 run.openAfter.add(archive.pendingEdit != null);
                 run.edgesAfter.add(DependencyGraph.fromJson(archive.graphJson).getEdges().size());
-                out.append("**user:** ").append(turn).append("\n\n`").append(plan.replace('`', '\'')).append("`\n\n**bot:**\n```\n")
+                out.append("**user:** ").append(turn).append("\n\n`").append(plan.replace('`', '\''))
+                        .append(refinerLine.isEmpty() ? "" : "`\n\n`refiner: " + refinerLine.replace('`', '\'')).append("`\n\n**bot:**\n```\n")
                         .append(reply).append("\n```\n");
             }
             run.after = DependencyGraph.fromJson(archive.graphJson);
@@ -194,6 +185,8 @@ public class GraphEditLiveProbeTest {
             table.append("| ").append(sc.name).append(" | ").append(sc.expect).append(" | ").append(ok ? "PASS" : "**FAIL**").append(" |\n");
         }
         String text = "# graph-edit live probe · " + repo + "\n\n" + table + "\n" + passed + "/" + YAS.size() + " passed\n\n"
+                + "refiner (" + CalibrationSupport.refinerSettings(p) + "): ran on " + refinerTurns + " of " + turns
+                + " turns, its rewording was used on " + refinerAccepted + "\n\n"
                 + out.substring(out.indexOf("\n\n") + 2);
         System.out.println(text);
         String outPath = System.getProperty("probe.live.out");
@@ -202,6 +195,36 @@ public class GraphEditLiveProbeTest {
             if (target.getParent() != null) Files.createDirectories(target.getParent());
             Files.writeString(target, text);
         }
+    }
+
+    /** The thread's service as the bot would configure it: this machine's properties, else the committed template. */
+    static ReportQaService service(Properties p, LLMService llm) throws Exception {
+        Path work = Files.createTempDirectory("edit-live-");
+        DependencyAnalysisStateStore stateStore = new DependencyAnalysisStateStore(work.resolve("dep-state").toString(), 24);
+        return new ReportQaService(new ReportArchiveStore(work.resolve("reports"), Duration.ofDays(1)),
+                stateStore, llm, null, new GraphQueryPlanner(llm),
+                true, true, false, 16,
+                Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.router.threshold", "0.51")),
+                Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.router.margin", "0.10")),
+                Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.router.high", "0.80")),
+                Boolean.parseBoolean(CalibrationSupport.setting(p, "dependency.qa.question-refiner", "true")),
+                Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.refiner.band.score", "0")),
+                Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.refiner.band.lead", "0")));
+    }
+
+    /** The analysis the report came from: the same static run a greenfield request makes. */
+    static GreenfieldProbeTest.Probe analyse(String repo) throws Exception {
+        try (RepoWorkspace ws = RepoWorkspace.clone(repo)) {
+            Assumptions.assumeTrue(ws.isCloned(), "cannot clone " + repo + ": " + ws.getFailure());
+            return GreenfieldProbeTest.run(ws.getRoot(), new AliasResolution.Answers());
+        }
+    }
+
+    static ReportArchive archiveOf(ReportQaService service, String repo, GreenfieldProbeTest.Probe probe) {
+        DependencyAnalysisStateStore.State state = new DependencyAnalysisStateStore.State();
+        state.repoName = repo;
+        state.stages.put(DependencyAnalysisStateStore.STAGE_CODE_EDGES, probe.ledger.toJson().toString());
+        return service.buildArchive("probe", state, "greenfield", probe.summary, probe.graph, "");
     }
 
     /** Runs the call with stdout teed into {@code log[0]}, so the plan the service prints is kept. */
@@ -250,7 +273,7 @@ public class GraphEditLiveProbeTest {
      * against the configured endpoint. {@link LLMService} itself needs the Spring context
      * (capability catalogue, prompt files), which would also start the Discord bot.
      */
-    private static LLMService liveModel(String url, String key, String model, String embeddingModel) throws Exception {
+    static LLMService liveModel(String url, String key, String model, String embeddingModel) throws Exception {
         EmbeddingClient embeddings = new EmbeddingClient(EmbeddingClient.deriveUrl(url), key, embeddingModel);
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
         LLMService llm = Mockito.mock(LLMService.class);

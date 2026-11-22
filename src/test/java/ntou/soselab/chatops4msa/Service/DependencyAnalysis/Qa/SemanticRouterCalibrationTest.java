@@ -98,7 +98,7 @@ public class SemanticRouterCalibrationTest {
         List<double[]> vectors = client.embed(questions);
         assertTrue(vectors != null && vectors.size() == questions.size(), "could not embed the hold-out set");
 
-        int correct = 0, confidentCorrect = 0, confidentWrong = 0, editVetoed = 0;
+        int correct = 0, confidentCorrect = 0, confidentWrong = 0, editVetoed = 0, confidentBefore = 0;
         double minCorrect = 1, maxWrong = 0;
         StringBuilder table = new StringBuilder();
         table.append(String.format(Locale.ROOT, "%-52s %-16s %-16s %6s %6s %s%n", "question", "expected", "best", "score", "next", "verdict"));
@@ -110,6 +110,7 @@ public class SemanticRouterCalibrationTest {
             // Every hold-out line is a question; one that sits closer to the edit examples
             // is handed to the planner instead of answered here.
             if (d.editLike) editVetoed++;
+            if (d.confident) confidentBefore++;
             if (ok) {
                 correct++;
                 minCorrect = Math.min(minCorrect, d.score);
@@ -128,6 +129,52 @@ public class SemanticRouterCalibrationTest {
                         + "lowest correct score %.3f; highest wrong score %.3f; thresholds T=%.2f M=%.2f H=%.2f%n",
                 correct, questions.size(), confidentCorrect, confidentWrong, minCorrect, maxWrong,
                 SemanticRouter.DEFAULT_THRESHOLD, SemanticRouter.DEFAULT_MARGIN, SemanticRouter.DEFAULT_HIGH);
+
+        // The same 33 through the step added on 2026-11-12 (QuestionRefiner): an unsure question is
+        // reworded and re-routed, a marginal route gets a second opinion. None of these sentences was
+        // used to tune that step, so this is its check on sentences it has not seen: no accepted
+        // rewording may land on a wrong intent, and no correct route may be overruled.
+        ChatCompletions chat = ChatCompletions.fromOrNull(p);
+        QuestionRefiner refiner = chat == null ? null : CalibrationSupport.refinerOrNull(p, router, client::embed, (system, user) -> {
+            try {
+                return chat.ask(system, user);
+            } catch (Exception e) {
+                System.out.println("[WARNING] refiner call failed: " + e.getMessage());
+                return null;
+            }
+        });
+        if (refiner != null) {
+            int tried = 0, accepted = 0, acceptedWrong = 0, opinions = 0, overruledCorrect = 0, overruledWrong = 0, confidentAfter = 0;
+            StringBuilder touched = new StringBuilder();
+            for (int i = 0; i < questions.size(); i++) {
+                String q = questions.get(i);
+                List<String> expected = List.of(HOLDOUT.get(q).split("\\|"));
+                CalibrationSupport.Routing r = CalibrationSupport.routeLikeProduction(router, refiner, q, vectors.get(i),
+                        GraphGrounding.mentionedNodes(q, graph));
+                if (r.byRouter()) confidentAfter++;
+                if (r.refined == null && r.opinion == null) continue;
+                String verdict;
+                if (r.refined != null) {
+                    tried++;
+                    boolean ok = r.rewritten() && expected.contains(r.decision.intent);
+                    if (r.rewritten()) accepted++;
+                    if (r.rewritten() && !ok) acceptedWrong++;
+                    verdict = !r.rewritten() ? "to planner" : ok ? "ok" : "WRONG";
+                } else {
+                    opinions++;
+                    boolean wasOk = expected.contains(r.router.intent);
+                    if (r.overruled() && wasOk) overruledCorrect++;
+                    if (r.overruled() && !wasOk) overruledWrong++;
+                    verdict = !r.overruled() ? "ok" : wasOk ? "LOST (a correct route went to the planner)" : "caught";
+                }
+                touched.append(String.format(Locale.ROOT, "refiner  %-52s %-16s %s — %s%n", q, HOLDOUT.get(q), r.describe(), verdict));
+            }
+            System.out.print(touched);
+            System.out.printf(Locale.ROOT, "refiner summary (%s): rewordings tried %d, accepted %d, accepted+WRONG %d; second opinions %d, "
+                            + "overruled a correct route %d, overruled a wrong route %d; answered by the router %d/%d (before: %d)%n",
+                    CalibrationSupport.refinerSettings(p), tried, accepted, acceptedWrong, opinions, overruledCorrect, overruledWrong,
+                    confidentAfter, questions.size(), confidentBefore);
+        }
 
         assertTrue(confidentWrong == 0, "a confident wrong route is the one outcome the thresholds must prevent");
     }
