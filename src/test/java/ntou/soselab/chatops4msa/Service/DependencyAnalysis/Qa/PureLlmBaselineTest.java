@@ -213,6 +213,17 @@ public class PureLlmBaselineTest {
             if (c.length >= 3 && archive.repoName.toLowerCase(Locale.ROOT).contains(c[0].trim().toLowerCase(Locale.ROOT))) rows.add(c);
         }
         Assumptions.assumeTrue(!rows.isEmpty(), "no labelled questions for " + archive.repoName);
+        List<Labelled> questions = new ArrayList<>();
+        for (String[] row : rows) {
+            List<String> args = row.length > 3 && !row[3].isBlank() ? List.of(row[3].trim().split("\\|")) : List.of();
+            questions.add(new Labelled(row[1].trim(), row[2].trim(), GraphQuery.parse(new org.json.JSONArray()
+                    .put(new JSONObject().put("op", row[2].trim()).put("args", args)).toString(), graph), false));
+        }
+        // -Dqa.baseline.holdout=true: the ten labelled questions are phrased the way the router's examples
+        // are, so the refiner rarely has a say on them. The 9/14 hold-out sentences are not; add those of
+        // this project whose answer is a node set.
+        int labelled = questions.size();
+        if ("true".equals(System.getProperty("qa.baseline.holdout"))) questions.addAll(holdoutQuestions(archive.repoName, graph, questions));
 
         EmbeddingClient embeddings = CalibrationSupport.clientOrNull(props);
         EmbeddingCache cache = new EmbeddingCache(CalibrationSupport.CACHE_FILE, CalibrationSupport.embeddingModel(props),
@@ -237,7 +248,7 @@ public class PureLlmBaselineTest {
 
         StringBuilder md = new StringBuilder("# Pure LLM vs the grounded pipeline\n\n");
         md.append("- archive: `").append(archivePath).append("` (").append(archive.repoName).append(", ").append(archive.mode).append(")\n");
-        md.append("- model: `").append(chat.model()).append("`, temperature 0; ").append(rows.size()).append(" questions × 4 arms\n");
+        md.append("- model: `").append(chat.model()).append("`, temperature 0; ").append(questions.size()).append(" questions × 4 arms\n");
         md.append("- routing: T/M/H ").append(CalibrationSupport.setting(props, "dependency.qa.router.threshold", "0.51")).append('/')
                 .append(CalibrationSupport.setting(props, "dependency.qa.router.margin", "0.10")).append('/')
                 .append(CalibrationSupport.setting(props, "dependency.qa.router.high", "0.80"))
@@ -247,22 +258,21 @@ public class PureLlmBaselineTest {
         md.append("- gold answers: the graph query engine's own result for the labelled query\n");
         md.append("- report given to arm 1: ").append(report.length()).append(" of ").append(archive.report.length()).append(" characters\n\n");
 
-        StringBuilder csv = new StringBuilder(CalibrationSupport.csvRow("question", "arm", "gold", "named",
+        StringBuilder csv = new StringBuilder(CalibrationSupport.csvRow("set", "question", "arm", "gold", "named",
                 "named_beyond_question", "hit_precision", "recall", "f1", "off_graph", "off_graph_and_docs", "negative", "answer_chars"));
         StringBuilder detail = new StringBuilder();
         Map<String, List<Score>> byArm = new java.util.LinkedHashMap<>();
+        Map<String, List<Score>> byArmHoldout = new java.util.LinkedHashMap<>();
+        int holdoutTouched = 0, holdoutPlansChanged = 0;
         StringBuilder refinerTable = new StringBuilder("| question | router alone | what the refiner did | queries before | queries now |\n|---|---|---|---|---|\n");
         int rewordingsTried = 0, rewordingsUsed = 0, secondOpinions = 0, overruled = 0, plansChanged = 0;
 
-        for (String[] row : rows) {
-            String question = row[1].trim();
-            List<String> args = row.length > 3 && !row[3].isBlank() ? List.of(row[3].trim().split("\\|")) : List.of();
-            GraphQuery goldQuery = GraphQuery.parse(new org.json.JSONArray()
-                    .put(new JSONObject().put("op", row[2].trim()).put("args", args)).toString(), graph).get(0);
+        for (Labelled q : questions) {
+            String question = q.question();
             // The single-query form: the list form prepends "Query: path(a, b)", whose echo
             // of the arguments would land in the gold set as if it were the answer.
-            String goldResult = GraphQueryEngine.execute(graph, goldQuery);
-            Set<String> gold = goldFrom(goldResult, ids);
+            Set<String> gold = new java.util.LinkedHashSet<>();
+            for (GraphQuery goldQuery : q.gold()) gold.addAll(goldFrom(GraphQueryEngine.execute(graph, goldQuery), ids));
 
             double[] vector = cache.embed(List.of(question)) == null ? null : cache.embed(List.of(question)).get(0);
             List<TextChunk> passages = ChunkRetriever.retrieve(archive.chunks, question, vector, topK, 24000);
@@ -288,6 +298,8 @@ public class PureLlmBaselineTest {
             if (now.opinion != null) secondOpinions++;
             if (now.overruled()) overruled++;
             if (!samePlan) plansChanged++;
+            if (q.holdout() && (now.refined != null || now.opinion != null)) holdoutTouched++;
+            if (q.holdout() && !samePlan) holdoutPlansChanged++;
             refinerTable.append("| ").append(question).append(" | ").append(before.router == null ? "(no vector)" : before.router)
                     .append(before.byRouter() ? "" : " (unsure)").append(" | ").append(now.describe()).append(" | ")
                     .append(queriesBefore).append(" | ").append(samePlan ? "same" : "**" + queries + "**").append(" |\n");
@@ -317,14 +329,14 @@ public class PureLlmBaselineTest {
             answers.put("depweaver", answerNow);
 
             detail.append("### ").append(question).append("\n\n");
-            detail.append("- gold (").append(row[2].trim()).append("): ")
+            detail.append("- gold (").append(q.label()).append(q.holdout() ? ", hold-out sentence" : "").append("): ")
                     .append(gold.isEmpty() ? "(none — the graph's answer is \"nothing\"; scored right/wrong)" : gold).append('\n');
             detail.append("- plan: ").append(planSource).append(" → ").append(queries).append('\n');
             detail.append("- plan before the refiner: ").append(samePlan ? "the same queries" : planSourceBefore + " → " + queriesBefore).append("\n\n");
             for (Map.Entry<String, String> a : answers.entrySet()) {
                 Score s = score(a.getValue(), gold, ids, question, visible.toString());
-                byArm.computeIfAbsent(a.getKey(), k -> new ArrayList<>()).add(s);
-                csv.append(CalibrationSupport.csvRow(question, a.getKey(), gold.size(), s.named(), s.namedBeyond(),
+                (q.holdout() ? byArmHoldout : byArm).computeIfAbsent(a.getKey(), k -> new ArrayList<>()).add(s);
+                csv.append(CalibrationSupport.csvRow(q.holdout() ? "holdout" : "labelled", question, a.getKey(), gold.size(), s.named(), s.namedBeyond(),
                         s.precision(), s.recall(), s.f1(), s.offGraph(), s.offGraphAndDocs(), s.negative(), a.getValue().length()));
                 detail.append("**").append(a.getKey()).append("** — ")
                         .append(s.negative()
@@ -344,6 +356,58 @@ public class PureLlmBaselineTest {
                 .append(" whose graph answer is \"nothing\" are **not** scored automatically — counting names cannot tell a useful ")
                 .append("\"they are unrelated, X and Y are the ones that use it\" from a list of everything — they are read by hand in the detail below; ")
                 .append("the last column is how many services each arm named there beyond the ones the question itself spells.\n\n");
+        md.append(armTable(byArm));
+        if (!byArmHoldout.isEmpty()) {
+            md.append("\n## Hold-out sentences\n\n").append(questions.size() - labelled)
+                    .append(" sentences of the 2026-09-14 router hold-out for this project: one expected intent, a non-empty node set as ")
+                    .append("the engine's answer for it. They were written to be phrased unlike the router's examples; the refiner had a say on **")
+                    .append(holdoutTouched).append("** of them and the queries that were run differ on **").append(holdoutPlansChanged)
+                    .append("**. Kept apart from the table above so that one stays comparable with the earlier rounds.\n\n")
+                    .append(armTable(byArmHoldout));
+        }
+        md.append("\n- chat calls: ").append(chat.calls()).append(" (").append(chat.promptTokens())
+                .append(" prompt + ").append(chat.completionTokens()).append(" completion tokens)\n");
+        md.append("\n## What the refiner changed\n\n");
+        md.append("Of ").append(questions.size()).append(" questions: a rewording was tried on ").append(rewordingsTried).append(" unsure ones and used on ")
+                .append(rewordingsUsed).append("; a second opinion was asked on ").append(secondOpinions).append(" marginal routes and overruled ")
+                .append(overruled).append("; **the queries that were run differ on ").append(plansChanged).append("**. ")
+                .append("On every other question `depweaver` and `depweaver-before` are the same answer.\n\n").append(refinerTable);
+        md.append("\n## Every question\n\n").append(detail);
+
+        Files.createDirectories(CalibrationSupport.OUT_DIR);
+        Files.writeString(CalibrationSupport.OUT_DIR.resolve("pure-llm-baseline.md"), md.toString());
+        Files.writeString(CalibrationSupport.OUT_DIR.resolve("pure-llm-baseline.csv"), csv.toString());
+        System.out.println(md);
+    }
+
+    /** One question and the queries whose result is its gold answer. */
+    record Labelled(String question, String label, List<GraphQuery> gold, boolean holdout) {
+    }
+
+    /**
+     * The hold-out sentences of a project that can be scored by counting names: exactly one expected
+     * intent, the nodes it needs spelled in the question, and an answer that names at least one node.
+     * Partial graphs are left out — "draw X" is answered with a picture, not a list.
+     */
+    static List<Labelled> holdoutQuestions(String repoName, DependencyGraph graph, List<Labelled> already) throws Exception {
+        List<String> ids = graph.getNodes().stream().map(n -> n.id).toList();
+        Set<String> taken = new java.util.HashSet<>();
+        for (Labelled l : already) taken.add(l.question());
+        List<Labelled> out = new ArrayList<>();
+        for (CalibrationSupport.HoldoutRow row : CalibrationSupport.loadHoldout()) {
+            if (!repoName.toLowerCase(Locale.ROOT).contains(row.project.toLowerCase(Locale.ROOT))) continue;
+            if (row.expected.size() != 1 || !taken.add(row.question)) continue;
+            String intent = row.expected.iterator().next();
+            if ("subgraph".equals(intent)) continue;
+            List<GraphQuery> gold = RefinerAnswerRegressionTest.goldQueries(SemanticRouter.byName(intent), GraphGrounding.mentionedNodes(row.question, graph));
+            if (gold == null || RefinerAnswerRegressionTest.goldNodes(graph, gold, ids).isEmpty()) continue;
+            out.add(new Labelled(row.question, intent, gold, true));
+        }
+        return out;
+    }
+
+    static String armTable(Map<String, List<Score>> byArm) {
+        StringBuilder md = new StringBuilder();
         md.append("| arm | precision | recall | F1 | off-graph names / question | of those, not in the report | names beyond the question, \"nothing\" questions |\n");
         md.append("|---|---|---|---|---|---|---|\n");
         for (Map.Entry<String, List<Score>> e : byArm.entrySet()) {
@@ -357,19 +421,7 @@ public class PureLlmBaselineTest {
                     s.stream().mapToInt(Score::offGraphAndDocs).average().orElse(0),
                     negBeyond));
         }
-        md.append("\n- chat calls: ").append(chat.calls()).append(" (").append(chat.promptTokens())
-                .append(" prompt + ").append(chat.completionTokens()).append(" completion tokens)\n");
-        md.append("\n## What the refiner changed\n\n");
-        md.append("Of ").append(rows.size()).append(" questions: a rewording was tried on ").append(rewordingsTried).append(" unsure ones and used on ")
-                .append(rewordingsUsed).append("; a second opinion was asked on ").append(secondOpinions).append(" marginal routes and overruled ")
-                .append(overruled).append("; **the queries that were run differ on ").append(plansChanged).append("**. ")
-                .append("On every other question `depweaver` and `depweaver-before` are the same answer.\n\n").append(refinerTable);
-        md.append("\n## Every question\n\n").append(detail);
-
-        Files.createDirectories(CalibrationSupport.OUT_DIR);
-        Files.writeString(CalibrationSupport.OUT_DIR.resolve("pure-llm-baseline.md"), md.toString());
-        Files.writeString(CalibrationSupport.OUT_DIR.resolve("pure-llm-baseline.csv"), csv.toString());
-        System.out.println(md);
+        return md.toString();
     }
 
     /** The context production writes the answer over, for one set of queries. */
@@ -462,6 +514,26 @@ public class PureLlmBaselineTest {
             int arity = GraphQuery.OPS.get(c[2].trim());
             int args = c.length > 3 && !c[3].isBlank() ? c[3].trim().split("\\|").length : 0;
             if (arity != GraphQuery.VARIADIC) assertEquals(arity, args, c[1] + ": wrong number of args for " + c[2]);
+        }
+    }
+
+    /** The hold-out sentences added by -Dqa.baseline.holdout=true: scorable, new to the labelled set, never a partial graph. */
+    @Test
+    void theHoldoutSentencesAddedToTheComparisonAreScorable() throws Exception {
+        for (String file : List.of("1790044430313", "1788873374309")) {
+            ReportArchive archive = ReportArchive.fromJson(new JSONObject(Files.readString(
+                    Path.of("docs/experiments/archives/824657585331372043-" + file + ".json"))));
+            DependencyGraph graph = DependencyGraph.fromJson(archive.graphJson);
+            List<String> ids = graph.getNodes().stream().map(n -> n.id).toList();
+            List<Labelled> labelled = List.of(new Labelled("frontend 會呼叫哪些服務？", "dependencies-of", List.of(), false));
+            List<Labelled> added = holdoutQuestions(archive.repoName, graph, labelled);
+            System.out.println("[holdout] " + archive.repoName + ": " + added.size() + " sentences " + added.stream().map(Labelled::label).toList());
+            assertTrue(added.size() >= 8, archive.repoName + ": only " + added.size());
+            for (Labelled l : added) {
+                assertTrue(l.holdout());
+                assertTrue(!"subgraph".equals(l.label()) && !l.question().equals(labelled.get(0).question()));
+                assertTrue(!RefinerAnswerRegressionTest.goldNodes(graph, l.gold(), ids).isEmpty(), l.question());
+            }
         }
     }
 }

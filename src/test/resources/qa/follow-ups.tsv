@@ -1,0 +1,26 @@
+# Follow-up questions: the second message of a thread, which only makes sense next to the first
+# ("那 contacts 呢？"). Written 2026-11-27 for FollowUpQuestionTest, before any of them was run.
+# The router and the question refiner see the follow-up alone; the planner is also shown the
+# previous question and the queries it ran. The test asks what each pipeline does with them.
+#
+# first_op(first_args) is what the first question ran (its labelled query, as in answer-labels.tsv).
+# expected_op(expected_args) is the query the follow-up should run; | separates arguments.
+# kind: "new-node" keeps the first question's intent and names another service;
+#       "new-intent" names nothing (它 / it) and asks something else about the same service.
+# project	first_question	first_op	first_args	follow_up	expected_op	expected_args	kind
+bank-of-anthos	frontend 會呼叫哪些服務？	dependencies-of	frontend	那 contacts 呢？	dependencies-of	contacts	new-node
+bank-of-anthos	Which services call ledgerwriter?	dependents-of	ledgerwriter	and balancereader?	dependents-of	balancereader	new-node
+bank-of-anthos	如果 accounts-db 掛掉，哪些服務會受影響？	impact-of	accounts-db	換成 ledger-db 呢？	impact-of	ledger-db	new-node
+bank-of-anthos	What has to be running before frontend can serve a request?	startup-needs	frontend	what about transactionhistory?	startup-needs	transactionhistory	new-node
+bank-of-anthos	transactionhistory 和 ledger-db 之間有沒有關係？	path	transactionhistory|ledger-db	那跟 accounts-db 呢？	path	transactionhistory|accounts-db	new-node
+bank-of-anthos	Which services call userservice?	dependents-of	userservice	same question for contacts	dependents-of	contacts	new-node
+bank-of-anthos	frontend 會呼叫哪些服務？	dependencies-of	frontend	那誰會呼叫它？	dependents-of	frontend	new-intent
+bank-of-anthos	Which services call ledgerwriter?	dependents-of	ledgerwriter	and what does it call?	dependencies-of	ledgerwriter	new-intent
+bank-of-anthos	userservice 依賴哪些服務？	dependencies-of	userservice	它掛掉的話誰會受影響？	impact-of	userservice	new-intent
+bank-of-anthos	What does contacts depend on?	dependencies-of	contacts	what needs to be up before it starts?	startup-needs	contacts	new-intent
+train-ticket	ts-preserve-service 會呼叫哪些服務？	dependencies-of	ts-preserve-service	那 ts-travel-service 呢？	dependencies-of	ts-travel-service	new-node
+train-ticket	Which services call ts-seat-service?	dependents-of	ts-seat-service	and ts-station-service?	dependents-of	ts-station-service	new-node
+train-ticket	ts-travel-plan-service 到 ts-basic-service 之間走哪條路？	path	ts-travel-plan-service|ts-basic-service	那到 ts-price-service 呢？	path	ts-travel-plan-service|ts-price-service	new-node
+train-ticket	Which services call ts-order-service?	dependents-of	ts-order-service	what about ts-price-service?	dependents-of	ts-price-service	new-node
+train-ticket	ts-basic-service 掛掉會影響哪些服務？	impact-of	ts-basic-service	那它自己依賴誰？	dependencies-of	ts-basic-service	new-intent
+train-ticket	What must be running before ts-preserve-service works?	startup-needs	ts-preserve-service	and if it goes down, who is affected?	impact-of	ts-preserve-service	new-intent
