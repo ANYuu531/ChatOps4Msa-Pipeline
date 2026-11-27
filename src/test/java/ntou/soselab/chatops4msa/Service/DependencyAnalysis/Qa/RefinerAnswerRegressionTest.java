@@ -1,0 +1,326 @@
+package ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa;
+
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.EmbeddingCache;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.HoldoutRow;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.Routing;
+import ntou.soselab.chatops4msa.Service.NLPService.EmbeddingClient;
+import org.json.JSONObject;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Properties;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Did the question refiner make the <em>answers</em> worse? The hold-out experiment
+ * ({@link QuestionRefinerHoldoutTest}) scores the intent a question ends up with; this one
+ * goes to the end of the path. Every hold-out question of a project with an archived
+ * report is routed as the thread routes it, once without the refiner (the pipeline until
+ * 2026-11-12: router, else planner) and once with it. Where the refiner had a say — the
+ * router alone was unsure, or confident inside the second-opinion band — both pipelines
+ * answer, with the real model, and each answer is scored by code against the node set the
+ * query engine returns for the question's expected intent
+ * (the scoring of {@link PureLlmBaselineTest}). Where both ran the same queries the answer
+ * is one call and the two scores are equal by construction.
+ *
+ * <p>Also recorded per question, for the step that turns a question into queries: how many
+ * chat calls each pipeline made and how long they took. Nothing here is cached, so the
+ * seconds are real ones; they are one machine's, on one day.
+ *
+ * <p><b>What it cannot say.</b> Gold is built from the nodes the question spells, so a
+ * question that names its service by role ("the login service") has no gold and is listed,
+ * not scored — as are the rows whose expected intent is "none" or about the report. The
+ * score counts nodes named, which is recall of the right nodes, not the quality of the
+ * prose. sock-shop has no archived report and is left out.
+ *
+ * <p>Runs only with {@code -Dqa.answers=true -Dqa.archives=<a.json>,<b.json>} (machine B:
+ * {@code docs/experiments/2026-11-19-refiner-regression/run-round-two.sh}).
+ */
+public class RefinerAnswerRegressionTest {
+
+    /** The queries an intent expands to for the nodes a question names — what the router builds when it is confident; null when the nodes are missing or the intent runs no query. */
+    static List<GraphQuery> goldQueries(SemanticRouter.Intent intent, List<DependencyGraph.Node> named) {
+        if (intent == null || intent.ops.isEmpty()) return null;
+        List<GraphQuery> out = new ArrayList<>();
+        if (intent.arity == 0) {
+            for (String op : intent.ops) out.add(new GraphQuery(op, List.of()));
+        } else if (intent.arity == 1) {
+            for (int i = 0; i < named.size() && i < 2; i++) for (String op : intent.ops) out.add(new GraphQuery(op, List.of(named.get(i).id)));
+        } else if (intent.arity == GraphQuery.VARIADIC) {
+            List<String> ids = new ArrayList<>();
+            for (int i = 0; i < named.size() && i < GraphQuery.MAX_SEEDS; i++) ids.add(named.get(i).id);
+            if (!ids.isEmpty()) for (String op : intent.ops) out.add(new GraphQuery(op, ids));
+        } else if (named.size() >= 2) {
+            out.add(new GraphQuery("path", List.of(named.get(0).id, named.get(1).id)));
+        }
+        return out.isEmpty() ? null : out;
+    }
+
+    /** The nodes the engine answers with for these queries, absences dropped. */
+    static Set<String> goldNodes(DependencyGraph graph, List<GraphQuery> queries, List<String> ids) {
+        Set<String> gold = new LinkedHashSet<>();
+        for (GraphQuery q : queries) gold.addAll(PureLlmBaselineTest.goldFrom(GraphQueryEngine.execute(graph, q), ids));
+        return gold;
+    }
+
+    /** "correct" when a query's operator is an expected intent, "none" for an empty plan (correct iff none is expected), else "wrong". */
+    static String planVerdict(List<GraphQuery> plan, Set<String> expected) {
+        if (plan.isEmpty()) return expected.contains(CalibrationSupport.NONE) ? "correct" : "none";
+        for (GraphQuery q : plan) if (expected.contains(QuestionRefinerHoldoutTest.intentOfOp(q.op))) return "correct";
+        return "wrong";
+    }
+
+    /** One question the refiner had a say on, answered by both pipelines. */
+    private static final class Outcome {
+        String project, question, expected, did, verdictBefore, verdictNow;
+        List<GraphQuery> queriesBefore, queriesNow;
+        boolean samePlan;
+        /** NaN when the row has no gold. */
+        double f1Before = Double.NaN, f1Now = Double.NaN, recallBefore = Double.NaN, recallNow = Double.NaN,
+                precisionBefore = Double.NaN, precisionNow = Double.NaN;
+        int callsBefore, callsNow;
+        double secondsBefore, secondsNow;
+
+        boolean scored() {
+            return !Double.isNaN(f1Now);
+        }
+    }
+
+    @Test
+    void answerTheUnsureQuestionsWithAndWithoutTheRefiner() throws Exception {
+        Assumptions.assumeTrue("true".equals(System.getProperty("qa.answers")), "pass -Dqa.answers=true: this one calls the chat API");
+        String archivePaths = System.getProperty("qa.archives", "");
+        Assumptions.assumeTrue(!archivePaths.isBlank(), "pass -Dqa.archives=<a.json>,<b.json>");
+        Properties props = CalibrationSupport.applicationProperties();
+        ChatCompletions chat = ChatCompletions.fromOrNull(props);
+        Assumptions.assumeTrue(chat != null, "no openai.api.key in src/main/resources/application.properties");
+
+        EmbeddingClient embeddings = CalibrationSupport.clientOrNull(props);
+        EmbeddingCache cache = new EmbeddingCache(CalibrationSupport.CACHE_FILE, CalibrationSupport.embeddingModel(props),
+                embeddings == null ? null : embeddings::embed);
+        SemanticRouter router = new SemanticRouter(cache,
+                Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.threshold", "0.51")),
+                Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.margin", "0.10")),
+                Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.high", "0.80")));
+        assertTrue(router.ensureIndexed(), "could not index the examples");
+        // The refiner's calls, counted and timed: [0] calls, [1] nanoseconds.
+        long[] refinerCost = new long[2];
+        QuestionRefiner refiner = CalibrationSupport.refinerOrNull(props, router, cache, (system, user) -> {
+            long t = System.nanoTime();
+            try {
+                return chat.ask(system, user);
+            } catch (Exception e) {
+                System.out.println("[WARNING] refiner call failed: " + e.getMessage());
+                return null;
+            } finally {
+                refinerCost[0]++;
+                refinerCost[1] += System.nanoTime() - t;
+            }
+        });
+        Assumptions.assumeTrue(refiner != null, "dependency.qa.question-refiner is off: nothing to compare");
+        int topK = Integer.parseInt(CalibrationSupport.setting(props, "dependency.qa.top-k", "16"));
+        GraphQueryPlanner planner = new GraphQueryPlanner(null);     // only its prompt is used here
+        String qaPrompt = Files.readString(Path.of("src/main/resources/prompts/report_qa.txt"));
+        List<HoldoutRow> holdout = CalibrationSupport.loadHoldout();
+
+        List<Outcome> outcomes = new ArrayList<>();
+        StringBuilder archivesNote = new StringBuilder();
+        int rows = 0, untouched = 0;
+        for (String archivePath : archivePaths.split(",")) {
+            ReportArchive archive = ReportArchive.fromJson(new JSONObject(Files.readString(Path.of(archivePath.trim()))));
+            DependencyGraph graph = DependencyGraph.fromJson(archive.graphJson);
+            List<String> ids = graph.getNodes().stream().map(n -> n.id).toList();
+            StringBuilder visible = new StringBuilder(archive.report);
+            for (TextChunk c : archive.chunks) visible.append('\n').append(c.text);
+            int here = 0;
+            for (HoldoutRow row : holdout) {
+                if (!archive.repoName.toLowerCase(Locale.ROOT).contains(row.project.toLowerCase(Locale.ROOT))) continue;
+                here++;
+                rows++;
+                String question = row.question;
+                List<double[]> raw = cache.embed(List.of(question));
+                double[] vector = raw == null ? null : raw.get(0);
+                List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
+                Routing before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
+                refinerCost[0] = 0;
+                refinerCost[1] = 0;
+                Routing now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
+                // Confident outside the band, or a question the step does not take (no node named, reads
+                // as an edit): the two pipelines are the same code path, there is nothing to compare.
+                if (now.refined == null && now.opinion == null) {
+                    untouched++;
+                    continue;
+                }
+
+                Outcome o = new Outcome();
+                o.project = row.project;
+                o.question = question;
+                o.expected = String.join("|", row.expected);
+                o.did = now.describe();
+                List<GraphQuery> planned = List.of();
+                long plannerNanos = 0;
+                if (!before.byRouter() || !now.byRouter()) {
+                    long t = System.nanoTime();
+                    planned = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, ReportQaService.plannerHints(archive, question, vector), ""), question), graph);
+                    plannerNanos = System.nanoTime() - t;
+                }
+                o.queriesBefore = before.byRouter() ? before.decision.queries : planned;
+                o.queriesNow = now.byRouter() ? now.decision.queries : planned;
+                o.samePlan = o.queriesBefore.toString().equals(o.queriesNow.toString());
+                o.verdictBefore = planVerdict(o.queriesBefore, row.expected);
+                o.verdictNow = planVerdict(o.queriesNow, row.expected);
+                o.callsBefore = before.byRouter() ? 0 : 1;
+                o.secondsBefore = before.byRouter() ? 0 : plannerNanos / 1e9;
+                o.callsNow = (int) refinerCost[0] + (now.byRouter() ? 0 : 1);
+                o.secondsNow = (refinerCost[1] + (now.byRouter() ? 0 : plannerNanos)) / 1e9;
+
+                String answerNow = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesNow), question);
+                String answerBefore = o.samePlan ? answerNow
+                        : chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesBefore), question);
+
+                // Gold: the engine's answer for an expected intent; with several expected, each answer is
+                // scored against the one it matches best.
+                for (String name : row.expected) {
+                    List<GraphQuery> goldQueries = goldQueries(SemanticRouter.byName(name), mentioned);
+                    if (goldQueries == null) continue;
+                    Set<String> gold = goldNodes(graph, goldQueries, ids);
+                    if (gold.isEmpty()) continue;       // the graph's answer is "nothing": not scorable by counting names
+                    PureLlmBaselineTest.Score b = PureLlmBaselineTest.score(answerBefore, gold, ids, question, visible.toString());
+                    PureLlmBaselineTest.Score n = PureLlmBaselineTest.score(answerNow, gold, ids, question, visible.toString());
+                    if (Double.isNaN(o.f1Before) || b.f1() > o.f1Before) {
+                        o.f1Before = b.f1();
+                        o.precisionBefore = b.precision();
+                        o.recallBefore = b.recall();
+                    }
+                    if (Double.isNaN(o.f1Now) || n.f1() > o.f1Now) {
+                        o.f1Now = n.f1();
+                        o.precisionNow = n.precision();
+                        o.recallNow = n.recall();
+                    }
+                }
+                outcomes.add(o);
+            }
+            archivesNote.append("- archive: `").append(archivePath.trim()).append("` (").append(archive.repoName).append(", ").append(archive.mode)
+                    .append(", ").append(ids.size()).append(" nodes) — ").append(here).append(" hold-out questions\n");
+        }
+
+        List<Outcome> scored = outcomes.stream().filter(Outcome::scored).toList();
+        List<Outcome> changed = outcomes.stream().filter(o -> !o.samePlan).toList();
+        long better = changed.stream().filter(o -> o.scored() && o.f1Now > o.f1Before + 1e-9).count();
+        long worse = changed.stream().filter(o -> o.scored() && o.f1Now < o.f1Before - 1e-9).count();
+        long equal = changed.stream().filter(o -> o.scored() && Math.abs(o.f1Now - o.f1Before) <= 1e-9).count();
+
+        StringBuilder md = new StringBuilder("# Answers with and without the question refiner\n\n");
+        md.append(archivesNote);
+        md.append("- model: `").append(chat.model()).append("`, temperature 0; routing T/M/H ")
+                .append(CalibrationSupport.setting(props, "dependency.qa.router.threshold", "0.51")).append('/')
+                .append(CalibrationSupport.setting(props, "dependency.qa.router.margin", "0.10")).append('/')
+                .append(CalibrationSupport.setting(props, "dependency.qa.router.high", "0.80")).append("; ")
+                .append(CalibrationSupport.refinerSettings(props)).append('\n');
+        md.append("- ").append(rows).append(" questions; ").append(untouched).append(" not touched by the refiner (same code path before and after); **")
+                .append(outcomes.size()).append(" where it had a say**, of which ").append(scored.size()).append(" have a gold node set and are scored\n");
+        md.append("- `before` = router, else planner (until 2026-11-12); `now` = with the refiner. Same queries → one answer, equal scores by construction.\n\n");
+
+        md.append("## Answer quality on the scored questions\n\n| pipeline | n | precision | recall | F1 |\n|---|---|---|---|---|\n");
+        md.append(String.format(Locale.ROOT, "| before | %d | %.3f | %.3f | %.3f |%n", scored.size(),
+                mean(scored, o -> o.precisionBefore), mean(scored, o -> o.recallBefore), mean(scored, o -> o.f1Before)));
+        md.append(String.format(Locale.ROOT, "| now | %d | %.3f | %.3f | %.3f |%n", scored.size(),
+                mean(scored, o -> o.precisionNow), mean(scored, o -> o.recallNow), mean(scored, o -> o.f1Now)));
+        md.append("\nThe queries differ on **").append(changed.size()).append("** of ").append(outcomes.size())
+                .append(" questions. Of those with gold: F1 higher now ").append(better).append(", equal ").append(equal)
+                .append(", **lower now ").append(worse).append("**.\n\n");
+
+        md.append("## Plans (all ").append(outcomes.size()).append(" questions, scored or not)\n\n| pipeline | plan in an expected intent | wrong intent | empty plan |\n|---|---|---|---|\n");
+        md.append(String.format("| before | %d | %d | %d |%n", count(outcomes, o -> o.verdictBefore, "correct"), count(outcomes, o -> o.verdictBefore, "wrong"), count(outcomes, o -> o.verdictBefore, "none")));
+        md.append(String.format("| now | %d | %d | %d |%n", count(outcomes, o -> o.verdictNow, "correct"), count(outcomes, o -> o.verdictNow, "wrong"), count(outcomes, o -> o.verdictNow, "none")));
+
+        md.append("\n## Cost of turning the question into queries\n\n| pipeline | chat calls / question | mean seconds | median seconds | slowest |\n|---|---|---|---|---|\n");
+        md.append(String.format(Locale.ROOT, "| before | %.2f | %.2f | %.2f | %.2f |%n", mean(outcomes, o -> o.callsBefore),
+                mean(outcomes, o -> o.secondsBefore), median(outcomes, o -> o.secondsBefore), outcomes.stream().mapToDouble(o -> o.secondsBefore).max().orElse(0)));
+        md.append(String.format(Locale.ROOT, "| now | %.2f | %.2f | %.2f | %.2f |%n", mean(outcomes, o -> o.callsNow),
+                mean(outcomes, o -> o.secondsNow), median(outcomes, o -> o.secondsNow), outcomes.stream().mapToDouble(o -> o.secondsNow).max().orElse(0)));
+        md.append("\nThe answer call itself is the same in both and is not counted. Seconds are wall-clock on this machine, one run.\n");
+
+        md.append("\n## Questions whose queries changed\n\n| project | question | expected | what the refiner did | queries before | queries now | F1 before → now |\n|---|---|---|---|---|---|---|\n");
+        for (Outcome o : changed) {
+            md.append("| ").append(o.project).append(" | ").append(o.question).append(" | ").append(o.expected.replace("|", " / ")).append(" | ")
+                    .append(o.did.replace("|", "/")).append(" | ").append(o.queriesBefore).append(" (").append(o.verdictBefore).append(") | ")
+                    .append(o.queriesNow).append(" (").append(o.verdictNow).append(") | ")
+                    .append(o.scored() ? String.format(Locale.ROOT, "%.2f → %.2f%s", o.f1Before, o.f1Now, o.f1Now < o.f1Before - 1e-9 ? " **worse**" : "") : "no gold")
+                    .append(" |\n");
+        }
+
+        StringBuilder csv = new StringBuilder(CalibrationSupport.csvRow("project", "question", "expected", "refiner", "same_plan",
+                "queries_before", "queries_now", "plan_before", "plan_now", "f1_before", "f1_now", "recall_before", "recall_now",
+                "calls_before", "calls_now", "seconds_before", "seconds_now"));
+        for (Outcome o : outcomes) {
+            csv.append(CalibrationSupport.csvRow(o.project, o.question, o.expected, o.did, o.samePlan, o.queriesBefore, o.queriesNow,
+                    o.verdictBefore, o.verdictNow, o.f1Before, o.f1Now, o.recallBefore, o.recallNow, o.callsBefore, o.callsNow,
+                    String.format(Locale.ROOT, "%.2f", o.secondsBefore), String.format(Locale.ROOT, "%.2f", o.secondsNow)));
+        }
+        md.append("\n- chat calls in this run: ").append(chat.calls()).append(" (").append(chat.promptTokens()).append(" prompt + ")
+                .append(chat.completionTokens()).append(" completion tokens)\n");
+        Files.createDirectories(CalibrationSupport.OUT_DIR);
+        Files.writeString(CalibrationSupport.OUT_DIR.resolve("refiner-answers.md"), md.toString());
+        Files.writeString(CalibrationSupport.OUT_DIR.resolve("refiner-answers.csv"), csv.toString());
+        System.out.println(md);
+    }
+
+    private static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries) {
+        String queryResults = GraphQueryEngine.execute(graph, queries);
+        Set<String> plannedNodes = new LinkedHashSet<>();
+        for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
+        return ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);
+    }
+
+    private static double mean(List<Outcome> rows, java.util.function.ToDoubleFunction<Outcome> field) {
+        return rows.stream().mapToDouble(field).filter(d -> !Double.isNaN(d)).average().orElse(Double.NaN);
+    }
+
+    private static double median(List<Outcome> rows, java.util.function.ToDoubleFunction<Outcome> field) {
+        double[] v = rows.stream().mapToDouble(field).sorted().toArray();
+        return v.length == 0 ? Double.NaN : v.length % 2 == 1 ? v[v.length / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    }
+
+    private static long count(List<Outcome> rows, java.util.function.Function<Outcome, String> field, String value) {
+        return rows.stream().filter(o -> value.equals(field.apply(o))).count();
+    }
+
+    // ---------- offline: gold and plan verdicts ----------
+
+    @Test
+    void goldQueriesAreWhatTheRouterBuildsForTheNamedNodes() {
+        DependencyGraph g = new DependencyGraph("ns");
+        for (String s : List.of("frontend", "userservice")) g.addNode(s, DependencyGraph.KIND_SERVICE);
+        List<DependencyGraph.Node> both = GraphGrounding.mentionedNodes("frontend userservice", g);
+        List<DependencyGraph.Node> one = GraphGrounding.mentionedNodes("frontend", g);
+        assertEquals("[dependencies-of(frontend)]", goldQueries(SemanticRouter.byName("dependencies-of"), one).toString());
+        assertEquals("[uncovered(), unobserved-edges()]", goldQueries(SemanticRouter.byName("uncovered"), List.of()).toString());
+        assertEquals(1, goldQueries(SemanticRouter.byName("path"), both).size());
+        // No node named, one node for a pair, an intent that runs no query, an unknown intent: no gold.
+        assertNull(goldQueries(SemanticRouter.byName("dependencies-of"), List.of()));
+        assertNull(goldQueries(SemanticRouter.byName("path"), one));
+        assertNull(goldQueries(SemanticRouter.byName("about-report"), List.of()));
+        assertNull(goldQueries(SemanticRouter.byName("none"), one));
+    }
+
+    @Test
+    void aPlanIsJudgedByItsOperatorsAndAnEmptyOneOnlySuitsNone() {
+        List<GraphQuery> unobserved = List.of(new GraphQuery("unobserved-edges", List.of()));
+        assertEquals("correct", planVerdict(unobserved, Set.of("uncovered")));
+        assertEquals("wrong", planVerdict(unobserved, Set.of("observed-edges")));
+        assertEquals("correct", planVerdict(List.of(), Set.of("none")));
+        assertEquals("none", planVerdict(List.of(), Set.of("uncovered")));
+    }
+}
