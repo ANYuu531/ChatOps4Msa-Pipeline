@@ -273,7 +273,7 @@ public class ChunkRetrieverTopKAblationTest {
     }
 
     /** Production's budget, read rather than copied so the ablation follows it if it changes. */
-    private static int passageBudget() {
+    static int passageBudget() {
         try {
             Field f = ReportQaService.class.getDeclaredField("PASSAGE_BUDGET_CHARS");
             f.setAccessible(true);
