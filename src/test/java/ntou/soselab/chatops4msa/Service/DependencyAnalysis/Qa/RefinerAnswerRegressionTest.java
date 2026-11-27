@@ -189,6 +189,9 @@ public class RefinerAnswerRegressionTest {
                 String answerBefore = o.samePlan ? answerNow
                         : chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesBefore), question);
 
+                // Scored is what the thread receives: the reply, and the complete list the tool attaches for a long result.
+                answerNow = ReportQaService.delivered(answerNow, GraphQueryEngine.attachment(graph, o.queriesNow));
+                answerBefore = ReportQaService.delivered(answerBefore, GraphQueryEngine.attachment(graph, o.queriesBefore));
                 // Gold: the engine's answer for an expected intent; with several expected, each answer is
                 // scored against the one it matches best.
                 for (String name : row.expected) {
@@ -278,7 +281,7 @@ public class RefinerAnswerRegressionTest {
     }
 
     private static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries) {
-        String queryResults = GraphQueryEngine.execute(graph, queries);
+        String queryResults = ReportQaService.queryResultsFor(graph, queries);
         Set<String> plannedNodes = new LinkedHashSet<>();
         for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
         return ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);

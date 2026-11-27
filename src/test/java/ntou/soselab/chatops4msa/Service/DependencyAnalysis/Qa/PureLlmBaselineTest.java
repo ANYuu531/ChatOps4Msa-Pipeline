@@ -139,7 +139,9 @@ public class PureLlmBaselineTest {
             "startup-needs", "graph-facts", "bank-of-anthos", "train-ticket", "sock-shop",
             "e-mail", "end-to-end", "read-only", "well-known", "up-to-date", "so-called",
             "traffic-driven", "real-time", "run-time", "service-to-service", "in-cluster", "in-mesh",
-            "docker-compose", "pom-xml", "k8s-manifests", "kubernetes-manifests"));
+            "docker-compose", "pom-xml", "k8s-manifests", "kubernetes-manifests",
+            // 2026-11-27: the three phrases the re-runs counted against the depweaver arm as service names.
+            "service-to-database", "runtime-observed", "third-party"));
 
     /**
      * Service-shaped names in the text that no node of the graph has, minus the query
@@ -305,9 +307,13 @@ public class PureLlmBaselineTest {
                     "You answer questions about a microservice system from the report passages below. "
                             + "Answer in the language of the question. Do not invent services.\n\n# PASSAGES\n\n" + rag,
                     question));
-            String answerNow = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + context, question);
+            // The two pipeline arms are scored on what the thread receives: the reply, and the complete
+            // list the tool attaches when a query result is too long for a message.
+            String answerNow = ReportQaService.delivered(chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + context, question),
+                    GraphQueryEngine.attachment(graph, queries));
             answers.put("depweaver-before", samePlan ? answerNow
-                    : chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, queriesBefore), question));
+                    : ReportQaService.delivered(chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, queriesBefore), question),
+                    GraphQueryEngine.attachment(graph, queriesBefore)));
             answers.put("depweaver", answerNow);
 
             detail.append("### ").append(question).append("\n\n");
@@ -369,7 +375,7 @@ public class PureLlmBaselineTest {
     /** The context production writes the answer over, for one set of queries. */
     private static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK,
                                     List<GraphQuery> queries) {
-        String queryResults = GraphQueryEngine.execute(graph, queries);
+        String queryResults = ReportQaService.queryResultsFor(graph, queries);
         Set<String> plannedNodes = new LinkedHashSet<>();
         for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
         return ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);

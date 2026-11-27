@@ -37,6 +37,54 @@ public final class GraphQueryEngine {
         return sb.toString();
     }
 
+    /**
+     * A result with more entries than this is long. An entry is one "- " line, about a
+     * hundred characters for an edge, and a chat message holds 1900: past fifteen the
+     * list no longer fits one message, and in the 2026-11-27 re-run the model, asked to
+     * be concise, named a quarter of a 66-edge result in one answer and nine tenths in
+     * another. A long result is therefore delivered by the tool, whole, as a file — the
+     * model is told so and only characterises it.
+     */
+    public static final int LONG_RESULT_ENTRIES = 15;
+    public static final String ATTACHMENT_NAME = "query-results.md";
+
+    static int entries(String result) {
+        int n = 0;
+        for (String line : result.split("\n")) if (line.startsWith("- ")) n++;
+        return n;
+    }
+
+    /** The queries whose result is long. A subgraph is not one: it is delivered as a picture. */
+    public static List<GraphQuery> longQueries(DependencyGraph graph, List<GraphQuery> queries) {
+        List<GraphQuery> out = new ArrayList<>();
+        if (graph == null || queries == null) return out;
+        for (GraphQuery q : queries) {
+            if (!"subgraph".equals(q.op) && entries(execute(graph, q)) > LONG_RESULT_ENTRIES) out.add(q);
+        }
+        return out;
+    }
+
+    /** The complete result of every long query, as the file the thread receives; empty when none is long. */
+    public static String attachment(DependencyGraph graph, List<GraphQuery> queries) {
+        return execute(graph, longQueries(graph, queries));
+    }
+
+    /** What the model is told about the file, placed right under the query results; empty when none is long. */
+    public static String attachmentNote(DependencyGraph graph, List<GraphQuery> queries) {
+        List<GraphQuery> longOnes = longQueries(graph, queries);
+        if (longOnes.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder("### Delivery of long results\n");
+        sb.append("The tool attaches the COMPLETE result of ");
+        for (int i = 0; i < longOnes.size(); i++) {
+            sb.append(i == 0 ? "" : ", ").append(longOnes.get(i)).append(" (").append(entries(execute(graph, longOnes.get(i)))).append(" entries)");
+        }
+        sb.append(" to the thread as the file `").append(ATTACHMENT_NAME).append("`, right after your reply. For those results do not ")
+                .append("try to list every entry: state the exact count, say what the entries have in common, show at most ")
+                .append("ten of them as examples spread over different services, and say that the complete list is in the ")
+                .append("attached file. Never present the examples as the whole result.\n\n");
+        return sb.toString();
+    }
+
     static String execute(DependencyGraph graph, GraphQuery q) {
         switch (q.op) {
             case "dependencies-of": return edges(graph, e -> e.source.equals(q.args.get(0)), q.args.get(0) + " depends on nothing (no outgoing edge)");

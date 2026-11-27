@@ -212,6 +212,41 @@ public class TopKDriftProbeTest {
                         + "the embedding ranking of the passages changed for %d questions.%n%n",
                 names.size(), questionsWhoseVectorMoved, questions.size(), minCos, maxScoreMove, questionsWhoseRankingMoved));
 
+        // 1b. What survives the movement: the recall curve per vector set, and the two conclusions drawn from it.
+        md.append("## 1b. The curve across the vector sets\n\n");
+        md.append("| vectors | k chosen by rule v3 (RRF) | RRF recall stops rising at k | RRF recall there | EMBEDDING recall stops rising at k | EMBEDDING recall there |\n|---|---|---|---|---|---|\n");
+        Map<String, Map<Integer, double[]>> recallRange = new LinkedHashMap<>();   // mode -> k -> {min, max}
+        for (Map.Entry<String, List<List<Integer>>> set : semanticOf.entrySet()) {
+            List<List<Integer>> sem = set.getValue();
+            Map<Integer, String> emb = rows(c, "EMBEDDING", sem::get);
+            Map<Integer, String> rrf = rows(c, "RRF", q -> fuse(lexical.get(q), sem.get(q)));
+            List<ChunkRetrieverTopKAblationTest.Point> curve = new ArrayList<>();
+            for (Map.Entry<Integer, String> e : rrf.entrySet()) {
+                curve.add(new ChunkRetrieverTopKAblationTest.Point(e.getKey(), column(e.getValue(), 3), column(e.getValue(), 8)));
+            }
+            for (Map.Entry<String, Map<Integer, String>> mode : Map.of("EMBEDDING", emb, "RRF", rrf).entrySet()) {
+                for (Map.Entry<Integer, String> e : mode.getValue().entrySet()) {
+                    double r = column(e.getValue(), 3);
+                    recallRange.computeIfAbsent(mode.getKey(), m -> new LinkedHashMap<>())
+                            .merge(e.getKey(), new double[]{r, r}, (x, y) -> new double[]{Math.min(x[0], y[0]), Math.max(x[1], y[1])});
+                }
+            }
+            md.append("| ").append(set.getKey()).append(" | ").append(ChunkRetrieverTopKAblationTest.selectK(curve, c.budget())).append(" | ")
+                    .append(plateau(rrf)).append(" | ").append(cells(rrf.get(plateau(rrf))).split(" / ")[0]).append(" | ")
+                    .append(plateau(emb)).append(" | ").append(cells(emb.get(plateau(emb))).split(" / ")[0]).append(" |\n");
+        }
+        md.append("\nRecall at each k, lowest – highest over the ").append(names.size()).append(" vector sets (9/21's value in brackets):\n\n| k | EMBEDDING | RRF |\n|---|---|---|\n");
+        for (int k : c.ks()) {
+            md.append("| ").append(k);
+            for (String mode : List.of("EMBEDDING", "RRF")) {
+                double[] range = recallRange.get(mode).get(k);
+                String was = then.get(mode + "," + k);
+                md.append(String.format(Locale.ROOT, " | %.3f – %.3f (%s)", range[0], range[1], was == null ? "—" : was.split(",")[3]));
+            }
+            md.append(" |\n");
+        }
+        md.append('\n');
+
         // 2 and 3 work from one set: the cache when there is one (the 11/27 run), else the first fresh call.
         String base = names.get(0);
         List<double[]> vectors = sets.get(base);
@@ -278,6 +313,18 @@ public class TopKDriftProbeTest {
         System.out.println(md);
     }
 
+    static double column(String row, int index) {
+        return Double.parseDouble(row.split(",")[index]);
+    }
+
+    /** The smallest k whose recall is already the curve's last value: past it, more passages add nothing. */
+    static int plateau(Map<Integer, String> rows) {
+        double last = Double.NaN;
+        for (String row : rows.values()) last = column(row, 3);
+        for (Map.Entry<Integer, String> e : rows.entrySet()) if (column(e.getValue(), 3) >= last) return e.getKey();
+        return -1;
+    }
+
     /** "recall / chars" out of a csv row. */
     private static String cells(String row) {
         if (row == null) return "—";
@@ -309,5 +356,7 @@ public class TopKDriftProbeTest {
         List<List<Integer>> swapped = withSwaps(List.of(semantic), List.of(new Swap(0, 0)));
         assertEquals(List.of(1, 0, 2), swapped.get(0));
         assertEquals(List.of(0, 1, 2), semantic);
+        assertEquals(2, plateau(Map.of(1, "EMBEDDING,1,1,0.000", 2, "EMBEDDING,2,1,1.000").entrySet().stream()
+                .sorted(Map.Entry.comparingByKey()).collect(LinkedHashMap::new, (m, e) -> m.put(e.getKey(), e.getValue()), Map::putAll)));
     }
 }

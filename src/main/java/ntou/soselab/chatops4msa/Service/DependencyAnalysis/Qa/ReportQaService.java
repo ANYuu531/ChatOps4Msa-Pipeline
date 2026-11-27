@@ -296,6 +296,7 @@ public class ReportQaService {
                     store.save(archive);
                 }
                 for (String piece : splitForDiscord(answer.text)) jdaService.sendThreadMessage(threadId, piece);
+                postLongResults(threadId, answer);
                 postPartialGraphs(threadId, archive, answer);
             } catch (Exception e) {
                 e.printStackTrace();
@@ -309,11 +310,18 @@ public class ReportQaService {
         final String text;
         final DependencyGraph graph;
         final List<GraphQuery> queries;
+        /** The complete result of the plan's long queries, posted as a file; empty when none is long. */
+        final String attachment;
 
         Answer(String text, DependencyGraph graph, List<GraphQuery> queries) {
+            this(text, graph, queries, "");
+        }
+
+        Answer(String text, DependencyGraph graph, List<GraphQuery> queries, String attachment) {
             this.text = text;
             this.graph = graph;
             this.queries = queries;
+            this.attachment = attachment;
         }
     }
 
@@ -394,7 +402,7 @@ public class ReportQaService {
             }
         }
         queries = queries.stream().filter(q -> !q.isEdit()).toList();
-        String queryResults = GraphQueryEngine.execute(graph, queries);
+        String queryResults = queryResultsFor(graph, queries);
 
         // Nodes the plan named that the question did not spell (the model mapped
         // "the login service" to userservice): their fact sheets are wanted too.
@@ -418,7 +426,7 @@ public class ReportQaService {
         archive.history.add(new JSONObject().put("role", "assistant").put("content", reply));
         while (archive.history.size() > HISTORY_KEEP) archive.history.remove(0);
         archive.lastPlan = queries.toString();
-        return new Answer(reply, graph, queries);
+        return new Answer(reply, graph, queries, GraphQueryEngine.attachment(graph, queries));
     }
 
     // ---------- graph edits ----------
@@ -605,6 +613,37 @@ public class ReportQaService {
             sb.append(hit.render()).append("\n\n");
         }
         return sb.toString();
+    }
+
+    // ---------- long results ----------
+
+    /**
+     * The query results as the model reads them: every result, and — when one is too long
+     * for a chat message — the note that the tool delivers it whole as a file.
+     */
+    static String queryResultsFor(DependencyGraph graph, List<GraphQuery> queries) {
+        return GraphQueryEngine.execute(graph, queries) + GraphQueryEngine.attachmentNote(graph, queries);
+    }
+
+    /** Everything the thread receives for an answer, as text: the reply, then the attached list. */
+    static String delivered(String reply, String attachment) {
+        return attachment == null || attachment.isBlank() ? reply : reply + "\n\n" + attachment;
+    }
+
+    static String longResultsCaption(DependencyGraph graph, List<GraphQuery> queries) {
+        List<GraphQuery> longOnes = GraphQueryEngine.longQueries(graph, queries);
+        return "Complete result of " + longOnes + ", computed from the graph by code — the reply above shows examples only.";
+    }
+
+    /** Posts the complete result of the plan's long queries. Never throws: the text answer is already out. */
+    private void postLongResults(String threadId, Answer answer) {
+        if (answer.attachment == null || answer.attachment.isBlank()) return;
+        try {
+            jdaService.sendThreadFiles(threadId, longResultsCaption(answer.graph, answer.queries),
+                    Map.of(GraphQueryEngine.ATTACHMENT_NAME, answer.attachment.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            System.out.println("[WARNING] long query result not posted: " + e.getMessage());
+        }
     }
 
     // ---------- partial graphs ----------
