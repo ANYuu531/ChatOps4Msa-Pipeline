@@ -1,0 +1,41 @@
+question,arm,gold,named,named_beyond_question,hit_precision,recall,f1,off_graph,off_graph_and_docs,negative,answer_chars
+frontend 會呼叫哪些服務？,report-only,6,6,5,1.000,1.000,1.000,0,0,false,147
+frontend 會呼叫哪些服務？,rag,6,6,5,1.000,1.000,1.000,0,0,false,328
+frontend 會呼叫哪些服務？,depweaver-before,6,6,5,1.000,1.000,1.000,0,0,false,211
+frontend 會呼叫哪些服務？,depweaver,6,6,5,1.000,1.000,1.000,0,0,false,211
+Which services call ledgerwriter?,report-only,2,2,1,0.500,0.500,0.500,0,0,false,320
+Which services call ledgerwriter?,rag,2,2,1,1.000,1.000,1.000,0,0,false,168
+Which services call ledgerwriter?,depweaver-before,2,2,1,1.000,1.000,1.000,0,0,false,346
+Which services call ledgerwriter?,depweaver,2,2,1,1.000,1.000,1.000,0,0,false,346
+如果 accounts-db 掛掉，哪些服務會受影響？,report-only,4,3,2,1.000,0.750,0.857,0,0,false,190
+如果 accounts-db 掛掉，哪些服務會受影響？,rag,4,3,2,1.000,0.750,0.857,0,0,false,275
+如果 accounts-db 掛掉，哪些服務會受影響？,depweaver-before,4,4,3,1.000,1.000,1.000,0,0,false,198
+如果 accounts-db 掛掉，哪些服務會受影響？,depweaver,4,4,3,1.000,1.000,1.000,0,0,false,198
+What has to be running before frontend can serve a request?,report-only,9,8,7,1.000,0.889,0.941,0,0,false,884
+What has to be running before frontend can serve a request?,rag,9,9,8,1.000,1.000,1.000,0,0,false,878
+What has to be running before frontend can serve a request?,depweaver-before,9,9,8,1.000,1.000,1.000,0,0,false,741
+What has to be running before frontend can serve a request?,depweaver,9,9,8,1.000,1.000,1.000,0,0,false,741
+哪些服務會直接存取資料庫？,report-only,7,6,6,1.000,0.857,0.923,0,0,false,196
+哪些服務會直接存取資料庫？,rag,7,5,5,1.000,0.714,0.833,0,0,false,197
+哪些服務會直接存取資料庫？,depweaver-before,7,7,7,1.000,1.000,1.000,0,0,false,212
+哪些服務會直接存取資料庫？,depweaver,7,7,7,1.000,1.000,1.000,0,0,false,212
+Which dependencies were never confirmed by runtime traffic?,report-only,9,0,0,0.000,0.000,0.000,1,0,false,301
+Which dependencies were never confirmed by runtime traffic?,rag,9,9,9,1.000,1.000,1.000,0,0,false,717
+Which dependencies were never confirmed by runtime traffic?,depweaver-before,9,9,9,1.000,1.000,1.000,1,0,false,956
+Which dependencies were never confirmed by runtime traffic?,depweaver,9,9,9,1.000,1.000,1.000,1,0,false,956
+圖上有哪些節點其實沒有部署起來？,report-only,0,0,0,,,,0,0,true,303
+圖上有哪些節點其實沒有部署起來？,rag,0,9,9,,,,0,0,true,493
+圖上有哪些節點其實沒有部署起來？,depweaver-before,0,0,0,,,,0,0,true,204
+圖上有哪些節點其實沒有部署起來？,depweaver,0,0,0,,,,0,0,true,204
+List every external host this system talks to.,report-only,0,0,0,,,,0,0,true,283
+List every external host this system talks to.,rag,0,9,9,,,,1,0,true,535
+List every external host this system talks to.,depweaver-before,0,0,0,,,,1,1,true,457
+List every external host this system talks to.,depweaver,0,0,0,,,,1,1,true,457
+部署順序應該怎麼排？,report-only,9,9,9,0.889,0.889,0.889,2,0,false,569
+部署順序應該怎麼排？,rag,9,10,10,0.800,0.889,0.842,0,0,false,434
+部署順序應該怎麼排？,depweaver-before,9,9,9,1.000,1.000,1.000,0,0,false,251
+部署順序應該怎麼排？,depweaver,9,9,9,1.000,1.000,1.000,0,0,false,251
+transactionhistory 和 ledger-db 之間有沒有關係？,report-only,0,2,0,,,,0,0,true,182
+transactionhistory 和 ledger-db 之間有沒有關係？,rag,0,4,2,,,,0,0,true,362
+transactionhistory 和 ledger-db 之間有沒有關係？,depweaver-before,0,2,0,,,,0,0,true,157
+transactionhistory 和 ledger-db 之間有沒有關係？,depweaver,0,2,0,,,,0,0,true,157
