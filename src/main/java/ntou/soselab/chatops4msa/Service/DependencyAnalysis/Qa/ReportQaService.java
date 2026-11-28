@@ -377,11 +377,11 @@ public class ReportQaService {
         // leaves the route as the thresholds decided it.
         QuestionRefiner.Opinion opinion = null;
         if (refinerEnabled && !afterPartialGraph && QuestionRefiner.applies(routed, routingVector)) {
-            refined = refiner.refine(question, routingVector, mentioned);
+            refined = refiner.refine(question, routingVector, mentioned, previousQuestion(archive));
             System.out.println("[DEBUG] question refined: " + refined);
             if (refined.accepted) routed = refined.rerouted;
         } else if (refinerEnabled && !afterPartialGraph && !mayEditPartialGraph && routed != null && refiner.marginal(routed)) {
-            opinion = refiner.secondOpinion(question, routingVector, mentioned, routed);
+            opinion = refiner.secondOpinion(question, routingVector, mentioned, routed, previousQuestion(archive));
             System.out.println("[DEBUG] second opinion on " + routed + ": " + opinion);
         }
         boolean overruled = opinion != null && opinion.verdict == QuestionRefiner.Verdict.DISAGREE;
@@ -592,16 +592,18 @@ public class ReportQaService {
         if (c != null) c.workspace.close();
     }
 
-    /** The previous question and the queries it ran, for the planner; empty on the first question. */
-    static String previousTurn(ReportArchive archive) {
-        String lastQuestion = "";
+    /** The thread's previous question; empty on the first one. */
+    static String previousQuestion(ReportArchive archive) {
         for (int i = archive.history.size() - 1; i >= 0; i--) {
             JSONObject m = archive.history.get(i);
-            if ("user".equals(m.optString("role"))) {
-                lastQuestion = m.optString("content", "");
-                break;
-            }
+            if ("user".equals(m.optString("role"))) return m.optString("content", "");
         }
+        return "";
+    }
+
+    /** The previous question and the queries it ran, for the planner; empty on the first question. */
+    static String previousTurn(ReportArchive archive) {
+        String lastQuestion = previousQuestion(archive);
         if (lastQuestion.isBlank()) return "";
         return "question: " + lastQuestion + "\nqueries: " + (archive.lastPlan.isBlank() ? "[]" : archive.lastPlan);
     }

@@ -138,6 +138,39 @@ public class QuestionRefinerTest {
         assertEquals("A: " + q + "\nB: 哪些邊沒跑到？", judgeUser.get());
     }
 
+    /** 11/28: a follow-up reworded alone was accepted; the judge is shown the previous question, and only then. */
+    @Test
+    void theJudgeIsShownThePreviousQuestionWhenThereIsOne() {
+        String ok = "{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}";
+        String q = "哪些呼叫從來沒被觸發過？";
+        List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(q, graph());
+        SemanticRouter router = strictRouter();
+        double[] vector = router.routingVector(q, vec(q), mentioned);
+        AtomicReference<String> system = new AtomicReference<>(), user = new AtomicReference<>();
+        QuestionRefiner.Chat spy = (sys, u) -> {
+            if (!QuestionRefiner.isJudgePrompt(sys)) return ok;
+            system.set(sys);
+            user.set(u);
+            return "{\"same\": false}";
+        };
+        QuestionRefiner refiner = new QuestionRefiner(router, FAKE, spy);
+        QuestionRefiner.Result first = refiner.refine(q, vector, mentioned, "");
+        assertEquals("A: " + q + "\nB: 哪些邊沒跑到？", user.get(), "the first message of a thread is judged as before");
+        assertFalse(system.get().contains(QuestionRefiner.FOLLOW_UP_NOTE));
+        String firstMessagePrompt = system.get();
+        refiner.refine(q, vector, mentioned);
+        assertEquals(firstMessagePrompt, system.get());
+
+        QuestionRefiner.Result second = refiner.refine(q, vector, mentioned, " frontend 會呼叫哪些服務？ ");
+        assertEquals("Earlier: frontend 會呼叫哪些服務？\nA: " + q + "\nB: 哪些邊沒跑到？", user.get());
+        assertEquals(firstMessagePrompt + QuestionRefiner.FOLLOW_UP_NOTE, system.get());
+        assertTrue(QuestionRefiner.isJudgePrompt(system.get()));
+        // The judge's "no" is a rejection either way: the planner, which sees the previous turn, decides.
+        assertFalse(first.accepted);
+        assertFalse(second.accepted);
+        assertEquals("rewrite drifts from the question", second.reason);
+    }
+
     @Test
     void rejectedWhenTheRewordingChangesLanguage() {
         // 11/19: "can you translate the report into Japanese?" came back as a Chinese about-report question.

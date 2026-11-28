@@ -245,14 +245,20 @@ final class CalibrationSupport {
     /** @param refiner {@code null} for the pipeline as it was before the refiner */
     static Routing routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
                                        List<DependencyGraph.Node> mentioned) {
+        return routeLikeProduction(router, refiner, question, rawVector, mentioned, "");
+    }
+
+    /** @param previousQuestion the thread's previous question, as {@code ReportQaService.respond} passes it; blank on the first message */
+    static Routing routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
+                                       List<DependencyGraph.Node> mentioned, String previousQuestion) {
         double[] routingVector = rawVector == null ? null : router.routingVector(question, rawVector, mentioned);
         SemanticRouter.Decision routed = routingVector == null ? null : router.route(routingVector, question, mentioned);
         if (refiner != null && QuestionRefiner.applies(routed, routingVector)) {
-            QuestionRefiner.Result refined = refiner.refine(question, routingVector, mentioned);
+            QuestionRefiner.Result refined = refiner.refine(question, routingVector, mentioned, previousQuestion);
             return new Routing(routed, refined.accepted ? refined.rerouted : routed, refined, null);
         }
         if (refiner != null && routed != null && refiner.marginal(routed)) {
-            return new Routing(routed, routed, null, refiner.secondOpinion(question, routingVector, mentioned, routed));
+            return new Routing(routed, routed, null, refiner.secondOpinion(question, routingVector, mentioned, routed, previousQuestion));
         }
         return new Routing(routed, routed, null, null);
     }

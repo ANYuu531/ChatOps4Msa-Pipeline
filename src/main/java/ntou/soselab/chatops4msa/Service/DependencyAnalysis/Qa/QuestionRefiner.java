@@ -219,7 +219,13 @@ public final class QuestionRefiner {
     /** The same rewording, asked of a confident but marginal route, read as a verdict on it. */
     public Opinion secondOpinion(String question, double[] questionVector, List<DependencyGraph.Node> mentioned,
                                  SemanticRouter.Decision original) {
-        Result r = refine(question, questionVector, mentioned);
+        return secondOpinion(question, questionVector, mentioned, original, "");
+    }
+
+    /** @param previousQuestion as in {@link #refine(String, double[], List, String)} */
+    public Opinion secondOpinion(String question, double[] questionVector, List<DependencyGraph.Node> mentioned,
+                                 SemanticRouter.Decision original, String previousQuestion) {
+        Result r = refine(question, questionVector, mentioned, previousQuestion);
         return new Opinion(r, verdict(r, original.intent));
     }
 
@@ -243,6 +249,20 @@ public final class QuestionRefiner {
      * @param mentioned      the nodes the question names; the rewording's arguments are these
      */
     public Result refine(String question, double[] questionVector, List<DependencyGraph.Node> mentioned) {
+        return refine(question, questionVector, mentioned, "");
+    }
+
+    /**
+     * @param previousQuestion the thread's previous question, or blank on the first message. The
+     *                         rewording is made from the question alone, and a follow-up ("那跟
+     *                         accounts-db 呢？" after a question about a path) reworded alone becomes a
+     *                         confident answer to something nobody asked (2026-11-28: it was reworded
+     *                         to "誰會呼叫 accounts-db？" and accepted). The judge is therefore shown what
+     *                         was asked before, and rejects a rewording that does not ask what the
+     *                         follow-up asks next to it; the planner, which sees the previous turn, then
+     *                         decides. With no previous question the prompts are what they were.
+     */
+    public Result refine(String question, double[] questionVector, List<DependencyGraph.Node> mentioned, String previousQuestion) {
         List<SemanticRouter.Candidate> candidates = router.shortlist(questionVector, intents, EXAMPLES_PER_INTENT, restExamples);
         List<String> shortlist = new ArrayList<>();
         for (SemanticRouter.Candidate c : candidates) if (!shortlist.contains(c.intent.name)) shortlist.add(c.intent.name);
@@ -274,7 +294,7 @@ public final class QuestionRefiner {
         // Routing cleanly to the intent the model named only says the rewording is a good example of
         // that intent — not that it is still the user's question (11/19: "what is missing from the
         // namespace compared to the code?" became "what is documented but not evidenced in code?").
-        Boolean same = sameMeaning(question, p.rewrite);
+        Boolean same = sameMeaning(question, p.rewrite, previousQuestion);
         if (same == null) return new Result(shortlist, p.intent, p.rewrite, d, false, "no judge answer", null);
         if (!same) return new Result(shortlist, p.intent, p.rewrite, d, false, "rewrite drifts from the question", false);
         return new Result(shortlist, p.intent, p.rewrite, d, true, "", true);
@@ -282,9 +302,25 @@ public final class QuestionRefiner {
 
     /** One small call: does the rewording ask exactly what the question asks? {@code null} when the model gave no usable answer. */
     Boolean sameMeaning(String question, String rewrite) {
+        return sameMeaning(question, rewrite, "");
+    }
+
+    /** What the judge is told on top of its prompt when the thread already holds a question. */
+    static final String FOLLOW_UP_NOTE = "\n\nThis time A was typed right after an earlier question, given as \"Earlier\". A may be a "
+            + "follow-up that only makes sense next to it: \"and contacts?\" after \"what does frontend call?\" asks what contacts "
+            + "calls; \"and to accounts-db?\" after \"how does frontend reach ledger-db?\" asks for the path from frontend to "
+            + "accounts-db; \"who calls it?\" is about the service the earlier question named. Work out what A asks when read after "
+            + "Earlier, and say {\"same\": true} only if the answer to B would answer that — the same kind of information, about "
+            + "the same services, including a service A leaves unsaid because Earlier named it. When A stands on its own, "
+            + "ignore Earlier and judge A and B as described above.";
+
+    Boolean sameMeaning(String question, String rewrite, String previousQuestion) {
+        boolean followsOne = previousQuestion != null && !previousQuestion.isBlank();
         String response;
         try {
-            response = chat == null ? null : chat.complete(judgeTemplate, "A: " + question + "\nB: " + rewrite);
+            response = chat == null ? null : followsOne
+                    ? chat.complete(judgeTemplate + FOLLOW_UP_NOTE, "Earlier: " + previousQuestion.trim() + "\nA: " + question + "\nB: " + rewrite)
+                    : chat.complete(judgeTemplate, "A: " + question + "\nB: " + rewrite);
         } catch (Exception e) {
             response = null;
         }

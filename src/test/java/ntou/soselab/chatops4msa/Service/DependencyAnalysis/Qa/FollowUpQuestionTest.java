@@ -106,14 +106,15 @@ public class FollowUpQuestionTest {
         List<FollowUp> all = load();
 
         // Pipelines, in the order of the summary table.
-        String[] pipelines = {"planner, shown the previous turn", "planner, not shown it", "before the refiner", "now", "now, skipping the planner after \"none of these\""};
+        String[] pipelines = {"planner, shown the previous turn", "planner, not shown it", "before the refiner",
+                "refiner, judge not shown the previous question (until 2026-11-28)", "now", "now, skipping the planner after \"none of these\""};
         Map<String, int[]> tally = new LinkedHashMap<>();      // right, wrong, empty
         for (String p : pipelines) tally.put(p, new int[3]);
-        int routedAlone = 0, routedAloneWrong = 0, reworded = 0, rewordedWrong = 0, saidNone = 0, lostBySkipping = 0, n = 0;
-        StringBuilder table = new StringBuilder("| project | first question | follow-up | expected | router alone | what the refiner did | planner with the previous turn | planner without | before the refiner | now | now, skipping |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
+        int routedAlone = 0, routedAloneWrong = 0, rewordedBlind = 0, rewordedBlindWrong = 0, reworded = 0, rewordedWrong = 0, saidNone = 0, lostBySkipping = 0, n = 0;
+        StringBuilder table = new StringBuilder("| project | first question | follow-up | expected | router alone | what the refiner did | planner with the previous turn | planner without | before the refiner | judge not shown the previous question | now | now, skipping |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
         StringBuilder csv = new StringBuilder(CalibrationSupport.csvRow("project", "kind", "first_question", "follow_up", "expected", "router_alone",
-                "refiner", "planner_with_previous", "planner_without", "before", "now", "now_skipping",
-                "verdict_planner_with_previous", "verdict_planner_without", "verdict_before", "verdict_now", "verdict_now_skipping"));
+                "refiner", "refiner_judge_blind", "planner_with_previous", "planner_without", "before", "judge_blind", "now", "now_skipping",
+                "verdict_planner_with_previous", "verdict_planner_without", "verdict_before", "verdict_judge_blind", "verdict_now", "verdict_now_skipping"));
 
         for (String archivePath : archivePaths.split(",")) {
             ReportArchive archive = ReportArchive.fromJson(new JSONObject(Files.readString(Path.of(archivePath.trim()))));
@@ -126,15 +127,17 @@ public class FollowUpQuestionTest {
                 double[] vector = raw == null ? null : raw.get(0);
                 List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
                 Routing before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
-                Routing now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
+                Routing blind = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
+                Routing now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned, f.first());
                 String hints = ReportQaService.plannerHints(archive, question, vector);
                 List<GraphQuery> withPrevious = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, f.previous()), question), graph);
                 List<GraphQuery> without = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, ""), question), graph);
 
                 List<GraphQuery> planBefore = before.byRouter() ? before.decision.queries : withPrevious;
+                List<GraphQuery> planBlind = blind.byRouter() ? blind.decision.queries : withPrevious;
                 List<GraphQuery> planNow = now.byRouter() ? now.decision.queries : withPrevious;
                 List<GraphQuery> planSkipping = saidNone(now) ? List.of() : planNow;
-                List<List<GraphQuery>> plans = List.of(withPrevious, without, planBefore, planNow, planSkipping);
+                List<List<GraphQuery>> plans = List.of(withPrevious, without, planBefore, planBlind, planNow, planSkipping);
                 List<String> verdicts = new ArrayList<>();
                 for (int i = 0; i < pipelines.length; i++) {
                     String v = verdict(plans.get(i), f.expected());
@@ -145,13 +148,17 @@ public class FollowUpQuestionTest {
                     routedAlone++;
                     if (!"right".equals(verdicts.get(2))) routedAloneWrong++;
                 }
+                if (blind.rewritten()) {
+                    rewordedBlind++;
+                    if (!"right".equals(verdicts.get(3))) rewordedBlindWrong++;
+                }
                 if (now.rewritten()) {
                     reworded++;
-                    if (!"right".equals(verdicts.get(3))) rewordedWrong++;
+                    if (!"right".equals(verdicts.get(4))) rewordedWrong++;
                 }
                 if (saidNone(now)) {
                     saidNone++;
-                    if ("right".equals(verdicts.get(3))) lostBySkipping++;
+                    if ("right".equals(verdicts.get(4))) lostBySkipping++;
                 }
                 String routerAlone = before.router == null ? "(no vector)" : before.router + (before.byRouter() ? "" : " (unsure)");
                 table.append("| ").append(f.project()).append(" | ").append(f.first()).append(" | ").append(question).append(" | ").append(f.expected())
@@ -160,12 +167,50 @@ public class FollowUpQuestionTest {
                     table.append(" | ").append("right".equals(verdicts.get(i)) ? "" : "**" + verdicts.get(i) + "** ").append(plans.get(i));
                 }
                 table.append(" |\n");
-                csv.append(CalibrationSupport.csvRow(f.project(), f.kind(), f.first(), question, f.expected(), routerAlone, now.describe(),
-                        withPrevious, without, planBefore, planNow, planSkipping,
-                        verdicts.get(0), verdicts.get(1), verdicts.get(2), verdicts.get(3), verdicts.get(4)));
+                csv.append(CalibrationSupport.csvRow(f.project(), f.kind(), f.first(), question, f.expected(), routerAlone, now.describe(), blind.describe(),
+                        withPrevious, without, planBefore, planBlind, planNow, planSkipping,
+                        verdicts.get(0), verdicts.get(1), verdicts.get(2), verdicts.get(3), verdicts.get(4), verdicts.get(5)));
             }
         }
         Assumptions.assumeTrue(n > 0, "no follow-ups for these archives");
+
+        // The other side of showing the judge the previous question: a question that stands on its own,
+        // typed second in a thread, must still be reworded. The hold-out sentences the refiner takes,
+        // each asked after an unrelated first question of the same project.
+        StringBuilder control = new StringBuilder();
+        int taken = 0, acceptedAlone = 0, acceptedAfter = 0, lost = 0, gained = 0, otherIntent = 0;
+        StringBuilder lostRows = new StringBuilder();
+        for (String archivePath : archivePaths.split(",")) {
+            ReportArchive archive = ReportArchive.fromJson(new JSONObject(Files.readString(Path.of(archivePath.trim()))));
+            DependencyGraph graph = DependencyGraph.fromJson(archive.graphJson);
+            String earlier = all.stream().filter(f -> archive.repoName.toLowerCase(Locale.ROOT).contains(f.project().toLowerCase(Locale.ROOT)))
+                    .map(FollowUp::first).findFirst().orElse("");
+            if (earlier.isBlank()) continue;
+            for (CalibrationSupport.HoldoutRow row : CalibrationSupport.loadHoldout()) {
+                if (!archive.repoName.toLowerCase(Locale.ROOT).contains(row.project.toLowerCase(Locale.ROOT))) continue;
+                List<double[]> raw = cache.embed(List.of(row.question));
+                double[] vector = raw == null ? null : raw.get(0);
+                List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(row.question, graph);
+                Routing alone = CalibrationSupport.routeLikeProduction(router, refiner, row.question, vector, mentioned);
+                if (alone.refined == null) continue;        // confident, or not the refiner's: the judge is never asked
+                Routing after = CalibrationSupport.routeLikeProduction(router, refiner, row.question, vector, mentioned, earlier);
+                taken++;
+                if (alone.rewritten()) acceptedAlone++;
+                if (after.rewritten()) acceptedAfter++;
+                if (alone.rewritten() && !after.rewritten()) {
+                    lost++;
+                    lostRows.append("  - ").append(row.project).append(": \"").append(row.question).append("\" after \"").append(earlier)
+                            .append("\" — alone: ").append(alone.describe()).append("; after: ").append(after.describe()).append('\n');
+                }
+                if (!alone.rewritten() && after.rewritten()) gained++;
+                if (alone.rewritten() && after.rewritten() && !alone.decision.intent.equals(after.decision.intent)) otherIntent++;
+            }
+        }
+        control.append("- control — ").append(taken).append(" hold-out sentences the refiner takes, which stand on their own, each asked after an unrelated first ")
+                .append("question: rewording accepted on ").append(acceptedAlone).append(" alone and ").append(acceptedAfter)
+                .append(" after it; accepted alone but **not** after it ").append(lost).append(", the reverse ").append(gained)
+                .append(", accepted both times with another intent ").append(otherIntent)
+                .append(". The rewording call is not cached, so a difference of one or two is also what two runs of the same prompt give.\n").append(lostRows);
 
         StringBuilder md = new StringBuilder("# Follow-up questions\n\n");
         md.append("- ").append(n).append(" follow-ups (`src/test/resources/qa/follow-ups.tsv`), each the second message after a first question whose query is given\n");
@@ -181,9 +226,12 @@ public class FollowUpQuestionTest {
         }
         md.append("\n- the router alone was confident on ").append(routedAlone).append(" follow-ups, and not right on **").append(routedAloneWrong)
                 .append("** of them (it never sees the previous turn; the planner is not asked when it is confident)\n");
-        md.append("- the refiner's rewording was accepted on ").append(reworded).append(", and not right on **").append(rewordedWrong).append("** of them\n");
+        md.append("- with the judge not shown the previous question, the rewording was accepted on ").append(rewordedBlind)
+                .append(", and not right on **").append(rewordedBlindWrong).append("** of them\n");
+        md.append("- now (the judge is shown it), the rewording was accepted on ").append(reworded).append(", and not right on **").append(rewordedWrong).append("** of them\n");
         md.append("- the refiner said \"none of these\" on ").append(saidNone).append("; the planner then got **").append(lostBySkipping)
                 .append("** of those right — what skipping the planner after \"none of these\" would lose here\n");
+        md.append(control);
         md.append("- chat calls: ").append(chat.calls()).append("\n\n## Every follow-up\n\nA cell without a mark is right.\n\n").append(table);
 
         Files.createDirectories(CalibrationSupport.OUT_DIR);

@@ -141,7 +141,9 @@ public class PureLlmBaselineTest {
             "traffic-driven", "real-time", "run-time", "service-to-service", "in-cluster", "in-mesh",
             "docker-compose", "pom-xml", "k8s-manifests", "kubernetes-manifests",
             // 2026-11-27: the three phrases the re-runs counted against the depweaver arm as service names.
-            "service-to-database", "runtime-observed", "third-party"));
+            "service-to-database", "runtime-observed", "third-party",
+            // 2026-11-28: the attachment's own file name, and three more English phrases round three counted.
+            "query-results", "declared-only", "code-declared", "lowest-level"));
 
     /**
      * Service-shaped names in the text that no node of the graph has, minus the query
@@ -163,6 +165,16 @@ public class PureLlmBaselineTest {
     }
 
     static Score score(String answer, Set<String> gold, Collection<String> ids, String question, String report) {
+        return score(answer, answer, gold, ids, question, report);
+    }
+
+    /**
+     * @param answer  what the thread receives: the reply and, for a long result, the attached list
+     * @param written the model's own words. Names that are not in the graph are counted here only: the
+     *                attached list is the engine's output (operator names, evidence text), and nothing
+     *                in it was made up by the model.
+     */
+    static Score score(String answer, String written, Set<String> gold, Collection<String> ids, String question, String report) {
         Set<String> named = namedNodes(answer, ids);
         Set<String> hit = new LinkedHashSet<>(named);
         hit.retainAll(gold);
@@ -171,7 +183,7 @@ public class PureLlmBaselineTest {
         double recall = negative ? Double.NaN : (double) hit.size() / gold.size();
         double f1 = negative || precision + recall == 0 ? (negative ? Double.NaN : 0)
                 : 2 * precision * recall / (precision + recall);
-        Set<String> offGraph = offGraphNames(answer, ids, question);
+        Set<String> offGraph = offGraphNames(written, ids, question);
         String haystack = report == null ? "" : report.toLowerCase(Locale.ROOT);
         long offDocs = offGraph.stream().filter(n -> !haystack.contains(n)).count();
         String asked = question == null ? "" : question.toLowerCase(Locale.ROOT);
@@ -321,12 +333,14 @@ public class PureLlmBaselineTest {
                     question));
             // The two pipeline arms are scored on what the thread receives: the reply, and the complete
             // list the tool attaches when a query result is too long for a message.
-            String answerNow = ReportQaService.delivered(chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + context, question),
-                    GraphQueryEngine.attachment(graph, queries));
-            answers.put("depweaver-before", samePlan ? answerNow
-                    : ReportQaService.delivered(chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, queriesBefore), question),
-                    GraphQueryEngine.attachment(graph, queriesBefore)));
-            answers.put("depweaver", answerNow);
+            Map<String, String> written = new java.util.HashMap<>();
+            String replyNow = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + context, question);
+            String replyBefore = samePlan ? replyNow
+                    : chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, queriesBefore), question);
+            written.put("depweaver-before", replyBefore);
+            written.put("depweaver", replyNow);
+            answers.put("depweaver-before", ReportQaService.delivered(replyBefore, GraphQueryEngine.attachment(graph, queriesBefore)));
+            answers.put("depweaver", ReportQaService.delivered(replyNow, GraphQueryEngine.attachment(graph, queries)));
 
             detail.append("### ").append(question).append("\n\n");
             detail.append("- gold (").append(q.label()).append(q.holdout() ? ", hold-out sentence" : "").append("): ")
@@ -334,7 +348,7 @@ public class PureLlmBaselineTest {
             detail.append("- plan: ").append(planSource).append(" → ").append(queries).append('\n');
             detail.append("- plan before the refiner: ").append(samePlan ? "the same queries" : planSourceBefore + " → " + queriesBefore).append("\n\n");
             for (Map.Entry<String, String> a : answers.entrySet()) {
-                Score s = score(a.getValue(), gold, ids, question, visible.toString());
+                Score s = score(a.getValue(), written.getOrDefault(a.getKey(), a.getValue()), gold, ids, question, visible.toString());
                 (q.holdout() ? byArmHoldout : byArm).computeIfAbsent(a.getKey(), k -> new ArrayList<>()).add(s);
                 csv.append(CalibrationSupport.csvRow(q.holdout() ? "holdout" : "labelled", question, a.getKey(), gold.size(), s.named(), s.namedBeyond(),
                         s.precision(), s.recall(), s.f1(), s.offGraph(), s.offGraphAndDocs(), s.negative(), a.getValue().length()));
