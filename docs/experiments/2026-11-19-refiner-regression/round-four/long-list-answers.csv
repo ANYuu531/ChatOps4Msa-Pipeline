@@ -1,0 +1,5 @@
+project,question,queries,entries,gold_nodes,recall_before,recall_reply,recall_delivered,precision_before,precision_reply,precision_delivered,f1_before,f1_reply,f1_delivered,chars_before,chars_reply,reply_mentions_file
+bank-of-anthos,這次導流量後還有幾條宣告的邊是空的？,"[uncovered(), unobserved-edges()]",36,12,0.500,1.000,1.000,1.000,1.000,1.000,0.667,1.000,1.000,299,781,true
+bank-of-anthos,which dependencies are still waiting for a request to cross them?,"[uncovered(), unobserved-edges()]",36,12,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1.000,1269,963,true
+train-ticket,有哪些依賴關係目前還缺流量佐證？,"[uncovered(), unobserved-edges()]",126,42,0.262,0.333,1.000,1.000,1.000,1.000,0.415,0.500,1.000,436,575,true
+train-ticket,give me the edges no request has touched yet,"[uncovered(), unobserved-edges()]",126,42,0.905,0.333,1.000,1.000,1.000,1.000,0.950,0.500,1.000,3086,717,true
