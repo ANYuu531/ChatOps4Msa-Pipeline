@@ -1,0 +1,67 @@
+# Hold-out sentences that nothing was designed or tuned on (2026-11-29).
+# The 2026-09-14 hold-out (router-holdout.tsv) was used over five rounds to settle the question refiner
+# and its band, so the refiner's results on it are in-sample. These sixty were written afterwards by a
+# separate agent that was given only the kinds of question and the component names — not the router's
+# examples, not the earlier hold-out, not the refiner's prompts — and were added here unedited.
+# Columns as in router-holdout.tsv. Run an experiment on them with -Dqa.holdout=fresh.
+project	question	expected	note
+bank-of-anthos	我要改 ledgerwriter 的連線設定，想先確認這個服務自己會直接去打哪些下游	dependencies-of
+bank-of-anthos	Looking at frontend on its own, what does it reach out to directly when handling requests?	dependencies-of
+bank-of-anthos	balancereader 的 API 我想改欄位，上游有哪些服務直接在用，要先通知人	dependents-of
+bank-of-anthos	I'm about to change the contacts API contract, so which services are its direct consumers?	dependents-of
+bank-of-anthos	假如 ledger-db 半夜掛掉，整個系統會有哪些地方跟著一起出事	impact-of
+bank-of-anthos	If userservice falls over during the release, what's the full blast radius across the system?	impact-of
+bank-of-anthos	transactionhistory 要起得來的話，哪些東西得先在線上跑著才行	startup-needs
+bank-of-anthos	What has to be up and healthy already before balancereader will boot cleanly?	startup-needs
+bank-of-anthos	frontend 送出的請求是經過哪些服務才走到 ledger-db 的	path
+bank-of-anthos	Trace the route for me from userservice down to accounts-db, hop by hop	path
+bank-of-anthos	新叢集要從零把整套系統架起來，各個元件應該照什麼先後順序上	deploy-order
+bank-of-anthos	Rebuilding the whole environment from scratch tomorrow, what sequence should I bring everything up in?	deploy-order
+bank-of-anthos	系統裡面有連資料庫在讀寫的服務是哪幾個，幫我列一下	db-users
+bank-of-anthos	Give me a rundown of the services that hold a database connection, and which database each one talks to	db-users
+bank-of-anthos	我要寫防火牆的對外規則，這套系統會連到叢集外面的哪些主機	externals
+bank-of-anthos	Does anything in this system phone out to third-party hosts beyond the cluster boundary? List them	externals
+bank-of-anthos	服務之間有沒有不是直接打 API、而是透過佇列或事件在傳訊息的地方	async
+bank-of-anthos	Is there any messaging going on between services here, like a broker, topics or event streams?	async
+bank-of-anthos	哪些相依關係是真的在執行期流量裡量到的，不是只從程式碼推出來的	observed-edges
+bank-of-anthos	Out of all the edges in the graph, which ones did you actually witness in live traffic?	observed-edges
+bank-of-anthos	有宣告但是這次跑流量完全沒打到的相依關係有哪些	uncovered
+bank-of-anthos	Which declared dependencies never got exercised by any request during the traffic run?	uncovered
+bank-of-anthos	有沒有只有文件上寫到、可是程式碼裡根本找不到依據的相依關係	mentioned-only
+bank-of-anthos	Are there dependencies that the README claims exist but nothing in the code backs up?	mentioned-only
+bank-of-anthos	程式碼裡看得到、可是叢集上實際沒有在跑的元件有哪些	undeployed
+bank-of-anthos	Anything that shows up in the repo or the graph but isn't actually running in the cluster right now?	undeployed
+bank-of-anthos	ledgerwriter 的 p99 延遲最近大概是幾毫秒	none
+bank-of-anthos	contacts 這個服務當初是誰寫的，現在歸哪個團隊維護	none
+bank-of-anthos	How often should the JWT signing key that userservice uses be rotated?	none
+bank-of-anthos	Roughly what does it cost per month to run accounts-db on a managed cloud database?	none
+train-ticket	ts-preserve-service 在處理訂票的時候，自己會直接去找哪些其他服務幫忙	dependencies-of
+train-ticket	List the downstream services that ts-travel-plan-service talks to first-hand, not counting anything further down the chain	dependencies-of
+train-ticket	ts-station-service 的回傳格式要改，有哪些服務是直接吃這個服務的資料	dependents-of
+train-ticket	Whose code breaks immediately if I rename an endpoint on ts-price-service, meaning only its direct upstream clients?	dependents-of
+train-ticket	ts-order-service 要是整個倒了，連帶會被拖下水的服務有哪些，間接的也要算	impact-of
+train-ticket	Suppose ts-auth-service is out for an hour, what ends up broken further up the chain, including indirectly?	impact-of
+train-ticket	要讓 ts-rebook-service 順利啟動，事前哪些服務一定要先活著	startup-needs
+train-ticket	Which prerequisites need to be running first so that ts-cancel-service can come up without crash-looping?	startup-needs
+train-ticket	ts-travel-service 跟 ts-route-service 之間是怎麼接起來的，中間有沒有經過別的服務	path
+train-ticket	Is there a chain of calls linking ts-food-service to ts-station-service, and if so what are the hops?	path
+train-ticket	全部服務要重新部署一輪，哪個先上哪個後上，給我一個排法	deploy-order
+train-ticket	What's a safe rollout ordering for the entire stack so nothing starts before the things it needs?	deploy-order
+train-ticket	想盤點一下資料庫的使用狀況，有哪些服務背後接了資料庫	db-users
+train-ticket	Which of the services are stateful in the sense that they read from or write to a database?	db-users
+train-ticket	這個系統有沒有往叢集外的網域送請求，對外的位址有哪些	externals
+train-ticket	What outbound destinations outside our cluster does this system depend on?	externals
+train-ticket	系統裡有用到訊息代理或佇列嗎，哪些服務是靠發事件互相溝通的	async
+train-ticket	Show me the asynchronous links in this system, meaning who publishes to a queue and who consumes from it	async
+train-ticket	實際跑流量的時候，真的有看到哪些服務之間在互相呼叫	observed-edges
+train-ticket	Which service-to-service calls are confirmed by runtime telemetry rather than inferred statically?	observed-edges
+train-ticket	圖上有畫出來、但測試流量一次都沒經過的線是哪幾條	uncovered
+train-ticket	Where are the coverage gaps, i.e. dependencies that are declared but saw zero traffic?	uncovered
+train-ticket	哪些相依關係純粹是文件裡提到而已，程式碼沒有任何證據支持	mentioned-only
+train-ticket	List the links whose only source is the documentation, with no trace of them in the source code	mentioned-only
+train-ticket	有哪些服務在程式碼裡明明存在，叢集上卻沒有部署起來	undeployed
+train-ticket	Which components are defined in the codebase yet have no workload live in the cluster?	undeployed
+train-ticket	ts-seat-service 是用什麼程式語言寫的，框架是哪一套	none
+train-ticket	ts-payment-service 昨天的平均回應時間是多少，有沒有超過 SLA	none
+train-ticket	How many replicas should ts-notification-service run to handle peak holiday load?	none
+train-ticket	What's the weather forecast for Taipei this weekend?	none

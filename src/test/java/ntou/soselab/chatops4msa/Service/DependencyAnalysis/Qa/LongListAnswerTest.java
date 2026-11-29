@@ -195,4 +195,36 @@ public class LongListAnswerTest {
         assertFalse(saysWhereTheRestIs("hub calls svc-0 and svc-1."));
         assertTrue(saysWhereTheRestIs("完整清單在附上的檔案裡。"));
     }
+
+    /** 11/29: up to thirty entries the reply still lists every one; past it, examples. The file is attached either way. */
+    @Test
+    void aMediumListIsSpelledInTheReplyAndALongOneIsSampled() {
+        List<GraphQuery> plan = List.of(new GraphQuery("unobserved-edges", List.of()));
+        String medium = GraphQueryEngine.attachmentNote(star(GraphQueryEngine.LIST_IN_REPLY_ENTRIES), plan);
+        assertTrue(medium.contains("list EVERY entry") && !medium.contains("at most ten"), medium);
+        String large = GraphQueryEngine.attachmentNote(star(GraphQueryEngine.LIST_IN_REPLY_ENTRIES + 1), plan);
+        assertTrue(large.contains("at most ten") && !large.contains("list EVERY entry"), large);
+        assertFalse(GraphQueryEngine.attachment(star(GraphQueryEngine.LIST_IN_REPLY_ENTRIES), plan).isBlank(), "attached all the same");
+    }
+
+    /** 11/29: two queries that list the same edges are written to the file once. */
+    @Test
+    void theSameEdgesAreNotAttachedTwice() {
+        int n = GraphQueryEngine.LONG_RESULT_ENTRIES + 4;
+        DependencyGraph g = star(n);
+        List<GraphQuery> plan = List.of(new GraphQuery("unobserved-edges", List.of()), new GraphQuery("edges-of-type", List.of("sync-http")));
+        assertEquals(2, GraphQueryEngine.longQueries(g, plan).size());
+        assertEquals(List.of(plan.get(0)), GraphQueryEngine.distinctLongQueries(g, plan));
+        String file = GraphQueryEngine.attachment(g, plan);
+        assertEquals(n, GraphQueryEngine.entries(file), file);
+        assertTrue(file.contains("### Query: edges-of-type(sync-http)\nThe same edges as listed above; not repeated."), file);
+        String note = GraphQueryEngine.attachmentNote(g, plan);
+        assertTrue(note.contains("unobserved-edges()") && !note.contains("edges-of-type"), note);
+        // A result that lists other edges is kept, and one that lists no edge at all is never taken for a repeat.
+        g.addNode("db", DependencyGraph.KIND_DB);
+        for (int i = 0; i < n; i++) g.addEdge("svc-" + i, "db", "db", DependencyGraph.PROV_CODE, DependencyGraph.CONF_DOCUMENTED, false, 0, "Repo.java");
+        List<GraphQuery> two = List.of(new GraphQuery("edges-of-type", List.of("sync-http")), new GraphQuery("edges-of-type", List.of("db")));
+        assertEquals(two, GraphQueryEngine.distinctLongQueries(g, two));
+        assertEquals(java.util.Set.of("hub -> svc-0"), GraphQueryEngine.edgesListed("3 edge(s):\n- hub -> svc-0 [sync-http]; confidence=x\nnot an entry a -> b\n- no arrow here\n"));
+    }
 }

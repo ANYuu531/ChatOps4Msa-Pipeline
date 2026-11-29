@@ -138,39 +138,6 @@ public class QuestionRefinerTest {
         assertEquals("A: " + q + "\nB: 哪些邊沒跑到？", judgeUser.get());
     }
 
-    /** 11/28: a follow-up reworded alone was accepted; the judge is shown the previous question, and only then. */
-    @Test
-    void theJudgeIsShownThePreviousQuestionWhenThereIsOne() {
-        String ok = "{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}";
-        String q = "哪些呼叫從來沒被觸發過？";
-        List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(q, graph());
-        SemanticRouter router = strictRouter();
-        double[] vector = router.routingVector(q, vec(q), mentioned);
-        AtomicReference<String> system = new AtomicReference<>(), user = new AtomicReference<>();
-        QuestionRefiner.Chat spy = (sys, u) -> {
-            if (!QuestionRefiner.isJudgePrompt(sys)) return ok;
-            system.set(sys);
-            user.set(u);
-            return "{\"same\": false}";
-        };
-        QuestionRefiner refiner = new QuestionRefiner(router, FAKE, spy);
-        QuestionRefiner.Result first = refiner.refine(q, vector, mentioned, "");
-        assertEquals("A: " + q + "\nB: 哪些邊沒跑到？", user.get(), "the first message of a thread is judged as before");
-        assertFalse(system.get().contains(QuestionRefiner.FOLLOW_UP_NOTE));
-        String firstMessagePrompt = system.get();
-        refiner.refine(q, vector, mentioned);
-        assertEquals(firstMessagePrompt, system.get());
-
-        QuestionRefiner.Result second = refiner.refine(q, vector, mentioned, " frontend 會呼叫哪些服務？ ");
-        assertEquals("Earlier: frontend 會呼叫哪些服務？\nA: " + q + "\nB: 哪些邊沒跑到？", user.get());
-        assertEquals(firstMessagePrompt + QuestionRefiner.FOLLOW_UP_NOTE, system.get());
-        assertTrue(QuestionRefiner.isJudgePrompt(system.get()));
-        // The judge's "no" is a rejection either way: the planner, which sees the previous turn, decides.
-        assertFalse(first.accepted);
-        assertFalse(second.accepted);
-        assertEquals("rewrite drifts from the question", second.reason);
-    }
-
     @Test
     void rejectedWhenTheRewordingChangesLanguage() {
         // 11/19: "can you translate the report into Japanese?" came back as a Chinese about-report question.
@@ -308,17 +275,24 @@ public class QuestionRefinerTest {
         SemanticRouter router = strictRouter();
         String unsure = "流量 沒跑到 的邊 哪些";
         // Before the refiner: an unsure question is the planner's.
-        CalibrationSupport.Routing before = CalibrationSupport.routeLikeProduction(router, null, unsure, vec(unsure), List.of());
+        QuestionRouting before = CalibrationSupport.routeLikeProduction(router, null, unsure, vec(unsure), List.of());
         assertFalse(before.byRouter());
         assertNull(before.refined);
         // With it: an accepted rewording answers through the router, with the rewording's queries.
-        CalibrationSupport.Routing accepted = CalibrationSupport.routeLikeProduction(router,
+        QuestionRouting accepted = CalibrationSupport.routeLikeProduction(router,
                 new QuestionRefiner(router, FAKE, says("{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}")), unsure, vec(unsure), List.of());
         assertTrue(accepted.byRouter() && accepted.rewritten(), accepted.describe());
         assertEquals("uncovered", accepted.decision.intent);
         assertFalse(accepted.router.confident);
+        // From the second question of a thread on the refiner is not asked: a follow-up read alone is another question.
+        QuestionRouting second = CalibrationSupport.routeLikeProduction(router,
+                new QuestionRefiner(router, FAKE, says("{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}")), unsure, vec(unsure), List.of(),
+                "frontend 會呼叫哪些服務？");
+        assertFalse(second.byRouter());
+        assertNull(second.refined);
+        assertTrue(QuestionRouting.refinerTakes("") && QuestionRouting.refinerTakes(null) && !QuestionRouting.refinerTakes("frontend 會呼叫哪些服務？"));
         // A rejected rewording leaves the question with the planner, as before.
-        CalibrationSupport.Routing rejected = CalibrationSupport.routeLikeProduction(router,
+        QuestionRouting rejected = CalibrationSupport.routeLikeProduction(router,
                 new QuestionRefiner(router, FAKE, says("{\"intent\": \"none\", \"rewrite\": \"\"}")), unsure, vec(unsure), List.of());
         assertFalse(rejected.byRouter());
         assertNotNull(rejected.refined);
@@ -326,10 +300,10 @@ public class QuestionRefinerTest {
         // A confident route outside the band is not touched; inside it, a disagreeing second opinion hands it to the planner.
         String exact = "哪些邊沒跑到？";
         QuestionRefiner disagrees = new QuestionRefiner(router, FAKE, says("{\"intent\": \"observed-edges\", \"rewrite\": \"哪些邊有被觀測到？\"}"), 0.05, 0.05);
-        CalibrationSupport.Routing exempt = CalibrationSupport.routeLikeProduction(router, disagrees, exact, vec(exact), List.of());
+        QuestionRouting exempt = CalibrationSupport.routeLikeProduction(router, disagrees, exact, vec(exact), List.of());
         assertTrue(exempt.byRouter() && exempt.opinion == null, exempt.describe());
         SemanticRouter noExemption = new SemanticRouter(FAKE, 0.99, 0.0, 1.01);
-        CalibrationSupport.Routing overruled = CalibrationSupport.routeLikeProduction(noExemption,
+        QuestionRouting overruled = CalibrationSupport.routeLikeProduction(noExemption,
                 new QuestionRefiner(noExemption, FAKE, says("{\"intent\": \"observed-edges\", \"rewrite\": \"哪些邊有被觀測到？\"}"), 0.05, 0.05),
                 exact, vec(exact), List.of());
         assertTrue(overruled.router.confident && overruled.overruled() && !overruled.byRouter(), overruled.describe());

@@ -293,8 +293,8 @@ public class PureLlmBaselineTest {
 
             // arms 3 and 4 = production before and after the refiner: route (or plan), run, then answer over the result.
             List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
-            CalibrationSupport.Routing before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
-            CalibrationSupport.Routing now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
+            QuestionRouting before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
+            QuestionRouting now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
             // One planner call serves both arms: the prompt is the same whichever of them needs it.
             List<GraphQuery> planned = before.byRouter() && now.byRouter() ? List.of()
                     : GraphQuery.parse(chat.ask(planner.systemPrompt(graph, ReportQaService.plannerHints(archive, question, vector), ""), question), graph);
@@ -341,6 +341,9 @@ public class PureLlmBaselineTest {
             written.put("depweaver", replyNow);
             answers.put("depweaver-before", ReportQaService.delivered(replyBefore, GraphQueryEngine.attachment(graph, queriesBefore)));
             answers.put("depweaver", ReportQaService.delivered(replyNow, GraphQueryEngine.attachment(graph, queries)));
+            // The same reply without the attached file: what the model itself wrote. With the file, recall is
+            // the engine's whenever the right query ran; this row is the one that still measures the writing.
+            answers.put("depweaver, reply only", replyNow);
 
             detail.append("### ").append(question).append("\n\n");
             detail.append("- gold (").append(q.label()).append(q.holdout() ? ", hold-out sentence" : "").append("): ")

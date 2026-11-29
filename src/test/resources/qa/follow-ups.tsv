@@ -7,6 +7,10 @@
 # expected_op(expected_args) is the query the follow-up should run; | separates arguments.
 # kind: "new-node" keeps the first question's intent and names another service;
 #       "new-intent" names nothing (它 / it) and asks something else about the same service.
+#       "scoped" (added 2026-11-29) reads as a complete question about the whole system ("那有連到叢集外面的嗎？")
+#       but is meant about what the first question listed. The query language has no scoped form, so the
+#       whole-system list is the best plan there is and is what "expected" holds; these rows are here to see
+#       whether the router is confident on a follow-up — when it is, the planner is never asked.
 # project	first_question	first_op	first_args	follow_up	expected_op	expected_args	kind
 bank-of-anthos	frontend 會呼叫哪些服務？	dependencies-of	frontend	那 contacts 呢？	dependencies-of	contacts	new-node
 bank-of-anthos	Which services call ledgerwriter?	dependents-of	ledgerwriter	and balancereader?	dependents-of	balancereader	new-node
@@ -24,3 +28,7 @@ train-ticket	ts-travel-plan-service 到 ts-basic-service 之間走哪條路？	p
 train-ticket	Which services call ts-order-service?	dependents-of	ts-order-service	what about ts-price-service?	dependents-of	ts-price-service	new-node
 train-ticket	ts-basic-service 掛掉會影響哪些服務？	impact-of	ts-basic-service	那它自己依賴誰？	dependencies-of	ts-basic-service	new-intent
 train-ticket	What must be running before ts-preserve-service works?	startup-needs	ts-preserve-service	and if it goes down, who is affected?	impact-of	ts-preserve-service	new-intent
+bank-of-anthos	frontend 會呼叫哪些服務？	dependencies-of	frontend	那有連到叢集外面的嗎？	externals	-	scoped
+bank-of-anthos	Which services call ledgerwriter?	dependents-of	ledgerwriter	and which ones talk to a database?	db-users	-	scoped
+train-ticket	ts-preserve-service 會呼叫哪些服務？	dependencies-of	ts-preserve-service	那有用到訊息佇列的嗎？	async	-	scoped
+train-ticket	Which services call ts-seat-service?	dependents-of	ts-seat-service	are any of these edges only mentioned in the docs?	mentioned-only	-	scoped

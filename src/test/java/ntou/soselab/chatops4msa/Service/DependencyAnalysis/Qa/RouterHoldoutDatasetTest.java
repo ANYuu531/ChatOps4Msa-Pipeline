@@ -101,6 +101,40 @@ public class RouterHoldoutDatasetTest {
         assertTrue(problems.isEmpty(), String.join("\n", problems));
     }
 
+    /** The set written on 2026-11-29 by an agent that saw neither the examples nor the earlier hold-out. */
+    @Test
+    void theFreshHoldoutIsRoutableAndRepeatsNothing() throws Exception {
+        List<String> known = new ArrayList<>();
+        for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
+        known.addAll(earlierCalibrationSentences());
+        List<HoldoutRow> old = CalibrationSupport.loadHoldout(CalibrationSupport.HOLDOUT_RESOURCE);
+        List<HoldoutRow> fresh = CalibrationSupport.loadHoldout(CalibrationSupport.FRESH_HOLDOUT_RESOURCE);
+        assertEquals(60, fresh.size());
+        List<String> problems = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (HoldoutRow r : fresh) {
+            DependencyGraph g = CalibrationSupport.projectGraph(r.project);
+            List<DependencyGraph.Node> named = GraphGrounding.mentionedNodes(r.question, g);
+            String masked = GraphGrounding.maskMentions(r.question, named);
+            if (!seen.add(CalibrationSupport.normalize(r.question))) problems.add("repeated: " + r.question);
+            for (String form : List.of(r.question, masked)) {
+                for (String e : known) check(problems, form, e, "example or calibration sentence");
+                for (HoldoutRow o : old) {
+                    check(problems, form, o.question, "2026-09-14 hold-out sentence");
+                    check(problems, form, GraphGrounding.maskMentions(o.question, GraphGrounding.mentionedNodes(o.question, CalibrationSupport.projectGraph(o.project))), "2026-09-14 hold-out sentence");
+                }
+            }
+            assertEquals(1, r.expected.size(), r.question);
+            String expected = r.expected.iterator().next();
+            if (CalibrationSupport.NONE.equals(expected)) continue;
+            SemanticRouter.Intent intent = SemanticRouter.byName(expected);
+            if (intent == null) problems.add("unknown intent " + expected + ": " + r.question);
+            else if (intent.arity == 1 && named.isEmpty()) problems.add("names no node: " + r.question);
+            else if (intent.arity == 2 && named.size() < 2) problems.add("path needs two nodes: " + r.question);
+        }
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
     @Test
     void nearDuplicateMeasureBehaves() {
         assertEquals(1.0, bigramJaccard("X 依賴誰？", "x依賴誰"), 1e-9);

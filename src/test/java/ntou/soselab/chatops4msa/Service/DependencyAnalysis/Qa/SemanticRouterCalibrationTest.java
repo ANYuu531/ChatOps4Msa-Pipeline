@@ -149,7 +149,7 @@ public class SemanticRouterCalibrationTest {
             for (int i = 0; i < questions.size(); i++) {
                 String q = questions.get(i);
                 List<String> expected = List.of(HOLDOUT.get(q).split("\\|"));
-                CalibrationSupport.Routing r = CalibrationSupport.routeLikeProduction(router, refiner, q, vectors.get(i),
+                QuestionRouting r = CalibrationSupport.routeLikeProduction(router, refiner, q, vectors.get(i),
                         GraphGrounding.mentionedNodes(q, graph));
                 if (r.byRouter()) confidentAfter++;
                 if (r.refined == null && r.opinion == null) continue;

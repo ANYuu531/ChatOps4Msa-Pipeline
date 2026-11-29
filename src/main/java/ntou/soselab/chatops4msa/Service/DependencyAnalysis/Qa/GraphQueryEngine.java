@@ -64,25 +64,83 @@ public final class GraphQueryEngine {
         return out;
     }
 
+    /**
+     * Up to this many entries the reply still spells every one (as {@code source -> target},
+     * the evidence stays in the file): thirty short lines fit a message, and a reader should
+     * not have to open a file for a list that does. Past it the reply characterises the
+     * result and gives examples. The file is attached either way — on 2026-11-28 a 19-edge
+     * result was listed whole in one reply and half in another, so completeness is never
+     * left to the reply alone.
+     */
+    public static final int LIST_IN_REPLY_ENTRIES = 30;
+
+    private static final java.util.regex.Pattern EDGE = java.util.regex.Pattern.compile("([\\w.:/-]+) -> ([\\w.:/-]+)");
+
+    /** The edges a result lists, as "source -> target"; empty for a result that is not a list of edges. */
+    static java.util.Set<String> edgesListed(String result) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (String line : result.split("\n")) {
+            if (!line.startsWith("- ")) continue;
+            java.util.regex.Matcher m = EDGE.matcher(line);
+            if (m.find()) out.add(m.group(1) + " -> " + m.group(2));
+        }
+        return out;
+    }
+
+    /**
+     * The long queries whose list is not already given by an earlier one. "Which edges have
+     * no traffic?" runs uncovered() and unobserved-edges(); on a static run both list the
+     * same edges, and the file would hold every edge twice.
+     */
+    static List<GraphQuery> distinctLongQueries(DependencyGraph graph, List<GraphQuery> queries) {
+        List<GraphQuery> out = new ArrayList<>();
+        List<java.util.Set<String>> seen = new ArrayList<>();
+        for (GraphQuery q : longQueries(graph, queries)) {
+            java.util.Set<String> listed = edgesListed(execute(graph, q));
+            boolean repeated = false;
+            for (java.util.Set<String> earlier : seen) repeated |= !listed.isEmpty() && earlier.containsAll(listed);
+            if (repeated) continue;
+            seen.add(listed);
+            out.add(q);
+        }
+        return out;
+    }
+
     /** The complete result of every long query, as the file the thread receives; empty when none is long. */
     public static String attachment(DependencyGraph graph, List<GraphQuery> queries) {
-        return execute(graph, longQueries(graph, queries));
+        List<GraphQuery> longOnes = longQueries(graph, queries);
+        List<GraphQuery> distinct = distinctLongQueries(graph, queries);
+        StringBuilder sb = new StringBuilder(execute(graph, distinct));
+        for (GraphQuery q : longOnes) {
+            if (!distinct.contains(q)) sb.append("### Query: ").append(q).append("\nThe same edges as listed above; not repeated.\n\n");
+        }
+        return sb.toString();
     }
 
     /** What the model is told about the file, placed right under the query results; empty when none is long. */
     public static String attachmentNote(DependencyGraph graph, List<GraphQuery> queries) {
-        List<GraphQuery> longOnes = longQueries(graph, queries);
+        List<GraphQuery> longOnes = distinctLongQueries(graph, queries);
         if (longOnes.isEmpty()) return "";
-        StringBuilder sb = new StringBuilder("### Delivery of long results\n");
-        sb.append("The tool attaches the COMPLETE result of ");
-        for (int i = 0; i < longOnes.size(); i++) {
-            sb.append(i == 0 ? "" : ", ").append(longOnes.get(i)).append(" (").append(entries(execute(graph, longOnes.get(i)))).append(" entries)");
+        List<String> listed = new ArrayList<>(), sampled = new ArrayList<>();
+        for (GraphQuery q : longOnes) {
+            int n = entries(execute(graph, q));
+            (n <= LIST_IN_REPLY_ENTRIES ? listed : sampled).add(q + " (" + n + " entries)");
         }
-        sb.append(" to the thread as the file `").append(ATTACHMENT_NAME).append("`, right after your reply. For those results do not ")
-                .append("try to list every entry: state the exact count, say what the entries have in common, show at most ")
-                .append("ten of them as examples spread over different services, and say that the complete list is in the ")
-                .append("attached file. Never present the examples as the whole result.\n\n");
-        return sb.toString();
+        StringBuilder sb = new StringBuilder("### Delivery of long results\n");
+        sb.append("The tool attaches the COMPLETE result of ").append(String.join(", ", listed.isEmpty() ? sampled : listed));
+        if (!listed.isEmpty() && !sampled.isEmpty()) sb.append(" and of ").append(String.join(", ", sampled));
+        sb.append(" to the thread as the file `").append(ATTACHMENT_NAME).append("`, right after your reply. ");
+        if (!listed.isEmpty()) {
+            sb.append("For ").append(String.join(", ", listed)).append(": state the exact count and list EVERY entry in your reply, one ")
+                    .append("short line each (`source -> target`, with its type when the entries differ in type), leaving out none; do not ")
+                    .append("copy the confidence, provenance or evidence text, and say that the attached file has those details. ");
+        }
+        if (!sampled.isEmpty()) {
+            sb.append("For ").append(String.join(", ", sampled)).append(": do not try to list every entry: state the exact count, say ")
+                    .append("what the entries have in common, show at most ten of them as examples spread over different services, and ")
+                    .append("say that the complete list is in the attached file. Never present the examples as the whole result. ");
+        }
+        return sb.append("\n\n").toString();
     }
 
     static String execute(DependencyGraph graph, GraphQuery q) {

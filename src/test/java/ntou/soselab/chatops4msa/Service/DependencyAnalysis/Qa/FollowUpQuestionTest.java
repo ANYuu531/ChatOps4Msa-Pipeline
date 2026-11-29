@@ -2,7 +2,6 @@ package ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa;
 
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.EmbeddingCache;
-import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.Routing;
 import ntou.soselab.chatops4msa.Service.NLPService.EmbeddingClient;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Assumptions;
@@ -57,7 +56,7 @@ public class FollowUpQuestionTest {
         for (String[] c : CalibrationSupport.readTsv(RESOURCE, "project")) {
             if (c.length < 8) throw new IllegalStateException("follow-up row needs 8 columns: " + String.join(" | ", c));
             out.add(new FollowUp(c[0].trim(), c[1].trim(), new GraphQuery(c[2].trim(), List.of(c[3].trim().split("\\|"))),
-                    c[4].trim(), new GraphQuery(c[5].trim(), List.of(c[6].trim().split("\\|"))), c[7].trim()));
+                    c[4].trim(), new GraphQuery(c[5].trim(), "-".equals(c[6].trim()) ? List.of() : List.of(c[6].trim().split("\\|"))), c[7].trim()));
         }
         return out;
     }
@@ -72,7 +71,7 @@ public class FollowUpQuestionTest {
     }
 
     /** The refiner declined outright — the case in which skipping the planner was proposed. */
-    static boolean saidNone(Routing r) {
+    static boolean saidNone(QuestionRouting r) {
         return r.refined != null && !r.refined.accepted && r.refined.reason != null && r.refined.reason.startsWith("model: none");
     }
 
@@ -107,11 +106,13 @@ public class FollowUpQuestionTest {
 
         // Pipelines, in the order of the summary table.
         String[] pipelines = {"planner, shown the previous turn", "planner, not shown it", "before the refiner",
-                "refiner, judge not shown the previous question (until 2026-11-28)", "now", "now, skipping the planner after \"none of these\""};
+                "refiner applied to the follow-up (until 2026-11-29)", "now", "refiner applied, skipping the planner after \"none of these\""};
         Map<String, int[]> tally = new LinkedHashMap<>();      // right, wrong, empty
         for (String p : pipelines) tally.put(p, new int[3]);
+        int extras = 0;
+        Map<String, int[]> byKind = new LinkedHashMap<>();     // per kind: follow-ups, router confident alone, right now
         int routedAlone = 0, routedAloneWrong = 0, rewordedBlind = 0, rewordedBlindWrong = 0, reworded = 0, rewordedWrong = 0, saidNone = 0, lostBySkipping = 0, n = 0;
-        StringBuilder table = new StringBuilder("| project | first question | follow-up | expected | router alone | what the refiner did | planner with the previous turn | planner without | before the refiner | judge not shown the previous question | now | now, skipping |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+        StringBuilder table = new StringBuilder("| project | first question | follow-up | expected | router alone | what the refiner does when applied | planner with the previous turn | planner without | before the refiner | refiner applied to the follow-up | now | refiner applied, skipping |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
         StringBuilder csv = new StringBuilder(CalibrationSupport.csvRow("project", "kind", "first_question", "follow_up", "expected", "router_alone",
                 "refiner", "refiner_judge_blind", "planner_with_previous", "planner_without", "before", "judge_blind", "now", "now_skipping",
                 "verdict_planner_with_previous", "verdict_planner_without", "verdict_before", "verdict_judge_blind", "verdict_now", "verdict_now_skipping"));
@@ -126,9 +127,9 @@ public class FollowUpQuestionTest {
                 List<double[]> raw = cache.embed(List.of(question));
                 double[] vector = raw == null ? null : raw.get(0);
                 List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
-                Routing before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
-                Routing blind = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
-                Routing now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned, f.first());
+                QuestionRouting before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
+                QuestionRouting blind = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
+                QuestionRouting now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned, f.first());
                 String hints = ReportQaService.plannerHints(archive, question, vector);
                 List<GraphQuery> withPrevious = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, f.previous()), question), graph);
                 List<GraphQuery> without = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, ""), question), graph);
@@ -136,7 +137,7 @@ public class FollowUpQuestionTest {
                 List<GraphQuery> planBefore = before.byRouter() ? before.decision.queries : withPrevious;
                 List<GraphQuery> planBlind = blind.byRouter() ? blind.decision.queries : withPrevious;
                 List<GraphQuery> planNow = now.byRouter() ? now.decision.queries : withPrevious;
-                List<GraphQuery> planSkipping = saidNone(now) ? List.of() : planNow;
+                List<GraphQuery> planSkipping = saidNone(blind) ? List.of() : planBlind;
                 List<List<GraphQuery>> plans = List.of(withPrevious, without, planBefore, planBlind, planNow, planSkipping);
                 List<String> verdicts = new ArrayList<>();
                 for (int i = 0; i < pipelines.length; i++) {
@@ -144,6 +145,11 @@ public class FollowUpQuestionTest {
                     verdicts.add(v);
                     tally.get(pipelines[i])["right".equals(v) ? 0 : "wrong".equals(v) ? 1 : 2]++;
                 }
+                if ("right".equals(verdicts.get(4)) && planNow.size() > 1) extras++;
+                int[] k = byKind.computeIfAbsent(f.kind(), x -> new int[3]);
+                k[0]++;
+                if (before.byRouter()) k[1]++;
+                if ("right".equals(verdicts.get(4))) k[2]++;
                 if (before.byRouter()) {
                     routedAlone++;
                     if (!"right".equals(verdicts.get(2))) routedAloneWrong++;
@@ -156,13 +162,13 @@ public class FollowUpQuestionTest {
                     reworded++;
                     if (!"right".equals(verdicts.get(4))) rewordedWrong++;
                 }
-                if (saidNone(now)) {
+                if (saidNone(blind)) {
                     saidNone++;
-                    if ("right".equals(verdicts.get(4))) lostBySkipping++;
+                    if ("right".equals(verdicts.get(0))) lostBySkipping++;
                 }
                 String routerAlone = before.router == null ? "(no vector)" : before.router + (before.byRouter() ? "" : " (unsure)");
                 table.append("| ").append(f.project()).append(" | ").append(f.first()).append(" | ").append(question).append(" | ").append(f.expected())
-                        .append(" | ").append(routerAlone).append(" | ").append(now.describe());
+                        .append(" | ").append(routerAlone).append(" | ").append(blind.describe());
                 for (int i = 0; i < pipelines.length; i++) {
                     table.append(" | ").append("right".equals(verdicts.get(i)) ? "" : "**" + verdicts.get(i) + "** ").append(plans.get(i));
                 }
@@ -174,43 +180,53 @@ public class FollowUpQuestionTest {
         }
         Assumptions.assumeTrue(n > 0, "no follow-ups for these archives");
 
-        // The other side of showing the judge the previous question: a question that stands on its own,
-        // typed second in a thread, must still be reworded. The hold-out sentences the refiner takes,
-        // each asked after an unrelated first question of the same project.
-        StringBuilder control = new StringBuilder();
-        int taken = 0, acceptedAlone = 0, acceptedAfter = 0, lost = 0, gained = 0, otherIntent = 0;
-        StringBuilder lostRows = new StringBuilder();
+        // The price of keeping the refiner off after the first question: a question that stands on its own,
+        // typed second, is the planner's when the router is unsure — and the planner is then shown a previous
+        // turn that has nothing to do with it. The hold-out sentences the router is unsure of, three ways.
+        StringBuilder standalone = new StringBuilder();
+        int unsure = 0;
+        int[] first = new int[3], firstBefore = new int[3], second = new int[3];     // correct, wrong, empty
+        StringBuilder worse = new StringBuilder();
         for (String archivePath : archivePaths.split(",")) {
             ReportArchive archive = ReportArchive.fromJson(new JSONObject(Files.readString(Path.of(archivePath.trim()))));
             DependencyGraph graph = DependencyGraph.fromJson(archive.graphJson);
-            String earlier = all.stream().filter(f -> archive.repoName.toLowerCase(Locale.ROOT).contains(f.project().toLowerCase(Locale.ROOT)))
-                    .map(FollowUp::first).findFirst().orElse("");
-            if (earlier.isBlank()) continue;
+            FollowUp earlier = all.stream().filter(f -> archive.repoName.toLowerCase(Locale.ROOT).contains(f.project().toLowerCase(Locale.ROOT)))
+                    .findFirst().orElse(null);
+            if (earlier == null) continue;
             for (CalibrationSupport.HoldoutRow row : CalibrationSupport.loadHoldout()) {
                 if (!archive.repoName.toLowerCase(Locale.ROOT).contains(row.project.toLowerCase(Locale.ROOT))) continue;
                 List<double[]> raw = cache.embed(List.of(row.question));
                 double[] vector = raw == null ? null : raw.get(0);
                 List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(row.question, graph);
-                Routing alone = CalibrationSupport.routeLikeProduction(router, refiner, row.question, vector, mentioned);
-                if (alone.refined == null) continue;        // confident, or not the refiner's: the judge is never asked
-                Routing after = CalibrationSupport.routeLikeProduction(router, refiner, row.question, vector, mentioned, earlier);
-                taken++;
-                if (alone.rewritten()) acceptedAlone++;
-                if (after.rewritten()) acceptedAfter++;
-                if (alone.rewritten() && !after.rewritten()) {
-                    lost++;
-                    lostRows.append("  - ").append(row.project).append(": \"").append(row.question).append("\" after \"").append(earlier)
-                            .append("\" — alone: ").append(alone.describe()).append("; after: ").append(after.describe()).append('\n');
+                QuestionRouting alone = CalibrationSupport.routeLikeProduction(router, null, row.question, vector, mentioned);
+                if (alone.byRouter()) continue;         // confident: the same route whichever message of the thread it is
+                unsure++;
+                QuestionRouting asFirst = CalibrationSupport.routeLikeProduction(router, refiner, row.question, vector, mentioned);
+                String hints = ReportQaService.plannerHints(archive, row.question, vector);
+                List<GraphQuery> plannerAlone = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, ""), row.question), graph);
+                List<GraphQuery> plannerAfter = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, earlier.previous()), row.question), graph);
+                String vFirst = RefinerAnswerRegressionTest.planVerdict(asFirst.byRouter() ? asFirst.decision.queries : plannerAlone, row.expected);
+                String vFirstBefore = RefinerAnswerRegressionTest.planVerdict(plannerAlone, row.expected);
+                String vSecond = RefinerAnswerRegressionTest.planVerdict(plannerAfter, row.expected);
+                first["correct".equals(vFirst) ? 0 : "wrong".equals(vFirst) ? 1 : 2]++;
+                firstBefore["correct".equals(vFirstBefore) ? 0 : "wrong".equals(vFirstBefore) ? 1 : 2]++;
+                second["correct".equals(vSecond) ? 0 : "wrong".equals(vSecond) ? 1 : 2]++;
+                if ("correct".equals(vFirst) && !"correct".equals(vSecond)) {
+                    worse.append("  - ").append(row.project).append(": \"").append(row.question).append("\" (expected ")
+                            .append(String.join(" / ", row.expected)).append(") — as the first question ").append(asFirst.describe())
+                            .append("; as the second, after \"").append(earlier.first()).append("\", the planner ran ").append(plannerAfter).append('\n');
                 }
-                if (!alone.rewritten() && after.rewritten()) gained++;
-                if (alone.rewritten() && after.rewritten() && !alone.decision.intent.equals(after.decision.intent)) otherIntent++;
             }
         }
-        control.append("- control — ").append(taken).append(" hold-out sentences the refiner takes, which stand on their own, each asked after an unrelated first ")
-                .append("question: rewording accepted on ").append(acceptedAlone).append(" alone and ").append(acceptedAfter)
-                .append(" after it; accepted alone but **not** after it ").append(lost).append(", the reverse ").append(gained)
-                .append(", accepted both times with another intent ").append(otherIntent)
-                .append(". The rewording call is not cached, so a difference of one or two is also what two runs of the same prompt give.\n").append(lostRows);
+        standalone.append("\n## A question that stands on its own, asked second\n\n").append(unsure)
+                .append(" hold-out sentences the router is unsure of (the others take the same route wherever they are asked). ")
+                .append("Asked second, each follows one unrelated first question of its project. \"Correct\" = a query in an expected intent; ")
+                .append("for a sentence whose expected answer is \"none\", an empty plan.\n\n")
+                .append("| asked as | who plans | correct | wrong intent | empty plan |\n|---|---|---|---|---|\n")
+                .append("| the first question, before the refiner | planner | ").append(firstBefore[0]).append(" | ").append(firstBefore[1]).append(" | ").append(firstBefore[2]).append(" |\n")
+                .append("| the first question, now | refiner, else planner | ").append(first[0]).append(" | ").append(first[1]).append(" | ").append(first[2]).append(" |\n")
+                .append("| the second question, now | planner, shown the unrelated previous turn | ").append(second[0]).append(" | ").append(second[1]).append(" | ").append(second[2]).append(" |\n\n")
+                .append("Correct as the first question but not as the second:\n").append(worse.length() == 0 ? "  - none\n" : worse).append('\n');
 
         StringBuilder md = new StringBuilder("# Follow-up questions\n\n");
         md.append("- ").append(n).append(" follow-ups (`src/test/resources/qa/follow-ups.tsv`), each the second message after a first question whose query is given\n");
@@ -226,12 +242,17 @@ public class FollowUpQuestionTest {
         }
         md.append("\n- the router alone was confident on ").append(routedAlone).append(" follow-ups, and not right on **").append(routedAloneWrong)
                 .append("** of them (it never sees the previous turn; the planner is not asked when it is confident)\n");
-        md.append("- with the judge not shown the previous question, the rewording was accepted on ").append(rewordedBlind)
+        md.append("- applied to the follow-up, the refiner's rewording was accepted on ").append(rewordedBlind)
                 .append(", and not right on **").append(rewordedBlindWrong).append("** of them\n");
-        md.append("- now (the judge is shown it), the rewording was accepted on ").append(reworded).append(", and not right on **").append(rewordedWrong).append("** of them\n");
+        md.append("- now (the refiner is not asked once the thread holds a question), a rewording was accepted on ").append(reworded).append(", and not right on **").append(rewordedWrong).append("** of them\n");
         md.append("- the refiner said \"none of these\" on ").append(saidNone).append("; the planner then got **").append(lostBySkipping)
                 .append("** of those right — what skipping the planner after \"none of these\" would lose here\n");
-        md.append(control);
+        md.append("- of the plans counted right for `now`, ").append(extras).append(" ran a second query beside the expected one\n");
+        for (Map.Entry<String, int[]> e : byKind.entrySet()) {
+            md.append("- ").append(e.getKey()).append(": ").append(e.getValue()[0]).append(" follow-ups, router confident alone on ")
+                    .append(e.getValue()[1]).append(", right now ").append(e.getValue()[2]).append('\n');
+        }
+        md.append(standalone);
         md.append("- chat calls: ").append(chat.calls()).append("\n\n## Every follow-up\n\nA cell without a mark is right.\n\n").append(table);
 
         Files.createDirectories(CalibrationSupport.OUT_DIR);
@@ -249,7 +270,7 @@ public class FollowUpQuestionTest {
                 "bank-of-anthos", "docs/experiments/archives/824657585331372043-1790044430313.json",
                 "train-ticket", "docs/experiments/archives/824657585331372043-1788873374309.json");
         List<FollowUp> all = load();
-        assertTrue(all.size() >= 16, "the set shrank");
+        assertTrue(all.size() >= 20, "the set shrank");
         java.util.Set<String> seen = new HashSet<>();
         for (FollowUp f : all) {
             assertTrue(seen.add(f.project() + "|" + f.first() + "|" + f.question()), "duplicate: " + f.question());
@@ -265,7 +286,8 @@ public class FollowUpQuestionTest {
             }
             // A follow-up that names its service is "new-node"; one that says 它 / it is "new-intent".
             boolean names = !GraphGrounding.mentionedNodes(f.question(), graph).isEmpty();
-            assertEquals(names ? "new-node" : "new-intent", f.kind(), f.question());
+            if (!"scoped".equals(f.kind())) assertEquals(names ? "new-node" : "new-intent", f.kind(), f.question());
+            else assertTrue(!names && f.expected().args.isEmpty(), f.question());
             // The planner is told what the first question ran, in the form production stores it.
             assertTrue(f.previous().endsWith("queries: [" + f.firstQuery() + "]"), f.previous());
         }

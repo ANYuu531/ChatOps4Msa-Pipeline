@@ -96,9 +96,21 @@ final class CalibrationSupport {
         }
     }
 
+    /** Sentences never used to design or tune anything (2026-11-29); run an experiment on them with -Dqa.holdout=fresh. */
+    static final String FRESH_HOLDOUT_RESOURCE = "/qa/router-holdout-fresh.tsv";
+
+    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh the unused one. */
+    static String holdoutResource() {
+        return "fresh".equals(System.getProperty("qa.holdout")) ? FRESH_HOLDOUT_RESOURCE : HOLDOUT_RESOURCE;
+    }
+
     static List<HoldoutRow> loadHoldout() throws Exception {
+        return loadHoldout(holdoutResource());
+    }
+
+    static List<HoldoutRow> loadHoldout(String resource) throws Exception {
         List<HoldoutRow> rows = new ArrayList<>();
-        for (String[] cols : readTsv(HOLDOUT_RESOURCE, "project")) {
+        for (String[] cols : readTsv(resource, "project")) {
             if (cols.length < 3) throw new IllegalStateException("hold-out row needs >= 3 columns: " + String.join(" | ", cols));
             Set<String> expected = new LinkedHashSet<>();
             for (String e : cols[2].split("\\|")) if (!e.isBlank()) expected.add(e.trim());
@@ -168,7 +180,10 @@ final class CalibrationSupport {
      * experiment must not silently run without it), else the default.
      */
     static String setting(Properties p, String key, String fallback) {
-        String v = p.getProperty(key);
+        // -D<key>=… wins, as it does for the bot: an experiment can run with a setting the machine's file does not have.
+        String v = System.getProperty(key);
+        if (v != null && !v.isBlank()) return v.trim();
+        v = p.getProperty(key);
         if (v != null && !v.isBlank()) return v.trim();
         Properties template = new Properties();
         Path file = Path.of("src/main/resources/application-template.properties");
@@ -198,69 +213,26 @@ final class CalibrationSupport {
 
     // ---------- production's routing step ----------
 
-    /**
-     * What {@link ReportQaService#respond} decides for the first message of a thread (no
-     * partial graph before it, no edit open): the thresholds' route, then the rewording of
-     * an unsure question or the second opinion on a marginal one.
-     */
-    static final class Routing {
-        /** The thresholds alone. */
-        final SemanticRouter.Decision router;
-        /** What answers when {@link #byRouter()}: the rerouted rewording when one was accepted, else {@link #router}. */
-        final SemanticRouter.Decision decision;
-        /** The rewording tried on an unsure question; {@code null} when the step did not run. */
-        final QuestionRefiner.Result refined;
-        /** The second opinion on a marginal route; {@code null} when the route was not marginal. */
-        final QuestionRefiner.Opinion opinion;
-
-        Routing(SemanticRouter.Decision router, SemanticRouter.Decision decision, QuestionRefiner.Result refined, QuestionRefiner.Opinion opinion) {
-            this.router = router;
-            this.decision = decision;
-            this.refined = refined;
-            this.opinion = opinion;
-        }
-
-        boolean overruled() {
-            return opinion != null && opinion.verdict == QuestionRefiner.Verdict.DISAGREE;
-        }
-
-        /** The router's queries are run; otherwise the planner is asked. */
-        boolean byRouter() {
-            return decision != null && decision.confident && !overruled();
-        }
-
-        boolean rewritten() {
-            return refined != null && refined.accepted;
-        }
-
-        /** One line for a report: what the step did to this question. */
-        String describe() {
-            if (rewritten()) return "rewritten: \"" + refined.rewrite + "\" → " + decision;
-            if (refined != null) return "rewording rejected (" + refined.reason + ") → planner";
-            if (opinion != null) return "second opinion " + opinion.verdict + (overruled() ? " → planner" : " → route stands");
-            return byRouter() ? "untouched (confident, outside the band)" : "untouched (the step does not apply) → planner";
-        }
-    }
-
-    /** @param refiner {@code null} for the pipeline as it was before the refiner */
-    static Routing routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
-                                       List<DependencyGraph.Node> mentioned) {
+    /** The first message of a thread, decided by the code the bot runs ({@link QuestionRouting#decide}). */
+    static QuestionRouting routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
+                                               List<DependencyGraph.Node> mentioned) {
         return routeLikeProduction(router, refiner, question, rawVector, mentioned, "");
     }
 
-    /** @param previousQuestion the thread's previous question, as {@code ReportQaService.respond} passes it; blank on the first message */
-    static Routing routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
-                                       List<DependencyGraph.Node> mentioned, String previousQuestion) {
+    /**
+     * @param refiner          {@code null} for the pipeline as it was before the refiner
+     * @param previousQuestion the thread's previous question; blank on the first message
+     */
+    static QuestionRouting routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
+                                               List<DependencyGraph.Node> mentioned, String previousQuestion) {
         double[] routingVector = rawVector == null ? null : router.routingVector(question, rawVector, mentioned);
-        SemanticRouter.Decision routed = routingVector == null ? null : router.route(routingVector, question, mentioned);
-        if (refiner != null && QuestionRefiner.applies(routed, routingVector)) {
-            QuestionRefiner.Result refined = refiner.refine(question, routingVector, mentioned, previousQuestion);
-            return new Routing(routed, refined.accepted ? refined.rerouted : routed, refined, null);
-        }
-        if (refiner != null && routed != null && refiner.marginal(routed)) {
-            return new Routing(routed, routed, null, refiner.secondOpinion(question, routingVector, mentioned, routed, previousQuestion));
-        }
-        return new Routing(routed, routed, null, null);
+        return QuestionRouting.decide(router, refiner, question, routingVector, mentioned, previousQuestion, "");
+    }
+
+    /** What the refiner does to a follow-up when it is applied anyway — the behaviour until 2026-11-29, kept to measure it. */
+    static QuestionRouting routeIgnoringTheThread(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
+                                                  List<DependencyGraph.Node> mentioned) {
+        return routeLikeProduction(router, refiner, question, rawVector, mentioned, "");
     }
 
     static String embeddingModel(Properties p) {

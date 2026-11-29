@@ -3,7 +3,6 @@ package ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.EmbeddingCache;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.HoldoutRow;
-import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.CalibrationSupport.Routing;
 import ntou.soselab.chatops4msa.Service.NLPService.EmbeddingClient;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Assumptions;
@@ -152,10 +151,10 @@ public class RefinerAnswerRegressionTest {
                 List<double[]> raw = cache.embed(List.of(question));
                 double[] vector = raw == null ? null : raw.get(0);
                 List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
-                Routing before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
+                QuestionRouting before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
                 refinerCost[0] = 0;
                 refinerCost[1] = 0;
-                Routing now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
+                QuestionRouting now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
                 // Confident outside the band, or a question the step does not take (no node named, reads
                 // as an edit): the two pipelines are the same code path, there is nothing to compare.
                 if (now.refined == null && now.opinion == null) {
@@ -215,7 +214,7 @@ public class RefinerAnswerRegressionTest {
                 outcomes.add(o);
             }
             archivesNote.append("- archive: `").append(archivePath.trim()).append("` (").append(archive.repoName).append(", ").append(archive.mode)
-                    .append(", ").append(ids.size()).append(" nodes) — ").append(here).append(" hold-out questions\n");
+                    .append(", ").append(ids.size()).append(" nodes) — ").append(here).append(" hold-out questions from `").append(CalibrationSupport.holdoutResource()).append("`\n");
         }
 
         List<Outcome> scored = outcomes.stream().filter(Outcome::scored).toList();

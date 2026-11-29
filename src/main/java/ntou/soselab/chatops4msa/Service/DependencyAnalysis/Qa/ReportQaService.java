@@ -360,38 +360,21 @@ public class ReportQaService {
         List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
         // routeQuestion, in two steps: the masked vector is also what the refiner retrieves examples with.
         double[] routingVector = questionVector == null ? null : router.routingVector(question, questionVector, mentioned);
-        SemanticRouter.Decision routed = routingVector == null ? null : router.route(routingVector, question, mentioned);
+        // Who plans: the router, the router after the refiner reworded the question, or the planner.
+        QuestionRouting routing = QuestionRouting.decide(router, refinerEnabled ? refiner : null, question, routingVector, mentioned,
+                previousQuestion(archive), archive.lastPlan);
+        if (routing.refined != null) System.out.println("[DEBUG] question refined: " + routing.refined);
+        if (routing.opinion != null) System.out.println("[DEBUG] second opinion on " + routing.router + ": " + routing.opinion);
+        SemanticRouter.Decision routed = routing.decision;
         List<GraphQuery> queries = List.of();
         String planSource;
-        // Right after a partial graph, a confident subgraph route may be an edit of it
-        // ("加上 contacts" names one node and would draw contacts alone); only the
-        // planner, which is shown the previous seeds, can tell an edit from a new request.
-        boolean afterPartialGraph = archive.lastPlan.contains("subgraph(");
-        boolean mayEditPartialGraph = routed != null && routed.confident && "subgraph".equals(routed.intent) && afterPartialGraph;
-        // Unsure: before the planner, let the model reword the question towards the nearest
-        // examples and route the rewording (QuestionRefiner). Not right after a partial
-        // graph — "add contacts too" is an edit of it, and only the planner sees its seeds.
-        QuestionRefiner.Result refined = null;
-        // Confident but only just (inside the second-opinion band): the same rewording as a
-        // second reading. Disagreement hands the question to the planner; anything else
-        // leaves the route as the thresholds decided it.
-        QuestionRefiner.Opinion opinion = null;
-        if (refinerEnabled && !afterPartialGraph && QuestionRefiner.applies(routed, routingVector)) {
-            refined = refiner.refine(question, routingVector, mentioned, previousQuestion(archive));
-            System.out.println("[DEBUG] question refined: " + refined);
-            if (refined.accepted) routed = refined.rerouted;
-        } else if (refinerEnabled && !afterPartialGraph && !mayEditPartialGraph && routed != null && refiner.marginal(routed)) {
-            opinion = refiner.secondOpinion(question, routingVector, mentioned, routed, previousQuestion(archive));
-            System.out.println("[DEBUG] second opinion on " + routed + ": " + opinion);
-        }
-        boolean overruled = opinion != null && opinion.verdict == QuestionRefiner.Verdict.DISAGREE;
-        if (routed != null && routed.confident && !mayEditPartialGraph && !overruled) {
+        if (routing.byRouter()) {
             queries = routed.queries;
-            planSource = (refined != null && refined.accepted ? "router after rewrite \"" + refined.rewrite + "\" " : "router ")
-                    + routed + (opinion == null ? "" : ", second opinion " + opinion.verdict);
+            planSource = (routing.rewritten() ? "router after rewrite \"" + routing.refined.rewrite + "\" " : "router ")
+                    + routed + (routing.opinion == null ? "" : ", second opinion " + routing.opinion.verdict);
         } else if (plannerEnabled && !(routed != null && routed.skipLlm)) {
             queries = planner.plan(graph, question, plannerHints(archive, question, questionVector), previousTurn(archive));
-            planSource = "llm" + (routed == null ? "" : ", router " + routed) + (overruled ? ", second opinion DISAGREE" : "");
+            planSource = "llm" + (routed == null ? "" : ", router " + routed) + (routing.overruled() ? ", second opinion DISAGREE" : "");
         } else {
             planSource = "none" + (routed == null ? "" : ", router " + routed);
         }
