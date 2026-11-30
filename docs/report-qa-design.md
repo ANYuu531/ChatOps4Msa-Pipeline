@@ -133,17 +133,19 @@ log 印 `graph query plan (router <intent> <score> (next <intent> <score>)): [..
 
 1. **檢索例句**（RAG 的檢索部分，`SemanticRouter.shortlist`）：用路由已經算好的問句向量（遮名後的那個），對全部例句算 cosine，取最接近的 **5 個意圖、每個意圖最近的 3 句例句**，**其餘每個意圖也給最近的 1 句**，模型看得到全部種類。不多一次呼叫。（11/19 之前只給最近的 3 個：機器 B 跑出採用但錯 5 句，其中 4 句正確意圖根本不在候選裡；開到 5 個還剩 3 句排第 6 以後。正確意圖有進候選的兩輪都全對，所以改成全部列出、最近的多給例句。）
 2. **改寫**（`prompts/question_refine.txt`，一次小的 chat 呼叫）：模型看到這份例句清單與使用者的問句，要它輸出 `{"intent": 候選之一或 none, "rewrite": 一句話}`——用使用者的語言、照例句的說法把問題再講一次，服務名照抄、不准改方向或丟掉否定；翻譯／改格式／摘要報告、效能數字、程式碼、授權、設定值、常識一律 none；反義（有流量 vs 沒流量、已部署 vs 未部署）是另一個種類，不准翻。
-3. **改寫句走原本的路由**：遮名（用**原問句**偵測到的節點）、embed 一次、同一組 T／M／H 判定；查詢的節點參數也是原問句的，不是改寫句的。
+3. **改寫句走原本的路由**：遮名（用**原問句**偵測到的節點）、embed 一次、同一組 T／M／H 判定；查詢的節點參數也是原問句的，不是改寫句的。（節點偵測 2026-11-30 修正：`ts-travel-service` 的鬆拼法 `travel` 原本會在 `ts-travel-plan-service` 裡面也算一次命中，連字號被當成字的邊界；train-ticket 56 個節點有 16 個一被點名就多抓一個，path 問句會配到錯的一對。現在落在另一個更長命中裡面的命中不算，`GraphGrounding.spans`。）
 4. **守門**：改寫句的**語言要和原句一樣**（有無漢字；11/19 一句英文問句被改成中文、路到 about-report 0.90），路由要**有把握**，**意圖要等於模型自己說的那個**，最後再問模型一次**「B 問的和 A 是不是完全同一件事」**（`prompts/question_same.txt`，同種資訊、同服務、同方向、同正反、同範圍；11/19 第三輪「what is missing from the namespace compared to the code?」被改成「what is documented but not evidenced in code?」、路到 mentioned-only 1.00 和標籤一致，只有這道門攔得到），才採用；模型說 none、意圖不在清單裡、改寫句換了語言、改寫句仍沒把握、改寫句路到別的意圖、意思判定說不一樣或沒回答、輸出不是 JSON、呼叫失敗——全部照舊交給 planner。
-5. 不做的情況：問句缺節點名（「登入服務掛了會影響誰」，改寫補不出 id，只有看得到 id 的 planner 能對）、訊息像改圖、上一題剛畫過部分圖（「把 contacts 也加進去」是修改那張圖，只有 planner 看得到上一輪的起點）。
+5. 不做的情況：問句缺節點名（「登入服務掛了會影響誰」，改寫補不出 id，只有看得到 id 的 planner 能對）、訊息像改圖、**thread 已經有上一句**（2026-11-29 起，`QuestionRouting.refinerTakes`）。最後這條涵蓋了原本的「上一題剛畫過部分圖」：改寫只看這一句，「那跟 accounts-db 呢？」接在一句問路徑的問題後面被改成「誰會呼叫 accounts-db？」並採用（11/28 接續問句 16 句錯 1）；讓意思判定多看上一句也只擋下兩句同類裡的一句。planner 看得到上一句，16/16，所以第二句起沒把握的都交 planner，和加修飾以前一樣。代價是修飾只對 thread 的第一句有作用；第二句起的獨立問句回到 planner，44 句量到少對 2 句。
+
+**接續問句裡的全域清單**（2026-11-30，`QuestionRouting.scopeOf`）：路由也只看這一句。「那有連到叢集外面的嗎？」接在「frontend 會呼叫哪些服務？」後面路到 externals 0.69 有把握，planner 不會被問，答的是整個系統；使用者問的是 frontend 呼叫的那幾個裡面有沒有。查詢語言沒有「限定在某個範圍」的寫法，所以有上一句、路由有把握、而且查詢不帶節點（整個系統的清單）時，把上一句帶節點的查詢（`archive.lastPlan` 存的，重新對圖驗證；不帶圖片與改圖）再跑一次放在旁邊，回答的模型兩份事實都看得到才能縮範圍。不多呼叫。11/29 四句這類接續問句，四條流程都只答了全域；修完的數字看第五輪。
 
 為什麼不直接信模型選的意圖：門檻是為了「有把握但錯＝0」校準的；要是改寫等於模型決定路由，那個校準就失效。模型只能提議，提議還得過同一套門檻並和它自己的標籤一致。「改寫句和模型標籤一致」這道門是自證的（模型照該意圖的例句寫，當然路到那裡），11/19 的三輪顯示它攔不到「改寫句和原句不一致」（否定被翻掉、把 broker 丟掉、namespace 看成文件）；語言守門和意思判定補的就是這個。被採用的改寫句會印在 log（`graph query plan (router after rewrite "…" …)`），之後可以從 log 撈真實使用者的說法、看過再加進例句——這才是補例句該有的來源，不是作者自己想。
 
-成本：只在路由沒把握時多一次小 chat 呼叫＋一次 embedding，會被採用的再多一次意思判定；採用時省掉 planner 那次呼叫，被拒時多一次。`dependency.qa.question-refiner=false` 可關掉。
+成本：只在路由沒把握（而且是 thread 第一句）時多一次小 chat 呼叫＋一次 embedding，路到意圖的再多一次意思判定。**不會比 planner 便宜**：採用時是改寫＋判定兩次呼叫對 planner 一次，被拒時三次（改寫、判定、再 planner）。機器 B 量到的是有插手的句子從 0.85 次、0.62 秒變 2.00 次、1.56 秒（`docs/experiments/2026-11-19-refiner-regression/`，第四輪新 60 句）。先前這裡寫「採用時省掉 planner 那次呼叫」是錯的，2026-11-30 更正。`dependency.qa.question-refiner=false` 可關掉。
 
-**有把握但剛好過的也問一次（第二意見）**：0.541 那句當時是有把握的（兩個門檻各只多 0.031 與 0.002），照上面的規則不會走修飾；老師說的「分數低」包含這一帶。所以第二段觸發：有把握、分數 < H、而且分數離 T 不到 `band.score` 或領先離 M 不到 `band.lead` 的路由，同樣改寫一次當第二意見——改寫句路到**同一個**意圖就照原路由走並記下這句（AGREE）；路到**不同**意圖就交 planner（DISAGREE）；其他情況原路由照走，門檻本來就守住它（FAILED）。**帶寬多寬是一個門檻**，照 `threshold-design.md` 的規矩掃描選（§3.8），選定前預設 0／0 即關閉；設定 `dependency.qa.refiner.band.score`／`band.lead`。
+**第二意見（已於 2026-11-30 移除）**：11/12 到 11/30 之間，有把握但剛好壓線（分數離 T 不到 0.06 或領先離 M 不到 0.02，帶寬照 `threshold-design.md` §3.8 掃描選定）的路由會再用改寫對一次，路到別的意圖就交 planner。機器 B 四輪共問了二十幾次，沒有攔到過一次錯的路由；出手推翻的兩次，推翻的都是對的路由（答案沒壞是因為 planner 接手後也答對），每次多兩次呼叫。整段程式與設定 `dependency.qa.refiner.band.*` 已刪除，不是設成 0。界線：這是「我們的句子裡沒出現過壓線又答錯的路由」，不是證明這個檢查永遠沒用；之後若出現有把握卻答錯的路由，要修的是門檻或例句。
 
-**驗證**（`QuestionRefinerHoldoutTest`，`-Dqa.calibrate=true`，機器 B；指令 `docs/experiments/2026-11-12-question-refiner/run-on-machine-b.sh`）：102 句 hold-out 照正式路徑路由，沒把握的那六成左右各做三件事——①planner（現況）②改寫後重新路由（老師的提議＋守門）③模型直接選意圖不改寫（同一次呼叫的標籤，用來量「重新路由這道守門買到什麼」）。看的數字：有把握比例加上採用的改寫句之後是多少、**採用的改寫句裡錯的有幾句**（這是門檻守的那個 0）、同一批沒把握的句子 planner 答對幾句 vs 改寫管線答對幾句。同一次跑也掃第二意見的帶寬（`threshold-design.md` §3.8）：每句只問一次模型，之後任何帶寬與門檻都離線重播，選定規則先寫在程式裡。chat 回答與 embedding 一樣有快取（`target/qa-calibration/chat-cache.json`），重跑免費、數字固定。**結果待機器 B 跑，本機沒有額度不填數字。**
+**驗證**（`QuestionRefinerHoldoutTest`，`-Dqa.calibrate=true`，機器 B；指令 `docs/experiments/2026-11-12-question-refiner/run-on-machine-b.sh`）：102 句 hold-out 照正式路徑路由，沒把握的那六成左右各做三件事——①planner（現況）②改寫後重新路由（老師的提議＋守門）③模型直接選意圖不改寫（同一次呼叫的標籤，用來量「重新路由這道守門買到什麼」）。看的數字：有把握比例加上採用的改寫句之後是多少、**採用的改寫句裡錯的有幾句**（這是門檻守的那個 0）、同一批沒把握的句子 planner 答對幾句 vs 改寫管線答對幾句。chat 回答與 embedding 一樣有快取（`target/qa-calibration/chat-cache.json`），重跑免費、數字固定。結果：機器 B 五輪（`docs/experiments/2026-11-12-question-refiner/`），採用但錯 5→4→1→0→0，定案那輪沒把握的 66 句 planner 60 對 3 錯、管線 64 對 0 錯。之後的回歸與沒調過的 60 句在 `docs/experiments/2026-11-19-refiner-regression/`：先前的實驗沒變差；在沒調過的句子上沒有量到變好（有插手的 34 句 planner 本來就全對），這批沒把握的只有 29 句，planner 錯誤率約 3–5% 的話期望值不到 1 句，這個樣本量量不出這麼小的差，所以對外只講「沒變差」。
 
 **同義詞**：`GraphGrounding.mentionedNodes` 認兩組角色詞——「前端／front-end／網頁」→ id 含 frontend 的節點、「閘道／入口／gateway／ingress」→ gateway 類節點。
 其餘同義詞交給 LLM planner（它看得到 id 清單）；**planner 解出的節點 id 會回饋給事實表**（`ground(graph, question, extraNodeIds)`），
@@ -255,7 +257,7 @@ runtime 模式下更準的做法是用 Postman collection 裡「checkout」那�
 
 ## 6. 已知界線與下一步
 
-- 每個問題兩次 LLM 呼叫（planner 小、answer 大）加一次 embedding；路由沒把握時再多一次修飾問句的小呼叫（2.4b）。planner 選錯算子時答案會少一塊事實，
+- 每個問題兩次 LLM 呼叫（planner 小、answer 大）加一次 embedding；thread 第一句路由沒把握時再多兩次小呼叫（改寫、意思判定，2.4b）。planner 選錯算子時答案會少一塊事實，
   但 grounding 與 passages 仍在，且模型被禁止編造；要驗證的是 planner 對中文問句的選擇率，真環境跑幾輪看 log 的
   `[DEBUG] graph query plan:`。
 - 節點偵測是字串比對，同義詞（「前端」→ frontend）抓不到；planner 那一步模型看得到 id 清單，通常能對上，

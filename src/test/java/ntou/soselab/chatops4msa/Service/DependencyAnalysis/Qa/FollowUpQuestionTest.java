@@ -49,6 +49,25 @@ public class FollowUpQuestionTest {
         String previous() {
             return "question: " + first + "\nqueries: " + List.of(firstQuery);
         }
+
+        /** What {@link ReportArchive#lastPlan} holds after the first question. */
+        String lastPlan() {
+            return List.of(firstQuery).toString();
+        }
+
+        boolean scoped() {
+            return "scoped".equals(kind);
+        }
+
+        /**
+         * Every query a right plan runs. A scoped follow-up ("那有連到叢集外面的嗎？" after "frontend 會呼叫哪些服務？")
+         * needs the whole-system list <em>and</em> the first question's query: the first alone is the
+         * whole system, which is not what was asked — until 2026-11-30 it was counted right, which made
+         * the "router confident alone" rows for this kind right by construction.
+         */
+        List<GraphQuery> expectedAll() {
+            return scoped() ? List.of(expected, firstQuery) : List.of(expected);
+        }
     }
 
     static List<FollowUp> load() throws Exception {
@@ -63,9 +82,29 @@ public class FollowUpQuestionTest {
 
     /** "right" when a query is the expected operator on the expected nodes, "empty" for no query, else "wrong". */
     static String verdict(List<GraphQuery> plan, GraphQuery expected) {
+        return verdict(plan, List.of(expected));
+    }
+
+    /**
+     * "right" when every expected query was run (operator and node set), "empty" for no query,
+     * "global only" when a scoped follow-up got its whole-system list but not the first question's
+     * query it was meant to be read against, else "wrong".
+     */
+    static String verdict(List<GraphQuery> plan, List<GraphQuery> expected) {
         if (plan.isEmpty()) return "empty";
-        for (GraphQuery q : plan) {
-            if (q.op.equals(expected.op) && new HashSet<>(q.args).equals(new HashSet<>(expected.args))) return "right";
+        int found = 0;
+        for (GraphQuery e : expected) {
+            for (GraphQuery q : plan) {
+                if (q.op.equals(e.op) && new HashSet<>(q.args).equals(new HashSet<>(e.args))) {
+                    found++;
+                    break;
+                }
+            }
+        }
+        if (found == expected.size()) return "right";
+        if (expected.size() == 2 && found == 1) {
+            GraphQuery whole = expected.get(0);
+            for (GraphQuery q : plan) if (q.op.equals(whole.op) && q.args.isEmpty()) return "global only";
         }
         return "wrong";
     }
@@ -102,15 +141,18 @@ public class FollowUpQuestionTest {
         });
         Assumptions.assumeTrue(refiner != null, "dependency.qa.question-refiner is off: nothing to measure");
         GraphQueryPlanner planner = new GraphQueryPlanner(null);     // only its prompt is used here
+        String qaPrompt = Files.readString(Path.of("src/main/resources/prompts/report_qa.txt"));
+        int topK = Integer.parseInt(CalibrationSupport.setting(props, "dependency.qa.top-k", "16"));
         List<FollowUp> all = load();
 
         // Pipelines, in the order of the summary table.
         String[] pipelines = {"planner, shown the previous turn", "planner, not shown it", "before the refiner",
                 "refiner applied to the follow-up (until 2026-11-29)", "now", "refiner applied, skipping the planner after \"none of these\""};
-        Map<String, int[]> tally = new LinkedHashMap<>();      // right, wrong, empty
-        for (String p : pipelines) tally.put(p, new int[3]);
+        Map<String, int[]> tally = new LinkedHashMap<>();      // right, wrong, empty, global only
+        for (String p : pipelines) tally.put(p, new int[4]);
         int extras = 0;
-        Map<String, int[]> byKind = new LinkedHashMap<>();     // per kind: follow-ups, router confident alone, right now
+        Map<String, int[]> byKind = new LinkedHashMap<>();     // per kind: follow-ups, router confident alone, right now, whole-system only now
+        StringBuilder scopedReplies = new StringBuilder();     // the scoped follow-ups' replies under `now`, to be read
         int routedAlone = 0, routedAloneWrong = 0, rewordedBlind = 0, rewordedBlindWrong = 0, reworded = 0, rewordedWrong = 0, saidNone = 0, lostBySkipping = 0, n = 0;
         StringBuilder table = new StringBuilder("| project | first question | follow-up | expected | router alone | what the refiner does when applied | planner with the previous turn | planner without | before the refiner | refiner applied to the follow-up | now | refiner applied, skipping |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
         StringBuilder csv = new StringBuilder(CalibrationSupport.csvRow("project", "kind", "first_question", "follow_up", "expected", "router_alone",
@@ -129,7 +171,7 @@ public class FollowUpQuestionTest {
                 List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
                 QuestionRouting before = CalibrationSupport.routeLikeProduction(router, null, question, vector, mentioned);
                 QuestionRouting blind = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
-                QuestionRouting now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned, f.first());
+                QuestionRouting now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned, f.first(), f.lastPlan(), graph);
                 String hints = ReportQaService.plannerHints(archive, question, vector);
                 List<GraphQuery> withPrevious = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, f.previous()), question), graph);
                 List<GraphQuery> without = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, ""), question), graph);
@@ -141,15 +183,24 @@ public class FollowUpQuestionTest {
                 List<List<GraphQuery>> plans = List.of(withPrevious, without, planBefore, planBlind, planNow, planSkipping);
                 List<String> verdicts = new ArrayList<>();
                 for (int i = 0; i < pipelines.length; i++) {
-                    String v = verdict(plans.get(i), f.expected());
+                    String v = verdict(plans.get(i), f.expectedAll());
                     verdicts.add(v);
-                    tally.get(pipelines[i])["right".equals(v) ? 0 : "wrong".equals(v) ? 1 : 2]++;
+                    tally.get(pipelines[i])["right".equals(v) ? 0 : "wrong".equals(v) ? 1 : "empty".equals(v) ? 2 : 3]++;
                 }
-                if ("right".equals(verdicts.get(4)) && planNow.size() > 1) extras++;
-                int[] k = byKind.computeIfAbsent(f.kind(), x -> new int[3]);
+                if ("right".equals(verdicts.get(4)) && planNow.size() > f.expectedAll().size()) extras++;
+                int[] k = byKind.computeIfAbsent(f.kind(), x -> new int[4]);
                 k[0]++;
                 if (before.byRouter()) k[1]++;
                 if ("right".equals(verdicts.get(4))) k[2]++;
+                if ("global only".equals(verdicts.get(4))) k[3]++;
+                if (f.scoped()) {
+                    // The plan can be right and the reply still list the whole system: read it.
+                    String reply = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + RefinerAnswerRegressionTest.contextOf(archive, graph, question, vector, topK, planNow), question);
+                    scopedReplies.append("### ").append(f.project()).append(": \"").append(f.first()).append("\" → \"").append(question).append("\"\n\n")
+                            .append("- plan now: `").append(planNow).append("` (").append(verdicts.get(4)).append(")\n")
+                            .append("- the first question's answer, by the engine: `").append(GraphQueryEngine.execute(graph, f.firstQuery()).replace("\n", " ").trim()).append("`\n\n")
+                            .append(reply.strip().replaceAll("(?m)^", "> ")).append("\n\n");
+                }
                 if (before.byRouter()) {
                     routedAlone++;
                     if (!"right".equals(verdicts.get(2))) routedAloneWrong++;
@@ -235,10 +286,13 @@ public class FollowUpQuestionTest {
                 .append(CalibrationSupport.setting(props, "dependency.qa.router.margin", "0.10")).append('/')
                 .append(CalibrationSupport.setting(props, "dependency.qa.router.high", "0.80"))
                 .append("; ").append(CalibrationSupport.refinerSettings(props)).append('\n');
-        md.append("- right = a query that was run is the expected operator on the expected nodes; scored on the plan, not on the answer\n\n");
-        md.append("| pipeline | right | wrong query | no query |\n|---|---|---|---|\n");
+        md.append("- right = every expected query was run (operator and nodes); scored on the plan, not on the answer. ")
+                .append("A scoped follow-up expects the whole-system list **and** the first question's query; \"whole system only\" = it got the list alone, ")
+                .append("which is what the router does when it is confident and the planner is not asked (counted right until 2026-11-30)\n\n");
+        md.append("| pipeline | right | wrong query | no query | whole system only |\n|---|---|---|---|---|\n");
         for (Map.Entry<String, int[]> e : tally.entrySet()) {
-            md.append("| ").append(e.getKey()).append(" | ").append(e.getValue()[0]).append(" | ").append(e.getValue()[1]).append(" | ").append(e.getValue()[2]).append(" |\n");
+            md.append("| ").append(e.getKey()).append(" | ").append(e.getValue()[0]).append(" | ").append(e.getValue()[1]).append(" | ").append(e.getValue()[2])
+                    .append(" | ").append(e.getValue()[3]).append(" |\n");
         }
         md.append("\n- the router alone was confident on ").append(routedAlone).append(" follow-ups, and not right on **").append(routedAloneWrong)
                 .append("** of them (it never sees the previous turn; the planner is not asked when it is confident)\n");
@@ -250,10 +304,17 @@ public class FollowUpQuestionTest {
         md.append("- of the plans counted right for `now`, ").append(extras).append(" ran a second query beside the expected one\n");
         for (Map.Entry<String, int[]> e : byKind.entrySet()) {
             md.append("- ").append(e.getKey()).append(": ").append(e.getValue()[0]).append(" follow-ups, router confident alone on ")
-                    .append(e.getValue()[1]).append(", right now ").append(e.getValue()[2]).append('\n');
+                    .append(e.getValue()[1]).append(", right now ").append(e.getValue()[2]);
+            if ("scoped".equals(e.getKey())) md.append(", whole system only now ").append(e.getValue()[3]);
+            md.append('\n');
         }
         md.append(standalone);
-        md.append("- chat calls: ").append(chat.calls()).append("\n\n## Every follow-up\n\nA cell without a mark is right.\n\n").append(table);
+        md.append("- chat calls: ").append(chat.calls()).append('\n');
+        if (scopedReplies.length() > 0) {
+            md.append("\n## Scoped follow-ups: the reply under `now`\n\nA right plan runs both queries; whether the reply then answers about the first question's ")
+                    .append("services, or still lists the whole system, is for a reader to judge.\n\n").append(scopedReplies);
+        }
+        md.append("\n## Every follow-up\n\nA cell without a mark is right.\n\n").append(table);
 
         Files.createDirectories(CalibrationSupport.OUT_DIR);
         Files.writeString(CalibrationSupport.OUT_DIR.resolve("follow-ups.md"), md.toString());
@@ -300,5 +361,34 @@ public class FollowUpQuestionTest {
         assertEquals("right", verdict(List.of(new GraphQuery("dependencies-of", List.of("a")), expected), expected));
         assertEquals("wrong", verdict(List.of(new GraphQuery("path", List.of("a", "c"))), expected));
         assertEquals("empty", verdict(List.of(), expected));
+        // A scoped follow-up: the whole-system list alone is "global only", both queries are right.
+        GraphQuery whole = new GraphQuery("externals", List.of()), first = new GraphQuery("dependencies-of", List.of("frontend"));
+        assertEquals("global only", verdict(List.of(whole), List.of(whole, first)));
+        assertEquals("right", verdict(List.of(whole, first), List.of(whole, first)));
+        assertEquals("wrong", verdict(List.of(first), List.of(whole, first)), "the first question's query alone does not answer the follow-up");
+        assertEquals("wrong", verdict(List.of(new GraphQuery("async", List.of())), List.of(whole, first)));
+    }
+
+    /** The thread's second message: a confident whole-system route also runs the previous question's node query. */
+    @Test
+    void aConfidentWholeSystemRouteOnAFollowUpCarriesThePreviousQuery() {
+        DependencyGraph g = new DependencyGraph("ns");
+        for (String s : List.of("frontend", "userservice")) g.addNode(s, DependencyGraph.KIND_SERVICE);
+        SemanticRouter.Decision externals = new SemanticRouter.Decision("externals", 0.69, "about-report", 0.61, true, List.of(new GraphQuery("externals", List.of())), false);
+        assertEquals("[dependencies-of(frontend)]", QuestionRouting.scopeOf(externals, "[dependencies-of(frontend)]", g).toString());
+        // Not carried: a previous whole-system list, a picture, an edit, a node no longer on the graph, no previous plan, an unsure route, a node route.
+        assertTrue(QuestionRouting.scopeOf(externals, "[uncovered(), unobserved-edges()]", g).isEmpty());
+        assertTrue(QuestionRouting.scopeOf(externals, "[subgraph(frontend, userservice)]", g).isEmpty());
+        assertTrue(QuestionRouting.scopeOf(externals, "[add-edge(frontend, userservice)]", g).isEmpty());
+        assertTrue(QuestionRouting.scopeOf(externals, "[dependencies-of(contacts)]", g).isEmpty());
+        assertTrue(QuestionRouting.scopeOf(externals, "", g).isEmpty());
+        assertTrue(QuestionRouting.scopeOf(externals, "[dependencies-of(frontend)]", null).isEmpty());
+        SemanticRouter.Decision unsure = new SemanticRouter.Decision("externals", 0.55, "async", 0.50, false, List.of(), false);
+        assertTrue(QuestionRouting.scopeOf(unsure, "[dependencies-of(frontend)]", g).isEmpty());
+        SemanticRouter.Decision callers = new SemanticRouter.Decision("dependents-of", 0.9, "dependencies-of", 0.6, true, List.of(new GraphQuery("dependents-of", List.of("userservice"))), false);
+        assertTrue(QuestionRouting.scopeOf(callers, "[dependencies-of(frontend)]", g).isEmpty());
+        // The stored form parses back, in either spelling of a list.
+        assertEquals("[dependencies-of(frontend), externals()]", GraphQuery.parseStored("[dependencies-of(frontend), externals()]", g).toString());
+        assertTrue(GraphQuery.parseStored("nothing here", g).isEmpty());
     }
 }

@@ -92,6 +92,51 @@ public class GraphGroundingTest {
         assertTrue(GraphGrounding.ground(g, "x", List.of("not-a-node")).contains("The question names no node"));
     }
 
+    /** train-ticket ids whose loose core ({@code travel}, {@code route}, {@code order}) sits inside a longer id. */
+    private static DependencyGraph trainTicket() {
+        DependencyGraph g = new DependencyGraph("train-ticket");
+        for (String s : List.of("ts-travel-service", "ts-travel-plan-service", "ts-basic-service", "ts-route-service",
+                "ts-route-plan-service", "ts-order-service", "ts-order-other-service", "ts-price-service")) {
+            g.addNode(s, DependencyGraph.KIND_SERVICE);
+        }
+        return g;
+    }
+
+    @Test
+    void aShortIdInsideALongerIdIsNotAMention() {
+        DependencyGraph g = trainTicket();
+        // Found 2026-11-30: "travel" between two hyphens passed the word boundary, so a question about
+        // ts-travel-plan-service also named ts-travel-service, and a path question got the wrong pair.
+        assertEquals(List.of("ts-travel-plan-service", "ts-basic-service"),
+                ids(GraphGrounding.mentionedNodes("ts-travel-plan-service 到 ts-basic-service 之間走哪條路？", g)));
+        assertEquals(List.of("ts-route-plan-service"), ids(GraphGrounding.mentionedNodes("ts-route-plan-service 依賴哪些服務？", g)));
+        assertEquals(List.of("ts-order-other-service"), ids(GraphGrounding.mentionedNodes("who calls ts-order-other-service?", g)));
+        // Spelt out on its own it is still named, and the loose spellings still work.
+        assertEquals(List.of("ts-travel-plan-service", "ts-travel-service"),
+                ids(GraphGrounding.mentionedNodes("does ts-travel-plan-service call ts-travel-service?", g)));
+        assertEquals(List.of("ts-travel-service", "ts-route-service"),
+                ids(GraphGrounding.mentionedNodes("is the travel service linked to the route service?", g)));
+        assertEquals(List.of("ts-order-service"), ids(GraphGrounding.mentionedNodes("the order service", g)));
+    }
+
+    @Test
+    void maskingReplacesTheSamePlacesMentionDetectionFound() {
+        DependencyGraph g = trainTicket();
+        String q = "ts-travel-plan-service 到 ts-basic-service 之間走哪條路？";
+        assertEquals("X 到 Y 之間走哪條路？", GraphGrounding.maskMentions(q, GraphGrounding.mentionedNodes(q, g)));
+        // The order of the mentioned list decides the placeholder, not the order of replacement.
+        String both = "does ts-travel-plan-service call ts-travel-service?";
+        assertEquals("does X call Y?", GraphGrounding.maskMentions(both, GraphGrounding.mentionedNodes(both, g)));
+        List<DependencyGraph.Node> reversed = new java.util.ArrayList<>(GraphGrounding.mentionedNodes(both, g));
+        java.util.Collections.reverse(reversed);
+        assertEquals("does Y call X?", GraphGrounding.maskMentions(both, reversed));
+        // Loose spellings and role words are masked as before.
+        DependencyGraph boa = boa();
+        assertEquals("what talks to the X", GraphGrounding.maskMentions("what talks to the accounts db", GraphGrounding.mentionedNodes("what talks to the accounts db", boa)));
+        assertEquals("X 依賴誰？", GraphGrounding.maskMentions("前端依賴誰？", GraphGrounding.mentionedNodes("前端依賴誰？", boa)));
+        assertEquals("X 和 Y", GraphGrounding.maskMentions("userservice 和前端", GraphGrounding.mentionedNodes("userservice 和前端", boa)));
+    }
+
     @Test
     void mentionsComeBackInQuestionOrderMostSpecificFirstOnTies() {
         DependencyGraph g = boa();

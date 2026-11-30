@@ -359,8 +359,9 @@ public class ReportQaService {
         double[] routingVector = questionVector == null ? null : router.routingVector(question, questionVector, mentioned);
         // Who plans: the router, the router after the refiner reworded the question, or the planner.
         QuestionRouting routing = QuestionRouting.decide(router, refinerEnabled ? refiner : null, question, routingVector, mentioned,
-                previousQuestion(archive), archive.lastPlan);
+                previousQuestion(archive), archive.lastPlan, graph);
         if (routing.refined != null) System.out.println("[DEBUG] question refined: " + routing.refined);
+        if (!routing.carried.isEmpty()) System.out.println("[DEBUG] follow-up: the previous question's " + routing.carried + " run again beside the route");
         SemanticRouter.Decision routed = routing.decision;
         List<GraphQuery> queries = List.of();
         String planSource;

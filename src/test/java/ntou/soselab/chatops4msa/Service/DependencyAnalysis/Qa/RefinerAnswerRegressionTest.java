@@ -85,15 +85,45 @@ public class RefinerAnswerRegressionTest {
         String project, question, expected, did, verdictBefore, verdictNow;
         List<GraphQuery> queriesBefore, queriesNow;
         boolean samePlan;
-        /** NaN when the row has no gold. */
+        /** NaN when the row has no gold. Means over the repeats when the answer was asked for more than once. */
         double f1Before = Double.NaN, f1Now = Double.NaN, recallBefore = Double.NaN, recallNow = Double.NaN,
                 precisionBefore = Double.NaN, precisionNow = Double.NaN;
+        /** The F1 of each repeat, best expected intent each time; one entry when asked once. */
+        List<Double> f1sBefore = new ArrayList<>(), f1sNow = new ArrayList<>();
         int callsBefore, callsNow;
         double secondsBefore, secondsNow;
 
         boolean scored() {
             return !Double.isNaN(f1Now);
         }
+
+        /**
+         * Lower now, beyond the noise: asked once, any drop; asked several times, only when every
+         * `now` answer scored below every `before` answer (the ranges do not overlap). One answer
+         * call of the same plan drifted 0.89 ↔ 1.00 between runs on 11/29, so a single-run drop
+         * cannot be read as the refiner's doing.
+         */
+        boolean lowerNow() {
+            if (!scored()) return false;
+            if (f1sNow.size() <= 1 && f1sBefore.size() <= 1) return f1Now < f1Before - 1e-9;
+            return f1sNow.stream().mapToDouble(d -> d).max().orElse(Double.NaN) < f1sBefore.stream().mapToDouble(d -> d).min().orElse(Double.NaN) - 1e-9;
+        }
+
+        boolean higherNow() {
+            if (!scored()) return false;
+            if (f1sNow.size() <= 1 && f1sBefore.size() <= 1) return f1Now > f1Before + 1e-9;
+            return f1sNow.stream().mapToDouble(d -> d).min().orElse(Double.NaN) > f1sBefore.stream().mapToDouble(d -> d).max().orElse(Double.NaN) + 1e-9;
+        }
+
+        String range(List<Double> f1s) {
+            if (f1s.size() <= 1) return "";
+            return String.format(Locale.ROOT, " [%.2f–%.2f]", f1s.stream().mapToDouble(d -> d).min().orElse(0), f1s.stream().mapToDouble(d -> d).max().orElse(0));
+        }
+    }
+
+    /** A question the refiner did not touch: the router answered it alone, or the step did not apply. */
+    private static final class Untouched {
+        String project, question, expected, route, verdict;
     }
 
     @Test
@@ -134,6 +164,10 @@ public class RefinerAnswerRegressionTest {
         List<HoldoutRow> holdout = CalibrationSupport.loadHoldout();
 
         List<Outcome> outcomes = new ArrayList<>();
+        List<Untouched> untouchedRows = new ArrayList<>();
+        // -Dqa.answer.repeats=N: where the plans differ, each arm answers N times, so a one-off drift of the
+        // answer model does not read as a change (default 1: one answer each, as before).
+        int repeats = Math.max(1, Integer.parseInt(System.getProperty("qa.answer.repeats", "1")));
         StringBuilder archivesNote = new StringBuilder();
         int rows = 0, untouched = 0;
         for (String archivePath : archivePaths.split(",")) {
@@ -159,6 +193,20 @@ public class RefinerAnswerRegressionTest {
                 // as an edit): the two pipelines are the same code path, there is nothing to compare.
                 if (now.refined == null) {
                     untouched++;
+                    // Still worth a line: a confident route is the thresholds' claim ("confident and wrong = 0"),
+                    // and on a fresh set nothing else checks it.
+                    Untouched u = new Untouched();
+                    u.project = row.project;
+                    u.question = question;
+                    u.expected = String.join("|", row.expected);
+                    if (now.byRouter()) {
+                        u.route = String.valueOf(now.decision);
+                        u.verdict = planVerdict(now.decision.queries, row.expected);
+                    } else {
+                        u.route = now.router == null ? "(no vector)" : now.router + (now.router.missingNode ? ", names no node" : now.router.editLike ? ", reads as an edit" : "");
+                        u.verdict = "planner";
+                    }
+                    untouchedRows.add(u);
                     continue;
                 }
 
@@ -184,32 +232,40 @@ public class RefinerAnswerRegressionTest {
                 o.callsNow = (int) refinerCost[0] + (now.byRouter() ? 0 : 1);
                 o.secondsNow = (refinerCost[1] + (now.byRouter() ? 0 : plannerNanos)) / 1e9;
 
-                String answerNow = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesNow), question);
-                String answerBefore = o.samePlan ? answerNow
-                        : chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesBefore), question);
-
-                // Scored is what the thread receives: the reply, and the complete list the tool attaches for a long result.
-                answerNow = ReportQaService.delivered(answerNow, GraphQueryEngine.attachment(graph, o.queriesNow));
-                answerBefore = ReportQaService.delivered(answerBefore, GraphQueryEngine.attachment(graph, o.queriesBefore));
                 // Gold: the engine's answer for an expected intent; with several expected, each answer is
                 // scored against the one it matches best.
+                List<Set<String>> golds = new ArrayList<>();
                 for (String name : row.expected) {
                     List<GraphQuery> goldQueries = goldQueries(SemanticRouter.byName(name), mentioned);
                     if (goldQueries == null) continue;
                     Set<String> gold = goldNodes(graph, goldQueries, ids);
-                    if (gold.isEmpty()) continue;       // the graph's answer is "nothing": not scorable by counting names
-                    PureLlmBaselineTest.Score b = PureLlmBaselineTest.score(answerBefore, gold, ids, question, visible.toString());
-                    PureLlmBaselineTest.Score n = PureLlmBaselineTest.score(answerNow, gold, ids, question, visible.toString());
-                    if (Double.isNaN(o.f1Before) || b.f1() > o.f1Before) {
-                        o.f1Before = b.f1();
-                        o.precisionBefore = b.precision();
-                        o.recallBefore = b.recall();
+                    if (!gold.isEmpty()) golds.add(gold);       // the graph's answer "nothing" is not scorable by counting names
+                }
+                // Same plan: one answer, both arms. Different plans: each arm answers `repeats` times.
+                int times = o.samePlan ? 1 : repeats;
+                for (int r = 0; r < times; r++) {
+                    String answerNow = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesNow), question);
+                    String answerBefore = o.samePlan ? answerNow
+                            : chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesBefore), question);
+                    // Scored is what the thread receives: the reply, and the complete list the tool attaches for a long result.
+                    answerNow = ReportQaService.delivered(answerNow, GraphQueryEngine.attachment(graph, o.queriesNow));
+                    answerBefore = ReportQaService.delivered(answerBefore, GraphQueryEngine.attachment(graph, o.queriesBefore));
+                    PureLlmBaselineTest.Score b = null, n = null;
+                    for (Set<String> gold : golds) {
+                        PureLlmBaselineTest.Score sb = PureLlmBaselineTest.score(answerBefore, gold, ids, question, visible.toString());
+                        PureLlmBaselineTest.Score sn = PureLlmBaselineTest.score(answerNow, gold, ids, question, visible.toString());
+                        if (b == null || sb.f1() > b.f1()) b = sb;
+                        if (n == null || sn.f1() > n.f1()) n = sn;
                     }
-                    if (Double.isNaN(o.f1Now) || n.f1() > o.f1Now) {
-                        o.f1Now = n.f1();
-                        o.precisionNow = n.precision();
-                        o.recallNow = n.recall();
-                    }
+                    if (b == null) break;
+                    o.f1sBefore.add(b.f1());
+                    o.f1sNow.add(n.f1());
+                    o.f1Before = meanOf(o.f1sBefore);
+                    o.f1Now = meanOf(o.f1sNow);
+                    o.precisionBefore = running(o.precisionBefore, b.precision(), r);
+                    o.recallBefore = running(o.recallBefore, b.recall(), r);
+                    o.precisionNow = running(o.precisionNow, n.precision(), r);
+                    o.recallNow = running(o.recallNow, n.recall(), r);
                 }
                 outcomes.add(o);
             }
@@ -219,9 +275,11 @@ public class RefinerAnswerRegressionTest {
 
         List<Outcome> scored = outcomes.stream().filter(Outcome::scored).toList();
         List<Outcome> changed = outcomes.stream().filter(o -> !o.samePlan).toList();
-        long better = changed.stream().filter(o -> o.scored() && o.f1Now > o.f1Before + 1e-9).count();
-        long worse = changed.stream().filter(o -> o.scored() && o.f1Now < o.f1Before - 1e-9).count();
-        long equal = changed.stream().filter(o -> o.scored() && Math.abs(o.f1Now - o.f1Before) <= 1e-9).count();
+        long better = changed.stream().filter(Outcome::higherNow).count();
+        long worse = changed.stream().filter(Outcome::lowerNow).count();
+        long equal = changed.stream().filter(o -> o.scored() && !o.higherNow() && !o.lowerNow()).count();
+        List<Untouched> confident = untouchedRows.stream().filter(u -> !"planner".equals(u.verdict)).toList();
+        List<Untouched> confidentWrong = confident.stream().filter(u -> !"correct".equals(u.verdict)).toList();
 
         StringBuilder md = new StringBuilder("# Answers with and without the question refiner\n\n");
         md.append(archivesNote);
@@ -241,7 +299,29 @@ public class RefinerAnswerRegressionTest {
                 mean(scored, o -> o.precisionNow), mean(scored, o -> o.recallNow), mean(scored, o -> o.f1Now)));
         md.append("\nThe queries differ on **").append(changed.size()).append("** of ").append(outcomes.size())
                 .append(" questions. Of those with gold: F1 higher now ").append(better).append(", equal ").append(equal)
-                .append(", **lower now ").append(worse).append("**.\n\n");
+                .append(", **lower now ").append(worse).append("**.\n");
+        if (repeats > 1) {
+            md.append("Where the queries differ each arm answered ").append(repeats).append(" times; the F1 shown is the mean, and \"lower\" / \"higher\" ")
+                    .append("mean the two arms' ranges do not overlap (every `now` answer below every `before` answer). ")
+                    .append("Within the overlap is the answer model's own drift, not the refiner's doing.\n\n");
+        } else {
+            md.append("Each arm answered once; a difference of a few hundredths is within the answer model's run-to-run drift ")
+                    .append("(the same plan scored 0.89 and 1.00 on two runs on 11/29). Pass -Dqa.answer.repeats=3 to answer each arm three times.\n\n");
+        }
+
+        md.append("## The questions the refiner did not touch\n\n").append(untouchedRows.size()).append(" questions took the same route with or without the refiner: ")
+                .append(confident.size()).append(" the router answered alone (confident), ").append(untouchedRows.size() - confident.size())
+                .append(" the step does not take (no node named, or reads as an edit) and the planner answered. ")
+                .append("Of the confident ones, the route is in an expected intent on ").append(confident.size() - confidentWrong.size())
+                .append(" and **not on ").append(confidentWrong.size()).append("** — the thresholds' \"confident and wrong\" count on this set.\n\n");
+        if (!confidentWrong.isEmpty()) {
+            md.append("| project | question | expected | route |\n|---|---|---|---|\n");
+            for (Untouched u : confidentWrong) {
+                md.append("| ").append(u.project).append(" | ").append(u.question).append(" | ").append(u.expected.replace("|", " / ")).append(" | ")
+                        .append(u.route.replace("|", "/")).append(" |\n");
+            }
+            md.append('\n');
+        }
 
         md.append("## Plans (all ").append(outcomes.size()).append(" questions, scored or not)\n\n| pipeline | plan in an expected intent | wrong intent | empty plan |\n|---|---|---|---|\n");
         md.append(String.format("| before | %d | %d | %d |%n", count(outcomes, o -> o.verdictBefore, "correct"), count(outcomes, o -> o.verdictBefore, "wrong"), count(outcomes, o -> o.verdictBefore, "none")));
@@ -259,7 +339,7 @@ public class RefinerAnswerRegressionTest {
             md.append("| ").append(o.project).append(" | ").append(o.question).append(" | ").append(o.expected.replace("|", " / ")).append(" | ")
                     .append(o.did.replace("|", "/")).append(" | ").append(o.queriesBefore).append(" (").append(o.verdictBefore).append(") | ")
                     .append(o.queriesNow).append(" (").append(o.verdictNow).append(") | ")
-                    .append(o.scored() ? String.format(Locale.ROOT, "%.2f → %.2f%s", o.f1Before, o.f1Now, o.f1Now < o.f1Before - 1e-9 ? " **worse**" : "") : "no gold")
+                    .append(o.scored() ? String.format(Locale.ROOT, "%.2f%s → %.2f%s%s", o.f1Before, o.range(o.f1sBefore), o.f1Now, o.range(o.f1sNow), o.lowerNow() ? " **worse**" : "") : "no gold")
                     .append(" |\n");
         }
 
@@ -279,11 +359,20 @@ public class RefinerAnswerRegressionTest {
         System.out.println(md);
     }
 
-    private static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries) {
+    static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries) {
         String queryResults = ReportQaService.queryResultsFor(graph, queries);
         Set<String> plannedNodes = new LinkedHashSet<>();
         for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
         return ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);
+    }
+
+    private static double meanOf(List<Double> values) {
+        return values.stream().mapToDouble(d -> d).average().orElse(Double.NaN);
+    }
+
+    /** The running mean after the {@code r}-th (0-based) value. */
+    private static double running(double mean, double value, int r) {
+        return r == 0 || Double.isNaN(mean) ? value : (mean * r + value) / (r + 1);
     }
 
     private static double mean(List<Outcome> rows, java.util.function.ToDoubleFunction<Outcome> field) {

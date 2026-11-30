@@ -102,6 +102,11 @@ public final class SemanticRouter {
             this.missingNode = missingNode;
         }
 
+        /** The same decision with more queries to run (a follow-up's scope carried over). */
+        Decision withQueries(List<GraphQuery> all) {
+            return new Decision(intent, score, runnerUp, runnerUpScore, confident, all, skipLlm, editLike, editScore, missingNode);
+        }
+
         /** The same decision, vetoed: not confident, no queries, the planner decides. */
         Decision asEdit(double edit) {
             return new Decision(intent, score, runnerUp, runnerUpScore, false, List.of(), false, true, edit, missingNode);

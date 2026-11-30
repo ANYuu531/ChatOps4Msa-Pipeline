@@ -222,8 +222,17 @@ final class CalibrationSupport {
      */
     static QuestionRouting routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
                                                List<DependencyGraph.Node> mentioned, String previousQuestion) {
+        return routeLikeProduction(router, refiner, question, rawVector, mentioned, previousQuestion, "", null);
+    }
+
+    /**
+     * @param lastPlan the queries the previous question ran, as the thread stores them ({@code [dependencies-of(frontend)]})
+     * @param graph    the archive's graph, needed only to re-validate {@code lastPlan}
+     */
+    static QuestionRouting routeLikeProduction(SemanticRouter router, QuestionRefiner refiner, String question, double[] rawVector,
+                                               List<DependencyGraph.Node> mentioned, String previousQuestion, String lastPlan, DependencyGraph graph) {
         double[] routingVector = rawVector == null ? null : router.routingVector(question, rawVector, mentioned);
-        return QuestionRouting.decide(router, refiner, question, routingVector, mentioned, previousQuestion, "");
+        return QuestionRouting.decide(router, refiner, question, routingVector, mentioned, previousQuestion, lastPlan, graph);
     }
 
     /** What the refiner does to a follow-up when it is applied anyway — the behaviour until 2026-11-29, kept to measure it. */

@@ -103,27 +103,11 @@ public final class GraphGrounding {
     public static List<DependencyGraph.Node> mentionedNodes(String question, DependencyGraph graph) {
         List<DependencyGraph.Node> out = new ArrayList<>();
         if (question == null || question.isBlank() || graph == null) return out;
-        String q = question.toLowerCase(Locale.ROOT);
 
         Map<DependencyGraph.Node, Integer> firstAt = new LinkedHashMap<>();
-        for (DependencyGraph.Node node : graph.getNodes()) {
-            int best = -1;
-            for (String alias : aliases(node.id)) {
-                java.util.regex.Matcher m = boundary(alias).matcher(q);
-                if (m.find() && (best < 0 || m.start() < best)) best = m.start();
-            }
-            if (best >= 0) firstAt.put(node, best);
-        }
-        // Role words: "前端" / "the gateway" name a node by what it is, not by its id.
-        for (Map.Entry<Pattern, Pattern> synonym : SYNONYMS.entrySet()) {
-            java.util.regex.Matcher m = synonym.getKey().matcher(q);
-            if (!m.find()) continue;
-            for (DependencyGraph.Node node : graph.getNodes()) {
-                if (firstAt.containsKey(node)) continue;
-                boolean byId = synonym.getValue().matcher(node.id.toLowerCase(Locale.ROOT)).find();
-                boolean byKind = synonym == GATEWAY_ENTRY && DependencyGraph.KIND_GATEWAY.equals(node.kind);
-                if (byId || byKind) firstAt.put(node, m.start());
-            }
+        for (Span s : spans(question, graph.getNodes())) {
+            Integer at = firstAt.get(s.node);
+            if (at == null || s.start < at) firstAt.put(s.node, s.start);
         }
 
         List<Map.Entry<DependencyGraph.Node, Integer>> entries = new ArrayList<>(firstAt.entrySet());
@@ -134,6 +118,60 @@ public final class GraphGrounding {
         });
         for (Map.Entry<DependencyGraph.Node, Integer> e : entries) out.add(e.getKey());
         return out;
+    }
+
+    /** One place in the question where a node is named: {@code [start, end)} in the question's own characters. */
+    static final class Span {
+        final DependencyGraph.Node node;
+        final int start, end;
+
+        Span(DependencyGraph.Node node, int start, int end) {
+            this.node = node;
+            this.start = start;
+            this.end = end;
+        }
+
+        /** Strictly inside a longer match — of another node, or of this node's own full id around its loose core. */
+        boolean inside(Span other) {
+            return other != this && other.start <= start && end <= other.end && other.end - other.start > end - start;
+        }
+    }
+
+    /**
+     * Every place one of {@code nodes} is named — by an alias of its id or by a role word —
+     * except a match that lies inside a longer match of another node.
+     *
+     * That exception is what keeps {@code ts-travel-service} out of a question about
+     * {@code ts-travel-plan-service}: its loose core {@code travel} sits between two hyphens
+     * inside the longer id, and a hyphen is not an alphanumeric, so the word boundary alone
+     * let it through (16 of train-ticket's 56 ids named a second id this way, 2026-11-30).
+     * The same node is still named when the question spells it out elsewhere.
+     */
+    static List<Span> spans(String question, Collection<DependencyGraph.Node> nodes) {
+        List<Span> all = new ArrayList<>();
+        if (question == null || question.isBlank() || nodes == null) return all;
+        String q = question;      // the patterns ignore case; positions must be the question's own
+        for (DependencyGraph.Node node : nodes) {
+            for (String alias : aliases(node.id)) {
+                java.util.regex.Matcher m = boundary(alias).matcher(q);
+                while (m.find()) all.add(new Span(node, m.start(), m.end()));
+            }
+            // Role words: "前端" / "the gateway" name a node by what it is, not by its id.
+            for (Map.Entry<Pattern, Pattern> synonym : SYNONYMS.entrySet()) {
+                boolean byId = synonym.getValue().matcher(node.id.toLowerCase(Locale.ROOT)).find();
+                boolean byKind = synonym == GATEWAY_ENTRY && DependencyGraph.KIND_GATEWAY.equals(node.kind);
+                if (!byId && !byKind) continue;
+                java.util.regex.Matcher m = synonym.getKey().matcher(q);
+                while (m.find()) all.add(new Span(node, m.start(), m.end()));
+            }
+        }
+        List<Span> kept = new ArrayList<>();
+        for (Span s : all) {
+            boolean contained = false;
+            for (Span other : all) if (s.inside(other)) { contained = true; break; }
+            if (!contained) kept.add(s);
+        }
+        return kept;
     }
 
     /**
@@ -166,18 +204,20 @@ public final class GraphGrounding {
     public static String maskMentions(String question, List<DependencyGraph.Node> mentioned) {
         if (question == null || mentioned == null || mentioned.isEmpty()) return question;
         String[] placeholders = {" X ", " Y ", " Z "};
-        String out = question;
-        for (int i = 0; i < mentioned.size() && i < placeholders.length; i++) {
-            DependencyGraph.Node node = mentioned.get(i);
-            for (String alias : aliases(node.id)) out = boundary(alias).matcher(out).replaceAll(placeholders[i]);
-            for (Map.Entry<Pattern, Pattern> synonym : SYNONYMS.entrySet()) {
-                boolean byId = synonym.getValue().matcher(node.id.toLowerCase(Locale.ROOT)).find();
-                boolean byKind = synonym == GATEWAY_ENTRY && DependencyGraph.KIND_GATEWAY.equals(node.kind);
-                if (byId || byKind) out = synonym.getKey().matcher(out).replaceAll(placeholders[i]);
-            }
+        // The same places mentionedNodes found, replaced right to left so earlier positions stay
+        // valid; a loose core inside another node's longer id is not a place (see spans).
+        List<Span> spans = new ArrayList<>(spans(question, mentioned));
+        spans.sort((a, b) -> Integer.compare(b.start, a.start));
+        StringBuilder out = new StringBuilder(question);
+        int limit = question.length();
+        for (Span s : spans) {
+            int i = mentioned.indexOf(s.node);
+            if (i < 0 || i >= placeholders.length || s.end > limit) continue;   // a fourth node, or overlapping a replaced span
+            out.replace(s.start, s.end, placeholders[i]);
+            limit = s.start;
         }
         // Spaced like the examples ("X 依賴誰？"), with no space left before punctuation.
-        return out.replaceAll("\\s+", " ").replaceAll("\\s+([?？!！,，.。:：;；])", "$1").trim();
+        return out.toString().replaceAll("\\s+", " ").replaceAll("\\s+([?？!！,，.。:：;；])", "$1").trim();
     }
 
     static Set<String> aliases(String id) {

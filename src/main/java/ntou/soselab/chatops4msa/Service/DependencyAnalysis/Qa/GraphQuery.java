@@ -85,6 +85,23 @@ public final class GraphQuery {
      * Markdown fences and prose around the array are tolerated; anything unparseable
      * yields an empty list, never an exception.
      */
+    /**
+     * Parses queries as the thread stores them — {@code [dependencies-of(frontend), uncovered()]},
+     * the {@link #toString} form of a list — validated against {@code graph} like a model's
+     * plan. Anything that does not read as a query is skipped.
+     */
+    public static List<GraphQuery> parseStored(String stored, DependencyGraph graph) {
+        if (stored == null || stored.isBlank() || graph == null) return new ArrayList<>();
+        JSONArray array = new JSONArray();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([a-z][a-z-]*)\\(([^()]*)\\)").matcher(stored);
+        while (m.find()) {
+            JSONArray args = new JSONArray();
+            for (String a : m.group(2).split(",")) if (!a.isBlank()) args.put(a.trim());
+            array.put(new JSONObject().put("op", m.group(1)).put("args", args));
+        }
+        return parse(array.toString(), graph);
+    }
+
     public static List<GraphQuery> parse(String response, DependencyGraph graph) {
         List<GraphQuery> out = new ArrayList<>();
         if (response == null || graph == null) return out;
