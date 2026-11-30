@@ -124,9 +124,7 @@ public class ReportQaService {
                            @Value("${dependency.qa.router.threshold:0.51}") double routerThreshold,
                            @Value("${dependency.qa.router.margin:0.10}") double routerMargin,
                            @Value("${dependency.qa.router.high:0.80}") double routerHigh,
-                           @Value("${dependency.qa.question-refiner:true}") boolean refinerEnabled,
-                           @Value("${dependency.qa.refiner.band.score:0}") double refinerBandScore,
-                           @Value("${dependency.qa.refiner.band.lead:0}") double refinerBandLead) {
+                           @Value("${dependency.qa.question-refiner:true}") boolean refinerEnabled) {
         this.store = store;
         this.stateStore = stateStore;
         this.llmService = llmService;
@@ -135,8 +133,7 @@ public class ReportQaService {
         this.router = new SemanticRouter(llmService::embed, routerThreshold, routerMargin, routerHigh);
         this.refiner = new QuestionRefiner(router, llmService::embed, (system, user) -> llmService.callAPIFromOutside(
                 new JSONArray().put(new JSONObject().put("role", "system").put("content", system))
-                        .put(new JSONObject().put("role", "user").put("content", user))),
-                refinerBandScore, refinerBandLead);
+                        .put(new JSONObject().put("role", "user").put("content", user))));
         this.embeddingsEnabled = embeddingsEnabled;
         this.plannerEnabled = plannerEnabled;
         this.refinerEnabled = refinerEnabled;
@@ -364,17 +361,16 @@ public class ReportQaService {
         QuestionRouting routing = QuestionRouting.decide(router, refinerEnabled ? refiner : null, question, routingVector, mentioned,
                 previousQuestion(archive), archive.lastPlan);
         if (routing.refined != null) System.out.println("[DEBUG] question refined: " + routing.refined);
-        if (routing.opinion != null) System.out.println("[DEBUG] second opinion on " + routing.router + ": " + routing.opinion);
         SemanticRouter.Decision routed = routing.decision;
         List<GraphQuery> queries = List.of();
         String planSource;
         if (routing.byRouter()) {
             queries = routed.queries;
             planSource = (routing.rewritten() ? "router after rewrite \"" + routing.refined.rewrite + "\" " : "router ")
-                    + routed + (routing.opinion == null ? "" : ", second opinion " + routing.opinion.verdict);
+                    + routed;
         } else if (plannerEnabled && !(routed != null && routed.skipLlm)) {
             queries = planner.plan(graph, question, plannerHints(archive, question, questionVector), previousTurn(archive));
-            planSource = "llm" + (routed == null ? "" : ", router " + routed) + (routing.overruled() ? ", second opinion DISAGREE" : "");
+            planSource = "llm" + (routed == null ? "" : ", router " + routed);
         } else {
             planSource = "none" + (routed == null ? "" : ", router " + routed);
         }

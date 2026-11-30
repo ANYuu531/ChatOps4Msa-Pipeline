@@ -157,8 +157,8 @@ public class GraphEditLiveProbeTest {
                 String reply = captured(() -> service.respond(archive, turn).text, captured);
                 String plan = captured[0].lines().filter(l -> l.contains("[DEBUG] graph query plan")).findFirst()
                         .map(l -> l.replaceFirst("^.*\\[DEBUG\\] ", "")).orElse("(no plan: the edit dialogue took the message)");
-                // The refiner's own line, when it ran on this turn: a rewording of an unsure message or a second opinion.
-                String refinerLine = captured[0].lines().filter(l -> l.contains("[DEBUG] question refined") || l.contains("[DEBUG] second opinion"))
+                // The refiner's own line, when it ran on this turn: a rewording of an unsure message.
+                String refinerLine = captured[0].lines().filter(l -> l.contains("[DEBUG] question refined"))
                         .findFirst().map(l -> l.replaceFirst("^.*\\[DEBUG\\] ", "")).orElse("");
                 if (!refinerLine.isEmpty()) {
                     refinerTurns++;
@@ -207,9 +207,7 @@ public class GraphEditLiveProbeTest {
                 Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.router.threshold", "0.51")),
                 Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.router.margin", "0.10")),
                 Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.router.high", "0.80")),
-                Boolean.parseBoolean(CalibrationSupport.setting(p, "dependency.qa.question-refiner", "true")),
-                Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.refiner.band.score", "0")),
-                Double.parseDouble(CalibrationSupport.setting(p, "dependency.qa.refiner.band.lead", "0")));
+                Boolean.parseBoolean(CalibrationSupport.setting(p, "dependency.qa.question-refiner", "true")));
     }
 
     /** The analysis the report came from: the same static run a greenfield request makes. */

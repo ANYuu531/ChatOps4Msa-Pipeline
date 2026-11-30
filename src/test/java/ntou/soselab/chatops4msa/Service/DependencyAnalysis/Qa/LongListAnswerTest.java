@@ -217,7 +217,7 @@ public class LongListAnswerTest {
         assertEquals(List.of(plan.get(0)), GraphQueryEngine.distinctLongQueries(g, plan));
         String file = GraphQueryEngine.attachment(g, plan);
         assertEquals(n, GraphQueryEngine.entries(file), file);
-        assertTrue(file.contains("### Query: edges-of-type(sync-http)\nThe same edges as listed above; not repeated."), file);
+        assertTrue(file.contains("### Query: edges-of-type(sync-http)\nThese edges are all in another list of this file; not repeated."), file);
         String note = GraphQueryEngine.attachmentNote(g, plan);
         assertTrue(note.contains("unobserved-edges()") && !note.contains("edges-of-type"), note);
         // A result that lists other edges is kept, and one that lists no edge at all is never taken for a repeat.
@@ -225,6 +225,16 @@ public class LongListAnswerTest {
         for (int i = 0; i < n; i++) g.addEdge("svc-" + i, "db", "db", DependencyGraph.PROV_CODE, DependencyGraph.CONF_DOCUMENTED, false, 0, "Repo.java");
         List<GraphQuery> two = List.of(new GraphQuery("edges-of-type", List.of("sync-http")), new GraphQuery("edges-of-type", List.of("db")));
         assertEquals(two, GraphQueryEngine.distinctLongQueries(g, two));
+        // Machine B, round four: the smaller list came first (uncovered() before unobserved-edges()) and both were written.
+        try {
+            DependencyGraph boa = DependencyGraph.fromJson(ReportArchive.fromJson(new JSONObject(Files.readString(
+                    Path.of("docs/experiments/archives/824657585331372043-1790046661712.json")))).graphJson);
+            List<GraphQuery> asked = List.of(new GraphQuery("uncovered", List.of()), new GraphQuery("unobserved-edges", List.of()));
+            assertEquals(List.of(asked.get(1)), GraphQueryEngine.distinctLongQueries(boa, asked));
+            assertEquals(19, GraphQueryEngine.entries(GraphQueryEngine.attachment(boa, asked)));
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
         assertEquals(java.util.Set.of("hub -> svc-0"), GraphQueryEngine.edgesListed("3 edge(s):\n- hub -> svc-0 [sync-http]; confidence=x\nnot an entry a -> b\n- no arrow here\n"));
     }
 }

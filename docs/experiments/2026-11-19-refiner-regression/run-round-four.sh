@@ -2,7 +2,6 @@
 # 機器 B：第四輪——定案的流程整套跑一次，加上先前沒量過的三件事。真的 OpenAI。
 # 這一輪的程式（2026-11-29）：
 #   - thread 第二句起不經過修飾（接續問句被單獨改寫會答錯）
-#   - 第二意見：預設照設定跑（範本是 0.06/0.02）。要看關掉的結果：SECOND_OPINION=off bash …/run-round-four.sh（結果另存 round-four-no-second-opinion/）
 #   - 「這句交給誰」改成 bot 和實驗共用同一段程式（QuestionRouting.decide），不再是測試裡另寫一份
 #   - 長清單：16–30 筆回覆仍要全列、30 筆以上才只給例子；附檔裡重複的清單只寫一次
 #   - 三組對照多一列「depweaver, reply only」：不含附檔，只評模型自己寫的回覆
@@ -17,7 +16,6 @@
 set -u
 D=docs/experiments/2026-11-19-refiner-regression
 R=$D/round-four
-[ "${SECOND_OPINION:-}" = off ] && R=$D/round-four-no-second-opinion
 A=docs/experiments/archives/824657585331372043
 BOA_RUNTIME=$A-1790044430313.json
 BOA_0923=$A-1790046661712.json
@@ -37,8 +35,6 @@ mvn -q clean compile test-compile > "$LOG/compile.log" 2>&1 || { echo "編譯失
 mkdir -p target/qa-calibration
 cp "$KEEP"/*.json target/qa-calibration/ 2>/dev/null
 T="-Dsurefire.failIfNoSpecifiedTests=false"
-# SECOND_OPINION=off：帶寬 0＝第二意見關掉；-D 蓋過 application.properties 與範本裡的值。
-[ "${SECOND_OPINION:-}" = off ] && T="$T -Ddependency.qa.refiner.band.score=0 -Ddependency.qa.refiner.band.lead=0"
 O=target/qa-calibration
 keep() { # $1 產出檔（在 $O 下）  $2 存成的檔名  $3 log
   if [ -f "$O/$1" ]; then cp "$O/$1" "$R/$2"; else echo "   沒有產出 $1，log 在 $3"; tail -15 "$3"; fi

@@ -37,17 +37,9 @@ import java.util.Locale;
  * The accepted rewording is logged, so the phrasings real users need can be read off
  * the log and, after a look, become examples.
  *
- * <p><b>Second opinion on a route that only just made it.</b> "這個系統會打到外面的 API 嗎"
- * scored 0.541 against T=0.51 with a lead of 0.102 against M=0.10: confident, and right,
- * but by 0.002. Nothing looked at that band. {@link #secondOpinion} runs the same
- * rewording on a confident decision the router calls {@link SemanticRouter#marginal
- * marginal}: a rewording that routes confidently to the <em>same</em> intent confirms
- * it (and is worth keeping as an example); one that routes to a <em>different</em>
- * intent means two readings disagree, and the planner decides; anything else leaves the
- * original route alone, since the thresholds already vouched for it. How wide the band
- * is ({@link #bandScore}, {@link #bandLead}) is a threshold like T and M, chosen by the
- * sweep in {@code QuestionRefinerHoldoutTest}; until it has run, the band is zero and
- * this stage is off.
+ * <p>A second use of the same rewording — as a check on a confident route that only just
+ * cleared the thresholds — was removed on 2026-11-30: over four rounds on machine B it
+ * never caught a wrong route, and both times it disagreed the route had been right.
  */
 public final class QuestionRefiner {
 
@@ -106,44 +98,10 @@ public final class QuestionRefiner {
         }
     }
 
-    /** The second opinion's verdict on a marginal route. */
-    public enum Verdict {
-        /** The rewording routes confidently to the same intent: the route stands, confirmed. */
-        AGREE,
-        /** The rewording routes confidently to another intent: two readings disagree, the planner decides. */
-        DISAGREE,
-        /** No usable rewording (model said none, unsure, drift, junk, failure): the route stands, unconfirmed. */
-        FAILED
-    }
-
-    public static final class Opinion {
-        public final Result result;
-        public final Verdict verdict;
-
-        Opinion(Result result, Verdict verdict) {
-            this.result = result;
-            this.verdict = verdict;
-        }
-
-        @Override
-        public String toString() {
-            return verdict + " " + result;
-        }
-    }
-
-    /**
-     * Band widths of the second opinion: zero until the sweep has chosen them, so a
-     * marginal route is left as the thresholds decided it.
-     */
-    public static final double DEFAULT_BAND_SCORE = 0.0;
-    public static final double DEFAULT_BAND_LEAD = 0.0;
-
     private final SemanticRouter router;
     private final SemanticRouter.Embedder embedder;
     private final Chat chat;
     private final String template;
-    private final double bandScore;
-    private final double bandLead;
     /** How many nearest intents carry {@link #EXAMPLES_PER_INTENT} examples; {@link #INTENTS} unless an experiment changes it. */
     private final int intents;
     /** Examples for every other intent: {@link #REST_EXAMPLES} (the whole menu) or 0 (the nearest only). */
@@ -153,20 +111,14 @@ public final class QuestionRefiner {
     private final String judgeTemplate;
 
     public QuestionRefiner(SemanticRouter router, SemanticRouter.Embedder embedder, Chat chat) {
-        this(router, embedder, chat, DEFAULT_BAND_SCORE, DEFAULT_BAND_LEAD);
+        this(router, embedder, chat, INTENTS, REST_EXAMPLES, JUDGE);
     }
 
-    public QuestionRefiner(SemanticRouter router, SemanticRouter.Embedder embedder, Chat chat, double bandScore, double bandLead) {
-        this(router, embedder, chat, bandScore, bandLead, INTENTS, REST_EXAMPLES, JUDGE);
-    }
-
-    public QuestionRefiner(SemanticRouter router, SemanticRouter.Embedder embedder, Chat chat, double bandScore, double bandLead,
+    public QuestionRefiner(SemanticRouter router, SemanticRouter.Embedder embedder, Chat chat,
                            int intents, int restExamples, boolean judge) {
         this.router = router;
         this.embedder = embedder;
         this.chat = chat;
-        this.bandScore = bandScore;
-        this.bandLead = bandLead;
         this.intents = Math.max(1, intents);
         this.restExamples = Math.max(0, restExamples);
         this.judge = judge;
@@ -209,23 +161,6 @@ public final class QuestionRefiner {
             i += Character.charCount(cp);
         }
         return false;
-    }
-
-    /** A confident decision inside the second-opinion band; never when the band is zero. */
-    public boolean marginal(SemanticRouter.Decision d) {
-        return (bandScore > 0 || bandLead > 0) && router.marginal(d, bandScore, bandLead);
-    }
-
-    /** The same rewording, asked of a confident but marginal route, read as a verdict on it. */
-    public Opinion secondOpinion(String question, double[] questionVector, List<DependencyGraph.Node> mentioned,
-                                 SemanticRouter.Decision original) {
-        Result r = refine(question, questionVector, mentioned);
-        return new Opinion(r, verdict(r, original.intent));
-    }
-
-    static Verdict verdict(Result r, String originalIntent) {
-        if (r == null || !r.accepted) return Verdict.FAILED;
-        return r.rerouted.intent.equals(originalIntent) ? Verdict.AGREE : Verdict.DISAGREE;
     }
 
     /**

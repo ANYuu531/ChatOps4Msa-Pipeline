@@ -293,23 +293,6 @@ public final class SemanticRouter {
         return edit > d.score ? d.asEdit(edit) : d;
     }
 
-    /**
-     * A confident decision that only just cleared the thresholds: no high exemption, and
-     * the score within {@code bandScore} of T or the lead within {@code bandLead} of M.
-     * Such a route is the kind the calibration could not have told from a wrong one by
-     * much, so the caller may ask for a second opinion ({@link QuestionRefiner}). The
-     * band widths are not chosen here: they are swept like T, M and H.
-     */
-    public boolean marginal(Decision d, double bandScore, double bandLead) {
-        return marginal(d, threshold, margin, high, bandScore, bandLead);
-    }
-
-    /** Static and pure so the band sweep replays it under other thresholds. */
-    static boolean marginal(Decision d, double threshold, double margin, double high, double bandScore, double bandLead) {
-        if (d == null || !d.confident || d.score >= high) return false;
-        return d.score - threshold < bandScore || (d.score - d.runnerUpScore) - margin < bandLead;
-    }
-
     /** One of the examples nearest to a question, with the intent it belongs to. */
     public static final class Candidate {
         public final Intent intent;

@@ -88,20 +88,24 @@ public final class GraphQueryEngine {
     }
 
     /**
-     * The long queries whose list is not already given by an earlier one. "Which edges have
-     * no traffic?" runs uncovered() and unobserved-edges(); on a static run both list the
-     * same edges, and the file would hold every edge twice.
+     * The long queries whose list is not already given by another one. "Which edges have
+     * no traffic?" runs uncovered() and unobserved-edges(); on a static run the first lists
+     * a part of what the second lists (17 of 19 on Bank of Anthos), and the file would hold
+     * those edges twice. The smaller list is the one dropped, wherever it stands in the plan.
      */
     static List<GraphQuery> distinctLongQueries(DependencyGraph graph, List<GraphQuery> queries) {
+        List<GraphQuery> longOnes = longQueries(graph, queries);
+        List<java.util.Set<String>> listed = new ArrayList<>();
+        for (GraphQuery q : longOnes) listed.add(edgesListed(execute(graph, q)));
         List<GraphQuery> out = new ArrayList<>();
-        List<java.util.Set<String>> seen = new ArrayList<>();
-        for (GraphQuery q : longQueries(graph, queries)) {
-            java.util.Set<String> listed = edgesListed(execute(graph, q));
+        for (int i = 0; i < longOnes.size(); i++) {
             boolean repeated = false;
-            for (java.util.Set<String> earlier : seen) repeated |= !listed.isEmpty() && earlier.containsAll(listed);
-            if (repeated) continue;
-            seen.add(listed);
-            out.add(q);
+            for (int j = 0; j < longOnes.size() && !repeated; j++) {
+                if (j == i || listed.get(i).isEmpty() || !listed.get(j).containsAll(listed.get(i))) continue;
+                // covered by another list: a larger one wherever it stands, an equal one only when it comes first
+                repeated = listed.get(j).size() > listed.get(i).size() || j < i;
+            }
+            if (!repeated) out.add(longOnes.get(i));
         }
         return out;
     }
@@ -112,7 +116,7 @@ public final class GraphQueryEngine {
         List<GraphQuery> distinct = distinctLongQueries(graph, queries);
         StringBuilder sb = new StringBuilder(execute(graph, distinct));
         for (GraphQuery q : longOnes) {
-            if (!distinct.contains(q)) sb.append("### Query: ").append(q).append("\nThe same edges as listed above; not repeated.\n\n");
+            if (!distinct.contains(q)) sb.append("### Query: ").append(q).append("\nThese edges are all in another list of this file; not repeated.\n\n");
         }
         return sb.toString();
     }

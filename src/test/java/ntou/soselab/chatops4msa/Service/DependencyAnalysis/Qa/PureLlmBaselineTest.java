@@ -244,7 +244,7 @@ public class PureLlmBaselineTest {
                 Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.threshold", "0.51")),
                 Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.margin", "0.10")),
                 Double.parseDouble(CalibrationSupport.setting(props, "dependency.qa.router.high", "0.80")));
-        // The rewording and second-opinion step added on 2026-11-12, as the bot is configured to run it.
+        // The rewording step added on 2026-11-12, as the bot is configured to run it.
         QuestionRefiner refiner = CalibrationSupport.refinerOrNull(props, router, cache, (system, user) -> {
             try {
                 return chat.ask(system, user);
@@ -277,7 +277,7 @@ public class PureLlmBaselineTest {
         Map<String, List<Score>> byArmHoldout = new java.util.LinkedHashMap<>();
         int holdoutTouched = 0, holdoutPlansChanged = 0;
         StringBuilder refinerTable = new StringBuilder("| question | router alone | what the refiner did | queries before | queries now |\n|---|---|---|---|---|\n");
-        int rewordingsTried = 0, rewordingsUsed = 0, secondOpinions = 0, overruled = 0, plansChanged = 0;
+        int rewordingsTried = 0, rewordingsUsed = 0, plansChanged = 0;
 
         for (Labelled q : questions) {
             String question = q.question();
@@ -302,15 +302,12 @@ public class PureLlmBaselineTest {
             List<GraphQuery> queries = now.byRouter() ? now.decision.queries : planned;
             String planSourceBefore = before.byRouter() ? "router " + before.decision : "llm planner";
             String planSource = now.byRouter() ? (now.rewritten() ? "router after rewrite \"" + now.refined.rewrite + "\" " : "router ") + now.decision
-                    + (now.opinion == null ? "" : ", second opinion " + now.opinion.verdict)
-                    : "llm planner" + (now.overruled() ? ", second opinion DISAGREE" : "");
+                    : "llm planner";
             boolean samePlan = queries.toString().equals(queriesBefore.toString());
             if (now.refined != null) rewordingsTried++;
             if (now.rewritten()) rewordingsUsed++;
-            if (now.opinion != null) secondOpinions++;
-            if (now.overruled()) overruled++;
             if (!samePlan) plansChanged++;
-            if (q.holdout() && (now.refined != null || now.opinion != null)) holdoutTouched++;
+            if (q.holdout() && now.refined != null) holdoutTouched++;
             if (q.holdout() && !samePlan) holdoutPlansChanged++;
             refinerTable.append("| ").append(question).append(" | ").append(before.router == null ? "(no vector)" : before.router)
                     .append(before.byRouter() ? "" : " (unsure)").append(" | ").append(now.describe()).append(" | ")
@@ -386,8 +383,7 @@ public class PureLlmBaselineTest {
                 .append(" prompt + ").append(chat.completionTokens()).append(" completion tokens)\n");
         md.append("\n## What the refiner changed\n\n");
         md.append("Of ").append(questions.size()).append(" questions: a rewording was tried on ").append(rewordingsTried).append(" unsure ones and used on ")
-                .append(rewordingsUsed).append("; a second opinion was asked on ").append(secondOpinions).append(" marginal routes and overruled ")
-                .append(overruled).append("; **the queries that were run differ on ").append(plansChanged).append("**. ")
+                .append(rewordingsUsed).append("; **the queries that were run differ on ").append(plansChanged).append("**. ")
                 .append("On every other question `depweaver` and `depweaver-before` are the same answer.\n\n").append(refinerTable);
         md.append("\n## Every question\n\n").append(detail);
 

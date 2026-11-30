@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * goes to the end of the path. Every hold-out question of a project with an archived
  * report is routed as the thread routes it, once without the refiner (the pipeline until
  * 2026-11-12: router, else planner) and once with it. Where the refiner had a say — the
- * router alone was unsure, or confident inside the second-opinion band — both pipelines
+ * router alone was unsure — both pipelines
  * answer, with the real model, and each answer is scored by code against the node set the
  * query engine returns for the question's expected intent
  * (the scoring of {@link PureLlmBaselineTest}). Where both ran the same queries the answer
@@ -155,9 +155,9 @@ public class RefinerAnswerRegressionTest {
                 refinerCost[0] = 0;
                 refinerCost[1] = 0;
                 QuestionRouting now = CalibrationSupport.routeLikeProduction(router, refiner, question, vector, mentioned);
-                // Confident outside the band, or a question the step does not take (no node named, reads
+                // Confident, or a question the step does not take (no node named, reads
                 // as an edit): the two pipelines are the same code path, there is nothing to compare.
-                if (now.refined == null && now.opinion == null) {
+                if (now.refined == null) {
                     untouched++;
                     continue;
                 }

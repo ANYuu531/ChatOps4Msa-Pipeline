@@ -20,8 +20,6 @@ public final class QuestionRouting {
     public final SemanticRouter.Decision decision;
     /** The rewording tried on an unsure question; {@code null} when the step did not run. */
     public final QuestionRefiner.Result refined;
-    /** The second opinion on a marginal route; {@code null} when the route was not marginal or the band is zero. */
-    public final QuestionRefiner.Opinion opinion;
     /**
      * A confident subgraph route right after a partial graph: it may be an edit of that
      * graph ("加上 contacts" names one node and would draw contacts alone), and only the
@@ -30,11 +28,10 @@ public final class QuestionRouting {
     public final boolean mayEditPartialGraph;
 
     QuestionRouting(SemanticRouter.Decision router, SemanticRouter.Decision decision, QuestionRefiner.Result refined,
-                    QuestionRefiner.Opinion opinion, boolean mayEditPartialGraph) {
+                    boolean mayEditPartialGraph) {
         this.router = router;
         this.decision = decision;
         this.refined = refined;
-        this.opinion = opinion;
         this.mayEditPartialGraph = mayEditPartialGraph;
     }
 
@@ -64,27 +61,18 @@ public final class QuestionRouting {
         SemanticRouter.Decision routed = routingVector == null ? null : router.route(routingVector, question, mentioned);
         boolean afterPartialGraph = lastPlan != null && lastPlan.contains("subgraph(");
         boolean mayEdit = routed != null && routed.confident && "subgraph".equals(routed.intent) && afterPartialGraph;
-        if (refiner == null || !refinerTakes(previousQuestion)) return new QuestionRouting(routed, routed, null, null, mayEdit);
+        if (refiner == null || !refinerTakes(previousQuestion)) return new QuestionRouting(routed, routed, null, mayEdit);
         // Unsure: let the model reword the question towards the nearest examples and route the rewording.
         if (QuestionRefiner.applies(routed, routingVector)) {
             QuestionRefiner.Result refined = refiner.refine(question, routingVector, mentioned);
-            return new QuestionRouting(routed, refined.accepted ? refined.rerouted : routed, refined, null, mayEdit);
+            return new QuestionRouting(routed, refined.accepted ? refined.rerouted : routed, refined, mayEdit);
         }
-        // Confident but only just: the same rewording as a second reading (off while the band is zero).
-        if (routed != null && refiner.marginal(routed)) {
-            return new QuestionRouting(routed, routed, null, refiner.secondOpinion(question, routingVector, mentioned, routed), mayEdit);
-        }
-        return new QuestionRouting(routed, routed, null, null, mayEdit);
-    }
-
-    /** A disagreeing second opinion: two readings differ, the planner decides. */
-    public boolean overruled() {
-        return opinion != null && opinion.verdict == QuestionRefiner.Verdict.DISAGREE;
+        return new QuestionRouting(routed, routed, null, mayEdit);
     }
 
     /** The router's queries are run; otherwise the planner is asked. */
     public boolean byRouter() {
-        return decision != null && decision.confident && !mayEditPartialGraph && !overruled();
+        return decision != null && decision.confident && !mayEditPartialGraph;
     }
 
     public boolean rewritten() {
@@ -95,7 +83,6 @@ public final class QuestionRouting {
     public String describe() {
         if (rewritten()) return "rewritten: \"" + refined.rewrite + "\" → " + decision;
         if (refined != null) return "rewording rejected (" + refined.reason + ") → planner";
-        if (opinion != null) return "second opinion " + opinion.verdict + (overruled() ? " → planner" : " → route stands");
-        return byRouter() ? "untouched (confident, outside the band)" : "untouched (the step does not apply) → planner";
+        return byRouter() ? "untouched (confident)" : "untouched (the step does not apply) → planner";
     }
 }

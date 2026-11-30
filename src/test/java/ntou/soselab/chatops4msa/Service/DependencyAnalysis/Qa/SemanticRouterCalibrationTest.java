@@ -131,9 +131,8 @@ public class SemanticRouterCalibrationTest {
                 SemanticRouter.DEFAULT_THRESHOLD, SemanticRouter.DEFAULT_MARGIN, SemanticRouter.DEFAULT_HIGH);
 
         // The same 33 through the step added on 2026-11-12 (QuestionRefiner): an unsure question is
-        // reworded and re-routed, a marginal route gets a second opinion. None of these sentences was
-        // used to tune that step, so this is its check on sentences it has not seen: no accepted
-        // rewording may land on a wrong intent, and no correct route may be overruled.
+        // reworded and re-routed. None of these sentences was used to tune that step, so this is its
+        // check on sentences it has not seen: no accepted rewording may land on a wrong intent.
         ChatCompletions chat = ChatCompletions.fromOrNull(p);
         QuestionRefiner refiner = chat == null ? null : CalibrationSupport.refinerOrNull(p, router, client::embed, (system, user) -> {
             try {
@@ -144,7 +143,7 @@ public class SemanticRouterCalibrationTest {
             }
         });
         if (refiner != null) {
-            int tried = 0, accepted = 0, acceptedWrong = 0, opinions = 0, overruledCorrect = 0, overruledWrong = 0, confidentAfter = 0;
+            int tried = 0, accepted = 0, acceptedWrong = 0, confidentAfter = 0;
             StringBuilder touched = new StringBuilder();
             for (int i = 0; i < questions.size(); i++) {
                 String q = questions.get(i);
@@ -152,27 +151,18 @@ public class SemanticRouterCalibrationTest {
                 QuestionRouting r = CalibrationSupport.routeLikeProduction(router, refiner, q, vectors.get(i),
                         GraphGrounding.mentionedNodes(q, graph));
                 if (r.byRouter()) confidentAfter++;
-                if (r.refined == null && r.opinion == null) continue;
-                String verdict;
-                if (r.refined != null) {
-                    tried++;
-                    boolean ok = r.rewritten() && expected.contains(r.decision.intent);
-                    if (r.rewritten()) accepted++;
-                    if (r.rewritten() && !ok) acceptedWrong++;
-                    verdict = !r.rewritten() ? "to planner" : ok ? "ok" : "WRONG";
-                } else {
-                    opinions++;
-                    boolean wasOk = expected.contains(r.router.intent);
-                    if (r.overruled() && wasOk) overruledCorrect++;
-                    if (r.overruled() && !wasOk) overruledWrong++;
-                    verdict = !r.overruled() ? "ok" : wasOk ? "LOST (a correct route went to the planner)" : "caught";
-                }
+                if (r.refined == null) continue;
+                tried++;
+                boolean ok = r.rewritten() && expected.contains(r.decision.intent);
+                if (r.rewritten()) accepted++;
+                if (r.rewritten() && !ok) acceptedWrong++;
+                String verdict = !r.rewritten() ? "to planner" : ok ? "ok" : "WRONG";
                 touched.append(String.format(Locale.ROOT, "refiner  %-52s %-16s %s — %s%n", q, HOLDOUT.get(q), r.describe(), verdict));
             }
             System.out.print(touched);
-            System.out.printf(Locale.ROOT, "refiner summary (%s): rewordings tried %d, accepted %d, accepted+WRONG %d; second opinions %d, "
-                            + "overruled a correct route %d, overruled a wrong route %d; answered by the router %d/%d (before: %d)%n",
-                    CalibrationSupport.refinerSettings(p), tried, accepted, acceptedWrong, opinions, overruledCorrect, overruledWrong,
+            System.out.printf(Locale.ROOT, "refiner summary (%s): rewordings tried %d, accepted %d, accepted+WRONG %d; "
+                            + "answered by the router %d/%d (before: %d)%n",
+                    CalibrationSupport.refinerSettings(p), tried, accepted, acceptedWrong,
                     confidentAfter, questions.size(), confidentBefore);
         }
 

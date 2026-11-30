@@ -176,7 +176,7 @@ final class CalibrationSupport {
 
     /**
      * A setting as the bot would run with it: {@code application.properties}, else the committed
-     * template (a machine's own file can predate a setting — the refiner's band, say — and the
+     * template (a machine's own file can predate a setting, and the
      * experiment must not silently run without it), else the default.
      */
     static String setting(Properties p, String key, String fallback) {
@@ -198,17 +198,14 @@ final class CalibrationSupport {
         return v == null || v.isBlank() ? fallback : v.trim();
     }
 
-    /** The refiner with the configured band, or {@code null} when {@code dependency.qa.question-refiner} is off. */
+    /** The refiner, or {@code null} when {@code dependency.qa.question-refiner} is off. */
     static QuestionRefiner refinerOrNull(Properties p, SemanticRouter router, SemanticRouter.Embedder embedder, QuestionRefiner.Chat chat) {
         if (!Boolean.parseBoolean(setting(p, "dependency.qa.question-refiner", "true"))) return null;
-        return new QuestionRefiner(router, embedder, chat,
-                Double.parseDouble(setting(p, "dependency.qa.refiner.band.score", "0")),
-                Double.parseDouble(setting(p, "dependency.qa.refiner.band.lead", "0")));
+        return new QuestionRefiner(router, embedder, chat);
     }
 
     static String refinerSettings(Properties p) {
-        return "question-refiner=" + setting(p, "dependency.qa.question-refiner", "true")
-                + ", band " + setting(p, "dependency.qa.refiner.band.score", "0") + "/" + setting(p, "dependency.qa.refiner.band.lead", "0");
+        return "question-refiner=" + setting(p, "dependency.qa.question-refiner", "true");
     }
 
     // ---------- production's routing step ----------
