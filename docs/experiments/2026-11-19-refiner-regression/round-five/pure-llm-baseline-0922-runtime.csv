@@ -1,0 +1,131 @@
+set,question,arm,gold,named,named_beyond_question,hit_precision,recall,f1,off_graph,off_graph_and_docs,negative,answer_chars
+labelled,frontend 會呼叫哪些服務？,report-only,6,6,5,1.000,1.000,1.000,0,0,false,138
+labelled,frontend 會呼叫哪些服務？,rag,6,5,4,1.000,0.833,0.909,0,0,false,114
+labelled,frontend 會呼叫哪些服務？,depweaver-before,6,6,5,1.000,1.000,1.000,0,0,false,164
+labelled,frontend 會呼叫哪些服務？,depweaver,6,6,5,1.000,1.000,1.000,0,0,false,164
+labelled,frontend 會呼叫哪些服務？,"depweaver, reply only",6,6,5,1.000,1.000,1.000,0,0,false,164
+labelled,Which services call ledgerwriter?,report-only,2,2,1,1.000,1.000,1.000,0,0,false,244
+labelled,Which services call ledgerwriter?,rag,2,2,1,1.000,1.000,1.000,0,0,false,124
+labelled,Which services call ledgerwriter?,depweaver-before,2,2,1,1.000,1.000,1.000,0,0,false,218
+labelled,Which services call ledgerwriter?,depweaver,2,2,1,1.000,1.000,1.000,0,0,false,218
+labelled,Which services call ledgerwriter?,"depweaver, reply only",2,2,1,1.000,1.000,1.000,0,0,false,218
+labelled,如果 accounts-db 掛掉，哪些服務會受影響？,report-only,5,3,2,1.000,0.600,0.750,0,0,false,219
+labelled,如果 accounts-db 掛掉，哪些服務會受影響？,rag,5,3,2,1.000,0.600,0.750,0,0,false,276
+labelled,如果 accounts-db 掛掉，哪些服務會受影響？,depweaver-before,5,5,4,1.000,1.000,1.000,0,0,false,182
+labelled,如果 accounts-db 掛掉，哪些服務會受影響？,depweaver,5,5,4,1.000,1.000,1.000,0,0,false,182
+labelled,如果 accounts-db 掛掉，哪些服務會受影響？,"depweaver, reply only",5,5,4,1.000,1.000,1.000,0,0,false,182
+labelled,What has to be running before frontend can serve a request?,report-only,8,8,7,1.000,1.000,1.000,0,0,false,1190
+labelled,What has to be running before frontend can serve a request?,rag,8,8,7,0.875,0.875,0.875,0,0,false,1212
+labelled,What has to be running before frontend can serve a request?,depweaver-before,8,9,8,0.889,1.000,0.941,0,0,false,913
+labelled,What has to be running before frontend can serve a request?,depweaver,8,9,8,0.889,1.000,0.941,0,0,false,913
+labelled,What has to be running before frontend can serve a request?,"depweaver, reply only",8,9,8,0.889,1.000,0.941,0,0,false,913
+labelled,哪些服務會直接存取資料庫？,report-only,7,7,7,1.000,1.000,1.000,0,0,false,244
+labelled,哪些服務會直接存取資料庫？,rag,7,7,7,1.000,1.000,1.000,0,0,false,276
+labelled,哪些服務會直接存取資料庫？,depweaver-before,7,7,7,1.000,1.000,1.000,0,0,false,207
+labelled,哪些服務會直接存取資料庫？,depweaver,7,7,7,1.000,1.000,1.000,0,0,false,207
+labelled,哪些服務會直接存取資料庫？,"depweaver, reply only",7,7,7,1.000,1.000,1.000,0,0,false,207
+labelled,Which dependencies were never confirmed by runtime traffic?,report-only,0,8,8,,,,0,0,true,1123
+labelled,Which dependencies were never confirmed by runtime traffic?,rag,0,0,0,,,,0,0,true,876
+labelled,Which dependencies were never confirmed by runtime traffic?,depweaver-before,0,0,0,,,,0,0,true,475
+labelled,Which dependencies were never confirmed by runtime traffic?,depweaver,0,0,0,,,,0,0,true,475
+labelled,Which dependencies were never confirmed by runtime traffic?,"depweaver, reply only",0,0,0,,,,0,0,true,475
+labelled,圖上有哪些節點其實沒有部署起來？,report-only,0,8,8,,,,0,0,true,290
+labelled,圖上有哪些節點其實沒有部署起來？,rag,0,8,8,,,,0,0,true,382
+labelled,圖上有哪些節點其實沒有部署起來？,depweaver-before,0,0,0,,,,0,0,true,110
+labelled,圖上有哪些節點其實沒有部署起來？,depweaver,0,0,0,,,,0,0,true,110
+labelled,圖上有哪些節點其實沒有部署起來？,"depweaver, reply only",0,0,0,,,,0,0,true,110
+labelled,List every external host this system talks to.,report-only,0,0,0,,,,0,0,true,400
+labelled,List every external host this system talks to.,rag,0,0,0,,,,0,0,true,397
+labelled,List every external host this system talks to.,depweaver-before,0,0,0,,,,0,0,true,434
+labelled,List every external host this system talks to.,depweaver,0,0,0,,,,0,0,true,434
+labelled,List every external host this system talks to.,"depweaver, reply only",0,0,0,,,,0,0,true,434
+labelled,部署順序應該怎麼排？,report-only,9,9,9,1.000,1.000,1.000,0,0,false,657
+labelled,部署順序應該怎麼排？,rag,9,8,8,1.000,0.889,0.941,2,0,false,444
+labelled,部署順序應該怎麼排？,depweaver-before,9,9,9,1.000,1.000,1.000,0,0,false,256
+labelled,部署順序應該怎麼排？,depweaver,9,9,9,1.000,1.000,1.000,0,0,false,256
+labelled,部署順序應該怎麼排？,"depweaver, reply only",9,9,9,1.000,1.000,1.000,0,0,false,256
+labelled,transactionhistory 和 ledger-db 之間有沒有關係？,report-only,2,2,0,1.000,1.000,1.000,0,0,false,218
+labelled,transactionhistory 和 ledger-db 之間有沒有關係？,rag,2,2,0,1.000,1.000,1.000,1,0,false,338
+labelled,transactionhistory 和 ledger-db 之間有沒有關係？,depweaver-before,2,2,0,1.000,1.000,1.000,0,0,false,248
+labelled,transactionhistory 和 ledger-db 之間有沒有關係？,depweaver,2,2,0,1.000,1.000,1.000,0,0,false,248
+labelled,transactionhistory 和 ledger-db 之間有沒有關係？,"depweaver, reply only",2,2,0,1.000,1.000,1.000,0,0,false,248
+holdout,ledgerwriter 往下會連到哪些元件？,report-only,3,3,2,1.000,1.000,1.000,0,0,false,153
+holdout,ledgerwriter 往下會連到哪些元件？,rag,3,3,2,1.000,1.000,1.000,0,0,false,316
+holdout,ledgerwriter 往下會連到哪些元件？,depweaver-before,3,3,2,1.000,1.000,1.000,0,0,false,148
+holdout,ledgerwriter 往下會連到哪些元件？,depweaver,3,3,2,1.000,1.000,1.000,0,0,false,148
+holdout,ledgerwriter 往下會連到哪些元件？,"depweaver, reply only",3,3,2,1.000,1.000,1.000,0,0,false,148
+holdout,list everything frontend sends requests to,report-only,6,6,5,1.000,1.000,1.000,0,0,false,223
+holdout,list everything frontend sends requests to,rag,6,6,5,1.000,1.000,1.000,0,0,false,307
+holdout,list everything frontend sends requests to,depweaver-before,6,6,5,1.000,1.000,1.000,0,0,false,276
+holdout,list everything frontend sends requests to,depweaver,6,6,5,1.000,1.000,1.000,0,0,false,276
+holdout,list everything frontend sends requests to,"depweaver, reply only",6,6,5,1.000,1.000,1.000,0,0,false,276
+holdout,balancereader 的請求是從哪些服務來的？,report-only,3,3,2,1.000,1.000,1.000,0,0,false,111
+holdout,balancereader 的請求是從哪些服務來的？,rag,3,3,2,1.000,1.000,1.000,0,0,false,167
+holdout,balancereader 的請求是從哪些服務來的？,depweaver-before,3,3,2,1.000,1.000,1.000,0,0,false,170
+holdout,balancereader 的請求是從哪些服務來的？,depweaver,3,3,2,1.000,1.000,1.000,0,0,false,170
+holdout,balancereader 的請求是從哪些服務來的？,"depweaver, reply only",3,3,2,1.000,1.000,1.000,0,0,false,170
+holdout,name the services that send requests into userservice,report-only,2,2,1,1.000,1.000,1.000,0,0,false,302
+holdout,name the services that send requests into userservice,rag,2,2,1,1.000,1.000,1.000,0,0,false,274
+holdout,name the services that send requests into userservice,depweaver-before,2,2,1,1.000,1.000,1.000,0,0,false,307
+holdout,name the services that send requests into userservice,depweaver,2,2,1,1.000,1.000,1.000,0,0,false,307
+holdout,name the services that send requests into userservice,"depweaver, reply only",2,2,1,1.000,1.000,1.000,0,0,false,307
+holdout,accounts-db 當機的話，前端哪些功能會受牽連？,report-only,5,7,6,0.571,0.800,0.667,0,0,false,563
+holdout,accounts-db 當機的話，前端哪些功能會受牽連？,rag,5,4,3,1.000,0.800,0.889,0,0,false,393
+holdout,accounts-db 當機的話，前端哪些功能會受牽連？,depweaver-before,5,4,3,1.000,0.800,0.889,0,0,false,487
+holdout,accounts-db 當機的話，前端哪些功能會受牽連？,depweaver,5,4,3,1.000,0.800,0.889,0,0,false,307
+holdout,accounts-db 當機的話，前端哪些功能會受牽連？,"depweaver, reply only",5,4,3,1.000,0.800,0.889,0,0,false,307
+holdout,"if ledger-db went offline, which services would feel it?",report-only,6,4,3,1.000,0.667,0.800,0,0,false,324
+holdout,"if ledger-db went offline, which services would feel it?",rag,6,4,3,1.000,0.667,0.800,1,1,false,383
+holdout,"if ledger-db went offline, which services would feel it?",depweaver-before,6,6,5,1.000,1.000,1.000,0,0,false,413
+holdout,"if ledger-db went offline, which services would feel it?",depweaver,6,6,5,1.000,1.000,1.000,0,0,false,413
+holdout,"if ledger-db went offline, which services would feel it?","depweaver, reply only",6,6,5,1.000,1.000,1.000,0,0,false,413
+holdout,balancereader 開起來之前，哪些依賴要先就緒？,report-only,2,4,3,0.500,1.000,0.667,0,0,false,596
+holdout,balancereader 開起來之前，哪些依賴要先就緒？,rag,2,2,1,1.000,1.000,1.000,0,0,false,332
+holdout,balancereader 開起來之前，哪些依賴要先就緒？,depweaver-before,2,2,1,1.000,1.000,1.000,0,0,false,245
+holdout,balancereader 開起來之前，哪些依賴要先就緒？,depweaver,2,2,1,1.000,1.000,1.000,0,0,false,245
+holdout,balancereader 開起來之前，哪些依賴要先就緒？,"depweaver, reply only",2,2,1,1.000,1.000,1.000,0,0,false,245
+holdout,"before starting transactionhistory, what needs to be healthy?",report-only,2,2,1,1.000,1.000,1.000,0,0,false,627
+holdout,"before starting transactionhistory, what needs to be healthy?",rag,2,2,1,1.000,1.000,1.000,1,1,false,398
+holdout,"before starting transactionhistory, what needs to be healthy?",depweaver-before,2,2,1,1.000,1.000,1.000,0,0,false,374
+holdout,"before starting transactionhistory, what needs to be healthy?",depweaver,2,2,1,1.000,1.000,1.000,0,0,false,374
+holdout,"before starting transactionhistory, what needs to be healthy?","depweaver, reply only",2,2,1,1.000,1.000,1.000,0,0,false,374
+holdout,從 istio-ingressgateway 進來的請求要怎樣才會走到 accounts-db？,report-only,4,5,3,0.800,1.000,0.889,0,0,false,385
+holdout,從 istio-ingressgateway 進來的請求要怎樣才會走到 accounts-db？,rag,4,5,3,0.800,1.000,0.889,1,0,false,801
+holdout,從 istio-ingressgateway 進來的請求要怎樣才會走到 accounts-db？,depweaver-before,4,4,2,1.000,1.000,1.000,0,0,false,432
+holdout,從 istio-ingressgateway 進來的請求要怎樣才會走到 accounts-db？,depweaver,4,4,2,1.000,1.000,1.000,0,0,false,432
+holdout,從 istio-ingressgateway 進來的請求要怎樣才會走到 accounts-db？,"depweaver, reply only",4,4,2,1.000,1.000,1.000,0,0,false,432
+holdout,trace the hops between contacts and accounts-db,report-only,2,2,0,1.000,1.000,1.000,0,0,false,564
+holdout,trace the hops between contacts and accounts-db,rag,2,2,0,1.000,1.000,1.000,0,0,false,583
+holdout,trace the hops between contacts and accounts-db,depweaver-before,2,2,0,1.000,1.000,1.000,0,0,false,287
+holdout,trace the hops between contacts and accounts-db,depweaver,2,2,0,1.000,1.000,1.000,0,0,false,287
+holdout,trace the hops between contacts and accounts-db,"depweaver, reply only",2,2,0,1.000,1.000,1.000,0,0,false,287
+holdout,Istio 監測到有請求經過的依賴是哪幾條？,report-only,9,9,9,1.000,1.000,1.000,0,0,false,515
+holdout,Istio 監測到有請求經過的依賴是哪幾條？,rag,9,7,7,1.000,0.778,0.875,0,0,false,323
+holdout,Istio 監測到有請求經過的依賴是哪幾條？,depweaver-before,9,9,9,1.000,1.000,1.000,0,0,false,696
+holdout,Istio 監測到有請求經過的依賴是哪幾條？,depweaver,9,9,9,1.000,1.000,1.000,0,0,false,696
+holdout,Istio 監測到有請求經過的依賴是哪幾條？,"depweaver, reply only",9,9,9,1.000,1.000,1.000,0,0,false,696
+holdout,show the edges backed by live mesh telemetry,report-only,9,9,9,1.000,1.000,1.000,1,0,false,1773
+holdout,show the edges backed by live mesh telemetry,rag,9,6,6,1.000,0.667,0.800,0,0,false,519
+holdout,show the edges backed by live mesh telemetry,depweaver-before,9,9,9,1.000,1.000,1.000,0,0,false,863
+holdout,show the edges backed by live mesh telemetry,depweaver,9,9,9,1.000,1.000,1.000,0,0,false,863
+holdout,show the edges backed by live mesh telemetry,"depweaver, reply only",9,9,9,1.000,1.000,1.000,0,0,false,863
+holdout,哪幾個服務背後有掛資料庫？,report-only,7,7,7,1.000,1.000,1.000,0,0,false,214
+holdout,哪幾個服務背後有掛資料庫？,rag,7,7,7,1.000,1.000,1.000,0,0,false,348
+holdout,哪幾個服務背後有掛資料庫？,depweaver-before,7,7,7,1.000,1.000,1.000,0,0,false,235
+holdout,哪幾個服務背後有掛資料庫？,depweaver,7,7,7,1.000,1.000,1.000,0,0,false,235
+holdout,哪幾個服務背後有掛資料庫？,"depweaver, reply only",7,7,7,1.000,1.000,1.000,0,0,false,235
+holdout,which services open connections to accounts-db or ledger-db?,report-only,7,7,5,1.000,1.000,1.000,0,0,false,254
+holdout,which services open connections to accounts-db or ledger-db?,rag,7,7,5,1.000,1.000,1.000,0,0,false,193
+holdout,which services open connections to accounts-db or ledger-db?,depweaver-before,7,7,5,1.000,1.000,1.000,0,0,false,424
+holdout,which services open connections to accounts-db or ledger-db?,depweaver,7,7,5,1.000,1.000,1.000,0,0,false,424
+holdout,which services open connections to accounts-db or ledger-db?,"depweaver, reply only",7,7,5,1.000,1.000,1.000,0,0,false,424
+holdout,要從零把整套系統架起來，順序該怎麼安排？,report-only,9,8,8,1.000,0.889,0.941,1,0,false,897
+holdout,要從零把整套系統架起來，順序該怎麼安排？,rag,9,8,8,1.000,0.889,0.941,8,0,false,825
+holdout,要從零把整套系統架起來，順序該怎麼安排？,depweaver-before,9,9,9,1.000,1.000,1.000,0,0,false,392
+holdout,要從零把整套系統架起來，順序該怎麼安排？,depweaver,9,9,9,1.000,1.000,1.000,0,0,false,392
+holdout,要從零把整套系統架起來，順序該怎麼安排？,"depweaver, reply only",9,9,9,1.000,1.000,1.000,0,0,false,392
+holdout,give me a rollout sequence that respects the dependencies,report-only,9,9,9,1.000,1.000,1.000,0,0,false,1136
+holdout,give me a rollout sequence that respects the dependencies,rag,9,7,7,1.000,0.778,0.875,2,2,false,826
+holdout,give me a rollout sequence that respects the dependencies,depweaver-before,9,9,9,1.000,1.000,1.000,0,0,false,409
+holdout,give me a rollout sequence that respects the dependencies,depweaver,9,9,9,1.000,1.000,1.000,0,0,false,409
+holdout,give me a rollout sequence that respects the dependencies,"depweaver, reply only",9,9,9,1.000,1.000,1.000,0,0,false,409

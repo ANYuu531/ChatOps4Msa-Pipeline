@@ -1,0 +1,146 @@
+set,question,arm,gold,named,named_beyond_question,hit_precision,recall,f1,off_graph,off_graph_and_docs,negative,answer_chars
+labelled,ts-preserve-service 會呼叫哪些服務？,report-only,7,3,2,0.333,0.143,0.200,0,0,false,361
+labelled,ts-preserve-service 會呼叫哪些服務？,rag,7,1,0,1.000,0.143,0.250,0,0,false,365
+labelled,ts-preserve-service 會呼叫哪些服務？,depweaver-before,7,7,6,1.000,1.000,1.000,0,0,false,278
+labelled,ts-preserve-service 會呼叫哪些服務？,depweaver,7,7,6,1.000,1.000,1.000,0,0,false,278
+labelled,ts-preserve-service 會呼叫哪些服務？,"depweaver, reply only",7,7,6,1.000,1.000,1.000,0,0,false,278
+labelled,Which services call ts-seat-service?,report-only,7,1,0,1.000,0.143,0.250,0,0,false,249
+labelled,Which services call ts-seat-service?,rag,7,3,2,0.667,0.286,0.400,1,1,false,530
+labelled,Which services call ts-seat-service?,depweaver-before,7,7,6,1.000,1.000,1.000,0,0,false,360
+labelled,Which services call ts-seat-service?,depweaver,7,7,6,1.000,1.000,1.000,0,0,false,360
+labelled,Which services call ts-seat-service?,"depweaver, reply only",7,7,6,1.000,1.000,1.000,0,0,false,360
+labelled,ts-basic-service 掛掉會影響哪些服務？,report-only,10,2,1,1.000,0.200,0.333,0,0,false,408
+labelled,ts-basic-service 掛掉會影響哪些服務？,rag,10,4,3,1.000,0.400,0.571,0,0,false,734
+labelled,ts-basic-service 掛掉會影響哪些服務？,depweaver-before,10,10,9,1.000,1.000,1.000,0,0,false,391
+labelled,ts-basic-service 掛掉會影響哪些服務？,depweaver,10,10,9,1.000,1.000,1.000,0,0,false,391
+labelled,ts-basic-service 掛掉會影響哪些服務？,"depweaver, reply only",10,10,9,1.000,1.000,1.000,0,0,false,391
+labelled,What must be running before ts-preserve-service works?,report-only,13,2,1,0.500,0.077,0.133,0,0,false,789
+labelled,What must be running before ts-preserve-service works?,rag,13,5,4,1.000,0.385,0.556,0,0,false,584
+labelled,What must be running before ts-preserve-service works?,depweaver-before,13,13,12,1.000,1.000,1.000,0,0,false,624
+labelled,What must be running before ts-preserve-service works?,depweaver,13,13,12,1.000,1.000,1.000,0,0,false,624
+labelled,What must be running before ts-preserve-service works?,"depweaver, reply only",13,13,12,1.000,1.000,1.000,0,0,false,624
+labelled,哪些服務直接用到資料庫？,report-only,4,4,4,1.000,1.000,1.000,0,0,false,163
+labelled,哪些服務直接用到資料庫？,rag,4,22,22,0.091,0.500,0.154,0,0,false,590
+labelled,哪些服務直接用到資料庫？,depweaver-before,4,4,4,1.000,1.000,1.000,0,0,false,182
+labelled,哪些服務直接用到資料庫？,depweaver,4,4,4,1.000,1.000,1.000,0,0,false,182
+labelled,哪些服務直接用到資料庫？,"depweaver, reply only",4,4,4,1.000,1.000,1.000,0,0,false,182
+labelled,Which dependencies have no runtime evidence?,report-only,42,8,8,1.000,0.190,0.320,1,0,false,901
+labelled,Which dependencies have no runtime evidence?,rag,42,7,7,1.000,0.167,0.286,0,0,false,464
+labelled,Which dependencies have no runtime evidence?,depweaver-before,42,42,42,1.000,1.000,1.000,0,0,false,15363
+labelled,Which dependencies have no runtime evidence?,depweaver,42,42,42,1.000,1.000,1.000,0,0,false,15363
+labelled,Which dependencies have no runtime evidence?,"depweaver, reply only",42,21,21,1.000,0.500,0.667,0,0,false,1040
+labelled,這個系統會連到哪些外部主機？,report-only,2,7,7,0.286,1.000,0.444,0,0,false,276
+labelled,這個系統會連到哪些外部主機？,rag,2,20,20,0.000,0.000,0.000,11,1,false,1049
+labelled,這個系統會連到哪些外部主機？,depweaver-before,2,2,2,1.000,1.000,1.000,0,0,false,107
+labelled,這個系統會連到哪些外部主機？,depweaver,2,2,2,1.000,1.000,1.000,0,0,false,107
+labelled,這個系統會連到哪些外部主機？,"depweaver, reply only",2,2,2,1.000,1.000,1.000,0,0,false,107
+labelled,List the deployment order the dependencies imply.,report-only,41,23,23,0.870,0.488,0.625,0,0,false,2154
+labelled,List the deployment order the dependencies imply.,rag,41,14,14,0.786,0.268,0.400,0,0,false,1779
+labelled,List the deployment order the dependencies imply.,depweaver-before,41,41,41,1.000,1.000,1.000,0,0,false,1162
+labelled,List the deployment order the dependencies imply.,depweaver,41,41,41,1.000,1.000,1.000,0,0,false,1162
+labelled,List the deployment order the dependencies imply.,"depweaver, reply only",41,41,41,1.000,1.000,1.000,0,0,false,1162
+labelled,ts-travel-plan-service 到 ts-basic-service 之間走哪條路？,report-only,3,3,1,0.667,0.667,0.667,0,0,false,288
+labelled,ts-travel-plan-service 到 ts-basic-service 之間走哪條路？,rag,3,3,1,0.667,0.667,0.667,1,1,false,668
+labelled,ts-travel-plan-service 到 ts-basic-service 之間走哪條路？,depweaver-before,3,3,1,1.000,1.000,1.000,0,0,false,227
+labelled,ts-travel-plan-service 到 ts-basic-service 之間走哪條路？,depweaver,3,3,1,1.000,1.000,1.000,0,0,false,227
+labelled,ts-travel-plan-service 到 ts-basic-service 之間走哪條路？,"depweaver, reply only",3,3,1,1.000,1.000,1.000,0,0,false,227
+labelled,哪些依賴只有文件提到、沒有使用證據？,report-only,0,7,7,,,,0,0,true,332
+labelled,哪些依賴只有文件提到、沒有使用證據？,rag,0,7,7,,,,0,0,true,640
+labelled,哪些依賴只有文件提到、沒有使用證據？,depweaver-before,0,0,0,,,,0,0,true,216
+labelled,哪些依賴只有文件提到、沒有使用證據？,depweaver,0,0,0,,,,0,0,true,216
+labelled,哪些依賴只有文件提到、沒有使用證據？,"depweaver, reply only",0,0,0,,,,0,0,true,216
+holdout,ts-preserve-service 送出的呼叫都落在哪些服務？,report-only,7,3,2,0.333,0.143,0.200,0,0,false,295
+holdout,ts-preserve-service 送出的呼叫都落在哪些服務？,rag,7,1,0,1.000,0.143,0.250,0,0,false,425
+holdout,ts-preserve-service 送出的呼叫都落在哪些服務？,depweaver-before,7,7,6,1.000,1.000,1.000,0,0,false,312
+holdout,ts-preserve-service 送出的呼叫都落在哪些服務？,depweaver,7,7,6,1.000,1.000,1.000,0,0,false,312
+holdout,ts-preserve-service 送出的呼叫都落在哪些服務？,"depweaver, reply only",7,7,6,1.000,1.000,1.000,0,0,false,312
+holdout,what are the outgoing calls of ts-travel-service?,report-only,3,2,1,0.500,0.333,0.400,0,0,false,509
+holdout,what are the outgoing calls of ts-travel-service?,rag,3,1,0,1.000,0.333,0.500,0,0,false,372
+holdout,what are the outgoing calls of ts-travel-service?,depweaver-before,3,3,2,1.000,1.000,1.000,0,0,false,386
+holdout,what are the outgoing calls of ts-travel-service?,depweaver,3,3,2,1.000,1.000,1.000,0,0,false,386
+holdout,what are the outgoing calls of ts-travel-service?,"depweaver, reply only",3,3,2,1.000,1.000,1.000,0,0,false,386
+holdout,ts-station-service 是被哪些服務呼叫的？,report-only,6,1,0,1.000,0.167,0.286,0,0,false,125
+holdout,ts-station-service 是被哪些服務呼叫的？,rag,6,5,4,0.400,0.333,0.364,0,0,false,714
+holdout,ts-station-service 是被哪些服務呼叫的？,depweaver-before,6,6,5,1.000,1.000,1.000,0,0,false,348
+holdout,ts-station-service 是被哪些服務呼叫的？,depweaver,6,6,5,1.000,1.000,1.000,0,0,false,348
+holdout,ts-station-service 是被哪些服務呼叫的？,"depweaver, reply only",6,6,5,1.000,1.000,1.000,0,0,false,348
+holdout,which services end up calling ts-order-service?,report-only,6,3,2,0.667,0.333,0.444,0,0,false,989
+holdout,which services end up calling ts-order-service?,rag,6,6,5,0.667,0.667,0.667,0,0,false,723
+holdout,which services end up calling ts-order-service?,depweaver-before,6,6,5,1.000,1.000,1.000,0,0,false,538
+holdout,which services end up calling ts-order-service?,depweaver,6,6,5,1.000,1.000,1.000,0,0,false,538
+holdout,which services end up calling ts-order-service?,"depweaver, reply only",6,6,5,1.000,1.000,1.000,0,0,false,538
+holdout,ts-basic-service 一旦無法回應，會拖垮哪些服務？,report-only,10,1,0,1.000,0.100,0.182,0,0,false,255
+holdout,ts-basic-service 一旦無法回應，會拖垮哪些服務？,rag,10,7,6,0.714,0.500,0.588,0,0,false,844
+holdout,ts-basic-service 一旦無法回應，會拖垮哪些服務？,depweaver-before,10,10,9,1.000,1.000,1.000,0,0,false,325
+holdout,ts-basic-service 一旦無法回應，會拖垮哪些服務？,depweaver,10,10,9,1.000,1.000,1.000,0,0,false,325
+holdout,ts-basic-service 一旦無法回應，會拖垮哪些服務？,"depweaver, reply only",10,10,9,1.000,1.000,1.000,0,0,false,325
+holdout,how far does a failure in ts-seat-service propagate?,report-only,11,2,1,0.500,0.091,0.154,0,0,false,1370
+holdout,how far does a failure in ts-seat-service propagate?,rag,11,3,2,0.333,0.091,0.143,1,1,false,1002
+holdout,how far does a failure in ts-seat-service propagate?,depweaver-before,11,11,10,1.000,1.000,1.000,0,0,false,550
+holdout,how far does a failure in ts-seat-service propagate?,depweaver,11,11,10,1.000,1.000,1.000,0,0,false,550
+holdout,how far does a failure in ts-seat-service propagate?,"depweaver, reply only",11,11,10,1.000,1.000,1.000,0,0,false,550
+holdout,"for ts-rebook-service to come up cleanly, which services must already be up?",report-only,8,1,0,1.000,0.125,0.222,0,0,false,611
+holdout,"for ts-rebook-service to come up cleanly, which services must already be up?",rag,8,3,2,1.000,0.375,0.545,0,0,false,515
+holdout,"for ts-rebook-service to come up cleanly, which services must already be up?",depweaver-before,8,8,7,1.000,1.000,1.000,0,0,false,508
+holdout,"for ts-rebook-service to come up cleanly, which services must already be up?",depweaver,8,8,7,1.000,1.000,1.000,0,0,false,508
+holdout,"for ts-rebook-service to come up cleanly, which services must already be up?","depweaver, reply only",8,8,7,1.000,1.000,1.000,0,0,false,508
+holdout,ts-cancel-service 有沒有辦法間接呼叫到 ts-station-service？,report-only,3,3,1,0.667,0.667,0.667,0,0,false,381
+holdout,ts-cancel-service 有沒有辦法間接呼叫到 ts-station-service？,rag,3,2,0,1.000,0.667,0.800,0,0,false,391
+holdout,ts-cancel-service 有沒有辦法間接呼叫到 ts-station-service？,depweaver-before,3,3,1,1.000,1.000,1.000,0,0,false,279
+holdout,ts-cancel-service 有沒有辦法間接呼叫到 ts-station-service？,depweaver,3,3,1,1.000,1.000,1.000,0,0,false,279
+holdout,ts-cancel-service 有沒有辦法間接呼叫到 ts-station-service？,"depweaver, reply only",3,3,1,1.000,1.000,1.000,0,0,false,279
+holdout,what chain of calls leads from ts-preserve-service to ts-price-service?,report-only,3,2,0,1.000,0.667,0.800,0,0,false,813
+holdout,what chain of calls leads from ts-preserve-service to ts-price-service?,rag,3,3,1,1.000,1.000,1.000,0,0,false,655
+holdout,what chain of calls leads from ts-preserve-service to ts-price-service?,depweaver-before,3,3,1,1.000,1.000,1.000,0,0,false,657
+holdout,what chain of calls leads from ts-preserve-service to ts-price-service?,depweaver,3,3,1,1.000,1.000,1.000,0,0,false,657
+holdout,what chain of calls leads from ts-preserve-service to ts-price-service?,"depweaver, reply only",3,3,1,1.000,1.000,1.000,0,0,false,657
+holdout,有哪些依賴關係目前還缺流量佐證？,report-only,42,12,12,1.000,0.286,0.444,0,0,false,598
+holdout,有哪些依賴關係目前還缺流量佐證？,rag,42,12,12,1.000,0.286,0.444,0,0,false,751
+holdout,有哪些依賴關係目前還缺流量佐證？,depweaver-before,42,0,0,0.000,0.000,0.000,0,0,false,195
+holdout,有哪些依賴關係目前還缺流量佐證？,depweaver,42,42,42,1.000,1.000,1.000,0,0,false,15031
+holdout,有哪些依賴關係目前還缺流量佐證？,"depweaver, reply only",42,19,19,1.000,0.452,0.623,0,0,false,708
+holdout,give me the edges no request has touched yet,report-only,42,11,11,1.000,0.262,0.415,0,0,false,1289
+holdout,give me the edges no request has touched yet,rag,42,7,7,1.000,0.167,0.286,2,1,false,1377
+holdout,give me the edges no request has touched yet,depweaver-before,42,42,42,1.000,1.000,1.000,0,0,false,15057
+holdout,give me the edges no request has touched yet,depweaver,42,42,42,1.000,1.000,1.000,0,0,false,15212
+holdout,give me the edges no request has touched yet,"depweaver, reply only",42,18,18,1.000,0.429,0.600,0,0,false,889
+holdout,哪些微服務有自己的資料表？,report-only,4,4,4,1.000,1.000,1.000,0,0,false,209
+holdout,哪些微服務有自己的資料表？,rag,4,10,10,0.200,0.500,0.286,0,0,false,441
+holdout,哪些微服務有自己的資料表？,depweaver-before,4,4,4,1.000,1.000,1.000,0,0,false,165
+holdout,哪些微服務有自己的資料表？,depweaver,4,4,4,1.000,1.000,1.000,0,0,false,165
+holdout,哪些微服務有自己的資料表？,"depweaver, reply only",4,4,4,1.000,1.000,1.000,0,0,false,165
+holdout,"where does data get persisted, and by which services?",report-only,4,4,4,1.000,1.000,1.000,0,0,false,579
+holdout,"where does data get persisted, and by which services?",rag,4,3,3,1.000,0.750,0.857,2,1,false,930
+holdout,"where does data get persisted, and by which services?",depweaver-before,4,4,4,1.000,1.000,1.000,0,0,false,620
+holdout,"where does data get persisted, and by which services?",depweaver,4,4,4,1.000,1.000,1.000,0,0,false,620
+holdout,"where does data get persisted, and by which services?","depweaver, reply only",4,4,4,1.000,1.000,1.000,0,0,false,620
+holdout,按依賴關係，服務要分幾批依序上線？,report-only,41,21,21,0.905,0.463,0.613,0,0,false,1140
+holdout,按依賴關係，服務要分幾批依序上線？,rag,41,19,19,0.947,0.439,0.600,0,0,false,1098
+holdout,按依賴關係，服務要分幾批依序上線？,depweaver-before,41,40,40,1.000,0.976,0.988,0,0,false,956
+holdout,按依賴關係，服務要分幾批依序上線？,depweaver,41,40,40,1.000,0.976,0.988,0,0,false,956
+holdout,按依賴關係，服務要分幾批依序上線？,"depweaver, reply only",41,40,40,1.000,0.976,0.988,0,0,false,956
+holdout,what's a safe bring-up sequence for all the services?,report-only,41,24,24,0.875,0.512,0.646,1,0,false,2520
+holdout,what's a safe bring-up sequence for all the services?,rag,41,20,20,0.950,0.463,0.623,4,1,false,2130
+holdout,what's a safe bring-up sequence for all the services?,depweaver-before,41,41,41,1.000,1.000,1.000,0,0,false,1249
+holdout,what's a safe bring-up sequence for all the services?,depweaver,41,41,41,1.000,1.000,1.000,0,0,false,1249
+holdout,what's a safe bring-up sequence for all the services?,"depweaver, reply only",41,41,41,1.000,1.000,1.000,0,0,false,1249
+holdout,有沒有需要開 ServiceEntry 才能連的外部服務？,report-only,2,2,2,1.000,1.000,1.000,0,0,false,283
+holdout,有沒有需要開 ServiceEntry 才能連的外部服務？,rag,2,2,2,0.000,0.000,0.000,1,1,false,215
+holdout,有沒有需要開 ServiceEntry 才能連的外部服務？,depweaver-before,2,2,2,1.000,1.000,1.000,0,0,false,383
+holdout,有沒有需要開 ServiceEntry 才能連的外部服務？,depweaver,2,2,2,1.000,1.000,1.000,0,0,false,383
+holdout,有沒有需要開 ServiceEntry 才能連的外部服務？,"depweaver, reply only",2,2,2,1.000,1.000,1.000,0,0,false,383
+holdout,which calls go out to hosts outside the mesh?,report-only,2,4,4,0.500,1.000,0.667,1,1,false,1016
+holdout,which calls go out to hosts outside the mesh?,rag,2,2,2,0.000,0.000,0.000,0,0,false,730
+holdout,which calls go out to hosts outside the mesh?,depweaver-before,2,2,2,1.000,1.000,1.000,0,0,false,549
+holdout,which calls go out to hosts outside the mesh?,depweaver,2,2,2,1.000,1.000,1.000,0,0,false,549
+holdout,which calls go out to hosts outside the mesh?,"depweaver, reply only",2,2,2,1.000,1.000,1.000,0,0,false,549
+holdout,有哪些溝通是非同步、不等回應的？,report-only,3,4,4,0.750,1.000,0.857,0,0,false,305
+holdout,有哪些溝通是非同步、不等回應的？,rag,3,0,0,0.000,0.000,0.000,0,0,false,297
+holdout,有哪些溝通是非同步、不等回應的？,depweaver-before,3,3,3,1.000,1.000,1.000,0,0,false,474
+holdout,有哪些溝通是非同步、不等回應的？,depweaver,3,3,3,1.000,1.000,1.000,0,0,false,474
+holdout,有哪些溝通是非同步、不等回應的？,"depweaver, reply only",3,3,3,1.000,1.000,1.000,0,0,false,474
+holdout,which services emit or listen for events?,report-only,3,5,5,0.600,1.000,0.750,0,0,false,821
+holdout,which services emit or listen for events?,rag,3,4,4,0.750,1.000,0.857,0,0,false,858
+holdout,which services emit or listen for events?,depweaver-before,3,4,4,0.750,1.000,0.857,0,0,false,1057
+holdout,which services emit or listen for events?,depweaver,3,4,4,0.750,1.000,0.857,0,0,false,1057
+holdout,which services emit or listen for events?,"depweaver, reply only",3,4,4,0.750,1.000,0.857,0,0,false,1057
