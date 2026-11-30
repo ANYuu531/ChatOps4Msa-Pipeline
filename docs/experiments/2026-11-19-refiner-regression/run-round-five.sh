@@ -12,9 +12,10 @@
 #   4/7 原 68 句，重複 3 次
 #   5/7 接續問句 20 句＋獨立問句放第二句
 #   6/7 三組對照：train-ticket（含 hold-out）、9/22 執行期
-#   7/7 改圖 8 情境（yas）
+#   7/8 改圖 8 情境（yas）
+#   8/8 問句修飾自己的 102 句實驗（sock-shop 34 句只有這裡量得到；user/user-db 這類 id 也有包含關係）
 # 用法（在 repo 根目錄）：bash docs/experiments/2026-11-19-refiner-regression/run-round-five.sh
-# 費用：約 1300 次 chat，60–80 分鐘。
+# 費用：約 1400 次 chat，70–90 分鐘。
 set -u
 D=docs/experiments/2026-11-19-refiner-regression
 R=$D/round-five
@@ -54,62 +55,70 @@ baseline() { # $1 archive  $2 輸出檔名後綴
   [ -f $O/pure-llm-baseline.csv ] && cp $O/pure-llm-baseline.csv "$R/pure-llm-baseline-$2.csv"
 }
 
-echo "== 1/7 門檻掃描 102 句"
+echo "== 1/8 門檻掃描 102 句"
 rm -f $O/summary.md
 mvn -q test -Dqa.calibrate=true -Dtest=SemanticRouterThresholdSweepTest $T > "$LOG/sweep.log" 2>&1
 keep summary.md threshold-sweep.md "$LOG/sweep.log"
 
-echo "== 2/7 校準 33 句"
+echo "== 2/8 校準 33 句"
 mvn -q test -Dqa.calibrate=true -Dtest=SemanticRouterCalibrationTest $T > "$LOG/calibration.log" 2>&1
 grep -E "^question|ok$|WRONG|unsure|veto|^accuracy|^refiner" "$LOG/calibration.log" > "$R/router-calibration.txt"
 [ -s "$R/router-calibration.txt" ] || { echo "   沒有產出，log 在 $LOG/calibration.log"; tail -15 "$LOG/calibration.log"; }
 
-echo "== 3/7 新 60 句：加修飾前、後，重複 3 次"
+echo "== 3/8 新 60 句：加修飾前、後，重複 3 次"
 answers fresh -Dqa.holdout=fresh
 
-echo "== 4/7 原 68 句，重複 3 次"
+echo "== 4/8 原 68 句，重複 3 次"
 answers holdout
 
-echo "== 5/7 接續問句＋獨立問句放第二句"
+echo "== 5/8 接續問句＋獨立問句放第二句"
 rm -f $O/follow-ups.md
 mvn -q test -Dqa.followups=true -Dqa.archives="$BOA_RUNTIME,$TT" -Dtest=FollowUpQuestionTest $T > "$LOG/followups.log" 2>&1
 keep follow-ups.md follow-ups.md "$LOG/followups.log"
 [ -f $O/follow-ups.csv ] && cp $O/follow-ups.csv "$R/"
 
-echo "== 6/7 三組對照：train-ticket、9/22 執行期"
+echo "== 6/8 三組對照：train-ticket、9/22 執行期"
 baseline "$TT" train-ticket
 baseline "$BOA_RUNTIME" 0922-runtime
 
-echo "== 7/7 改圖 8 情境（clone yas、跑靜態分析、逐句對話）"
+echo "== 7/8 改圖 8 情境（clone yas、跑靜態分析、逐句對話）"
 rm -f "$R/live-yas.md"
 mvn -q test -Dtest=GraphEditLiveProbeTest $T \
   -Dprobe.live.repo=nashtech-garage/yas -Dprobe.live.out="$R/live-yas.md" > "$LOG/live.log" 2>&1
 [ -f "$R/live-yas.md" ] || { echo "   沒有產出，log 在 $LOG/live.log"; tail -15 "$LOG/live.log"; }
 
+echo "== 8/8 問句修飾的 102 句（正式設定）"
+rm -f $O/refine-summary.md
+mvn -q test -Dqa.calibrate=true -Dtest=QuestionRefinerHoldoutTest $T > "$LOG/refine.log" 2>&1
+keep refine-summary.md refine-summary.md "$LOG/refine.log"
+[ -f $O/refine-per-question.csv ] && cp $O/refine-per-question.csv "$R/"
+
 cp $O/*.json "$KEEP/" 2>/dev/null
 echo
-echo "---- 1/7 門檻掃描（和 11/10 比：diff $D/threshold-sweep.md $R/threshold-sweep.md）"
+echo "---- 1/8 門檻掃描（和 11/10 比：diff $D/threshold-sweep.md $R/threshold-sweep.md）"
 [ -f "$R/threshold-sweep.md" ] && { diff -q "$D/threshold-sweep.md" "$R/threshold-sweep.md" && echo "   和上一份逐字相同" || diff "$D/threshold-sweep.md" "$R/threshold-sweep.md" | head -40; }
 echo
-echo "---- 2/7 校準 33 句"
+echo "---- 2/8 校準 33 句"
 [ -s "$R/router-calibration.txt" ] && grep -E "^edit veto|^accuracy|^refiner|WRONG" "$R/router-calibration.txt"
 echo
-echo "---- 3/7 新 60 句"
+echo "---- 3/8 新 60 句"
 [ -f "$R/refiner-answers-fresh.md" ] && sed -n '1,/^## Questions whose queries changed/p' "$R/refiner-answers-fresh.md" | sed '$d'
 echo
-echo "---- 4/7 原 68 句"
+echo "---- 4/8 原 68 句"
 [ -f "$R/refiner-answers-holdout.md" ] && sed -n '1,/^## Questions whose queries changed/p' "$R/refiner-answers-holdout.md" | sed '$d'
 echo
-echo "---- 5/7 接續問句"
+echo "---- 5/8 接續問句"
 [ -f "$R/follow-ups.md" ] && sed -n '1,/^## Every follow-up/p' "$R/follow-ups.md" | sed '$d'
 echo
 for s in train-ticket 0922-runtime; do
-  echo "---- 6/7 三組對照 $s"
+  echo "---- 6/8 三組對照 $s"
   [ -f "$R/pure-llm-baseline-$s.md" ] && { sed -n '/^| arm /,/^$/p' "$R/pure-llm-baseline-$s.md"; grep -E "the queries that were run differ|the refiner had a say on" "$R/pure-llm-baseline-$s.md"; }
   echo
 done
-echo "---- 7/7 改圖 8 情境"
+echo "---- 7/8 改圖 8 情境"
 [ -f "$R/live-yas.md" ] && { sed -n '3,/passed$/p' "$R/live-yas.md"; grep -E "^refiner " "$R/live-yas.md"; }
+echo "---- 8/8 問句修飾的 102 句（和 ../2026-11-12-question-refiner/refine-summary-k5-all-judge.md 比：採用但錯、管線對／錯／none）"
+[ -f "$R/refine-summary.md" ] && sed -n '/^## Part 1 — the deferred rows/,/^### Why/p' "$R/refine-summary.md" | head -14
 echo
 echo "完整結果在 $R/；log：$LOG"
 echo "傳回來：git add $D && git commit -m 'refiner regression: machine B round five' && git push"
