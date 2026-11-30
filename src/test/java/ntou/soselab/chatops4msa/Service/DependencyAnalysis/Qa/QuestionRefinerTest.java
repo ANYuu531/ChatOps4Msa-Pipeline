@@ -260,13 +260,22 @@ public class QuestionRefinerTest {
         assertTrue(accepted.byRouter() && accepted.rewritten(), accepted.describe());
         assertEquals("uncovered", accepted.decision.intent);
         assertFalse(accepted.router.confident);
-        // From the second question of a thread on the refiner is not asked: a follow-up read alone is another question.
+        // A second question that refers back to the first is not the refiner's: read alone it is another question.
         QuestionRouting second = CalibrationSupport.routeLikeProduction(router,
-                new QuestionRefiner(router, FAKE, says("{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}")), unsure, vec(unsure), List.of(),
+                new QuestionRefiner(router, FAKE, says("{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}")), "那 " + unsure + " 呢？", vec(unsure), List.of(),
                 "frontend 會呼叫哪些服務？");
         assertFalse(second.byRouter());
         assertNull(second.refined);
-        assertTrue(QuestionRouting.refinerTakes("") && QuestionRouting.refinerTakes(null) && !QuestionRouting.refinerTakes("frontend 會呼叫哪些服務？"));
+        assertTrue(second.followUp);
+        // A second question that stands on its own is treated as a first one (since 2026-11-30, after round five).
+        QuestionRouting standalone = CalibrationSupport.routeLikeProduction(router,
+                new QuestionRefiner(router, FAKE, says("{\"intent\": \"uncovered\", \"rewrite\": \"哪些邊沒跑到？\"}")), unsure, vec(unsure), List.of(),
+                "frontend 會呼叫哪些服務？");
+        assertTrue(standalone.byRouter() && standalone.rewritten(), standalone.describe());
+        assertFalse(standalone.followUp);
+        assertTrue(QuestionRouting.refinerTakes("", "那 contacts 呢？", List.of()) && QuestionRouting.refinerTakes(null, "那 contacts 呢？", List.of())
+                && !QuestionRouting.refinerTakes("frontend 會呼叫哪些服務？", "那 contacts 呢？", List.of())
+                && QuestionRouting.refinerTakes("frontend 會呼叫哪些服務？", "有哪些依賴關係目前還缺流量佐證？", List.of()));
         // A rejected rewording leaves the question with the planner, as before.
         QuestionRouting rejected = CalibrationSupport.routeLikeProduction(router,
                 new QuestionRefiner(router, FAKE, says("{\"intent\": \"none\", \"rewrite\": \"\"}")), unsure, vec(unsure), List.of());

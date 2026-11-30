@@ -80,6 +80,16 @@ public class RefinerAnswerRegressionTest {
         return "wrong";
     }
 
+    /**
+     * A confident route's verdict. An about-report route runs no graph query (the report text
+     * answers), so its plan is empty and {@link #planVerdict} would call it "none": until round
+     * five two about-report sentences of the 68 were reported as "confident and wrong" that way.
+     */
+    static String routeVerdict(SemanticRouter.Decision decision, Set<String> expected) {
+        if (decision.queries.isEmpty() && decision.intent != null) return expected.contains(decision.intent) ? "correct" : "wrong";
+        return planVerdict(decision.queries, expected);
+    }
+
     /** One question the refiner had a say on, answered by both pipelines. */
     private static final class Outcome {
         String project, question, expected, did, verdictBefore, verdictNow;
@@ -92,6 +102,11 @@ public class RefinerAnswerRegressionTest {
         List<Double> f1sBefore = new ArrayList<>(), f1sNow = new ArrayList<>();
         int callsBefore, callsNow;
         double secondsBefore, secondsNow;
+        /** The third arm: the planner alone, answering under a strict JSON schema (no router, no refiner). Null when not run. */
+        List<GraphQuery> queriesStrict;
+        String verdictStrict;
+        List<Double> f1sStrict = new ArrayList<>();
+        double f1Strict = Double.NaN, precisionStrict = Double.NaN, recallStrict = Double.NaN, secondsStrict;
 
         boolean scored() {
             return !Double.isNaN(f1Now);
@@ -124,6 +139,8 @@ public class RefinerAnswerRegressionTest {
     /** A question the refiner did not touch: the router answered it alone, or the step did not apply. */
     private static final class Untouched {
         String project, question, expected, route, verdict;
+        /** The strict-schema planner's verdict on a sentence the router answered alone; null when not run. */
+        String strictVerdict;
     }
 
     @Test
@@ -168,6 +185,9 @@ public class RefinerAnswerRegressionTest {
         // -Dqa.answer.repeats=N: where the plans differ, each arm answers N times, so a one-off drift of the
         // answer model does not read as a change (default 1: one answer each, as before).
         int repeats = Math.max(1, Integer.parseInt(System.getProperty("qa.answer.repeats", "1")));
+        // -Dqa.strict=false turns off the third arm: the planner alone under a strict JSON schema (Structured
+        // Outputs), on every question — what the thread would do with no router and no refiner at all.
+        boolean strict = !"false".equals(System.getProperty("qa.strict", "true"));
         StringBuilder archivesNote = new StringBuilder();
         int rows = 0, untouched = 0;
         for (String archivePath : archivePaths.split(",")) {
@@ -201,7 +221,9 @@ public class RefinerAnswerRegressionTest {
                     u.expected = String.join("|", row.expected);
                     if (now.byRouter()) {
                         u.route = String.valueOf(now.decision);
-                        u.verdict = planVerdict(now.decision.queries, row.expected);
+                        u.verdict = routeVerdict(now.decision, row.expected);
+                        // The third arm on the same sentence: does the schema-constrained planner agree with the router?
+                        if (strict) u.strictVerdict = planVerdict(strictPlan(chat, planner, graph, ReportQaService.plannerHints(archive, question, vector), question), row.expected);
                     } else {
                         u.route = now.router == null ? "(no vector)" : now.router + (now.router.missingNode ? ", names no node" : now.router.editLike ? ", reads as an edit" : "");
                         u.verdict = "planner";
@@ -225,12 +247,18 @@ public class RefinerAnswerRegressionTest {
                 o.queriesBefore = before.byRouter() ? before.decision.queries : planned;
                 o.queriesNow = now.byRouter() ? now.decision.queries : planned;
                 o.samePlan = o.queriesBefore.toString().equals(o.queriesNow.toString());
-                o.verdictBefore = planVerdict(o.queriesBefore, row.expected);
-                o.verdictNow = planVerdict(o.queriesNow, row.expected);
+                o.verdictBefore = before.byRouter() ? routeVerdict(before.decision, row.expected) : planVerdict(o.queriesBefore, row.expected);
+                o.verdictNow = now.byRouter() ? routeVerdict(now.decision, row.expected) : planVerdict(o.queriesNow, row.expected);
                 o.callsBefore = before.byRouter() ? 0 : 1;
                 o.secondsBefore = before.byRouter() ? 0 : plannerNanos / 1e9;
                 o.callsNow = (int) refinerCost[0] + (now.byRouter() ? 0 : 1);
                 o.secondsNow = (refinerCost[1] + (now.byRouter() ? 0 : plannerNanos)) / 1e9;
+                if (strict) {
+                    long t = System.nanoTime();
+                    o.queriesStrict = strictPlan(chat, planner, graph, ReportQaService.plannerHints(archive, question, vector), question);
+                    o.secondsStrict = (System.nanoTime() - t) / 1e9;
+                    o.verdictStrict = planVerdict(o.queriesStrict, row.expected);
+                }
 
                 // Gold: the engine's answer for an expected intent; with several expected, each answer is
                 // scored against the one it matches best.
@@ -266,6 +294,35 @@ public class RefinerAnswerRegressionTest {
                     o.recallBefore = running(o.recallBefore, b.recall(), r);
                     o.precisionNow = running(o.precisionNow, n.precision(), r);
                     o.recallNow = running(o.recallNow, n.recall(), r);
+                }
+                // The strict arm's answer: the same as `now` or `before` when its queries are, else its own.
+                if (o.queriesStrict != null && !golds.isEmpty()) {
+                    if (o.queriesStrict.toString().equals(o.queriesNow.toString())) {
+                        o.f1sStrict.addAll(o.f1sNow);
+                        o.f1Strict = o.f1Now;
+                        o.precisionStrict = o.precisionNow;
+                        o.recallStrict = o.recallNow;
+                    } else if (o.queriesStrict.toString().equals(o.queriesBefore.toString())) {
+                        o.f1sStrict.addAll(o.f1sBefore);
+                        o.f1Strict = o.f1Before;
+                        o.precisionStrict = o.precisionBefore;
+                        o.recallStrict = o.recallBefore;
+                    } else {
+                        for (int r = 0; r < repeats; r++) {
+                            String answer = ReportQaService.delivered(
+                                    chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + contextOf(archive, graph, question, vector, topK, o.queriesStrict), question),
+                                    GraphQueryEngine.attachment(graph, o.queriesStrict));
+                            PureLlmBaselineTest.Score s = null;
+                            for (Set<String> gold : golds) {
+                                PureLlmBaselineTest.Score c = PureLlmBaselineTest.score(answer, gold, ids, question, visible.toString());
+                                if (s == null || c.f1() > s.f1()) s = c;
+                            }
+                            o.f1sStrict.add(s.f1());
+                            o.f1Strict = meanOf(o.f1sStrict);
+                            o.precisionStrict = running(o.precisionStrict, s.precision(), r);
+                            o.recallStrict = running(o.recallStrict, s.recall(), r);
+                        }
+                    }
                 }
                 outcomes.add(o);
             }
@@ -326,6 +383,28 @@ public class RefinerAnswerRegressionTest {
         md.append("## Plans (all ").append(outcomes.size()).append(" questions, scored or not)\n\n| pipeline | plan in an expected intent | wrong intent | empty plan |\n|---|---|---|---|\n");
         md.append(String.format("| before | %d | %d | %d |%n", count(outcomes, o -> o.verdictBefore, "correct"), count(outcomes, o -> o.verdictBefore, "wrong"), count(outcomes, o -> o.verdictBefore, "none")));
         md.append(String.format("| now | %d | %d | %d |%n", count(outcomes, o -> o.verdictNow, "correct"), count(outcomes, o -> o.verdictNow, "wrong"), count(outcomes, o -> o.verdictNow, "none")));
+        List<Outcome> strictRows = outcomes.stream().filter(o -> o.queriesStrict != null).toList();
+        if (!strictRows.isEmpty()) {
+            md.append(String.format("| planner alone, strict schema | %d | %d | %d |%n", count(strictRows, o -> o.verdictStrict, "correct"),
+                    count(strictRows, o -> o.verdictStrict, "wrong"), count(strictRows, o -> o.verdictStrict, "none")));
+            List<Outcome> strictScored = strictRows.stream().filter(o -> !Double.isNaN(o.f1Strict)).toList();
+            long strictDiffers = strictRows.stream().filter(o -> !o.queriesStrict.toString().equals(o.queriesNow.toString())).count();
+            md.append("\n### The third arm: the planner alone under a strict JSON schema\n\n")
+                    .append("No router, no refiner: one Structured-Outputs call whose schema only allows the catalogue's operators and this graph's node ids. ")
+                    .append("Run on the same questions as `before` / `now`. Its queries differ from `now` on **").append(strictDiffers).append("** of ")
+                    .append(strictRows.size()).append(" questions. ")
+                    .append(String.format(Locale.ROOT, "Scored questions %d: precision %.3f, recall %.3f, F1 %.3f (now %.3f). ", strictScored.size(),
+                            mean(strictScored, o -> o.precisionStrict), mean(strictScored, o -> o.recallStrict), mean(strictScored, o -> o.f1Strict), mean(strictScored, o -> o.f1Now)))
+                    .append(String.format(Locale.ROOT, "Cost: 1 call, mean %.2f s (now %.2f calls, %.2f s).%n", mean(strictRows, o -> o.secondsStrict),
+                            mean(outcomes, o -> o.callsNow), mean(outcomes, o -> o.secondsNow)));
+            List<Untouched> strictOnConfident = confident.stream().filter(u -> u.strictVerdict != null).toList();
+            if (!strictOnConfident.isEmpty()) {
+                md.append("On the ").append(strictOnConfident.size()).append(" questions the router answered alone, the strict planner's plan is in an expected intent on ")
+                        .append(strictOnConfident.stream().filter(u -> "correct".equals(u.strictVerdict)).count()).append(" (router: ")
+                        .append(confident.size() - confidentWrong.size()).append(" of ").append(confident.size()).append(").\n");
+            }
+            md.append('\n');
+        }
 
         md.append("\n## Cost of turning the question into queries\n\n| pipeline | chat calls / question | mean seconds | median seconds | slowest |\n|---|---|---|---|---|\n");
         md.append(String.format(Locale.ROOT, "| before | %.2f | %.2f | %.2f | %.2f |%n", mean(outcomes, o -> o.callsBefore),
@@ -345,11 +424,13 @@ public class RefinerAnswerRegressionTest {
 
         StringBuilder csv = new StringBuilder(CalibrationSupport.csvRow("project", "question", "expected", "refiner", "same_plan",
                 "queries_before", "queries_now", "plan_before", "plan_now", "f1_before", "f1_now", "recall_before", "recall_now",
-                "calls_before", "calls_now", "seconds_before", "seconds_now"));
+                "calls_before", "calls_now", "seconds_before", "seconds_now", "queries_strict", "plan_strict", "f1_strict", "seconds_strict"));
         for (Outcome o : outcomes) {
             csv.append(CalibrationSupport.csvRow(o.project, o.question, o.expected, o.did, o.samePlan, o.queriesBefore, o.queriesNow,
                     o.verdictBefore, o.verdictNow, o.f1Before, o.f1Now, o.recallBefore, o.recallNow, o.callsBefore, o.callsNow,
-                    String.format(Locale.ROOT, "%.2f", o.secondsBefore), String.format(Locale.ROOT, "%.2f", o.secondsNow)));
+                    String.format(Locale.ROOT, "%.2f", o.secondsBefore), String.format(Locale.ROOT, "%.2f", o.secondsNow),
+                    o.queriesStrict == null ? "" : o.queriesStrict, o.verdictStrict == null ? "" : o.verdictStrict, o.f1Strict,
+                    String.format(Locale.ROOT, "%.2f", o.secondsStrict)));
         }
         md.append("\n- chat calls in this run: ").append(chat.calls()).append(" (").append(chat.promptTokens()).append(" prompt + ")
                 .append(chat.completionTokens()).append(" completion tokens)\n");
@@ -360,10 +441,58 @@ public class RefinerAnswerRegressionTest {
     }
 
     static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries) {
-        String queryResults = ReportQaService.queryResultsFor(graph, queries);
+        return contextOf(archive, graph, question, vector, topK, queries, "", List.of());
+    }
+
+    /** With the scope note the thread adds when {@code carried} queries were run again beside a follow-up's plan. */
+    static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries,
+                            String previousQuestion, List<GraphQuery> carried) {
+        String queryResults = ReportQaService.queryResultsFor(graph, queries) + ReportQaService.scopeNote(previousQuestion, carried);
         Set<String> plannedNodes = new LinkedHashSet<>();
         for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
         return ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);
+    }
+
+    /**
+     * The planner's own prompt, answered under a strict JSON schema: the operator is one of the
+     * catalogue's non-edit operators, every argument is one of this graph's node ids (or an edge
+     * type), so the reply cannot name a node that does not exist or an operator that does not.
+     * The bot does not run this; it is the "one layer instead of four" arm of the comparison
+     * (industry does the question → query step with one schema-constrained call).
+     */
+    static List<GraphQuery> strictPlan(ChatCompletions chat, GraphQueryPlanner planner, DependencyGraph graph, String hints, String question) {
+        String system = planner.systemPrompt(graph, hints, "")
+                + "\n\nFor this call, output a JSON object {\"queries\": [...]} whose items are the same {\"op\", \"args\"} objects; "
+                + "the schema you are given enforces the operator names and node ids. An empty \"queries\" list means no query.";
+        try {
+            String response = chat.askStructured(system, question, "graph_queries", planSchema(graph));
+            // parse() takes the first "[" … last "]": the queries array, inside the object.
+            return GraphQuery.parse(response, graph);
+        } catch (Exception e) {
+            System.out.println("[WARNING] strict planner call failed: " + e.getMessage());
+            return List.of();
+        }
+    }
+
+    /** Structured-Outputs schema for a plan on this graph: strict mode needs every property required and no extras. */
+    static JSONObject planSchema(DependencyGraph graph) {
+        List<String> ops = new ArrayList<>();
+        for (String op : GraphQuery.OPS.keySet()) if (!GraphQuery.EDIT_OPS.contains(op)) ops.add(op);
+        List<String> args = new ArrayList<>();
+        for (DependencyGraph.Node n : graph.getNodes()) args.add(n.id);
+        args.addAll(GraphQuery.EDGE_TYPES);
+        JSONObject item = new JSONObject()
+                .put("type", "object")
+                .put("properties", new JSONObject()
+                        .put("op", new JSONObject().put("type", "string").put("enum", ops))
+                        .put("args", new JSONObject().put("type", "array").put("items", new JSONObject().put("type", "string").put("enum", args))))
+                .put("required", List.of("op", "args"))
+                .put("additionalProperties", false);
+        return new JSONObject()
+                .put("type", "object")
+                .put("properties", new JSONObject().put("queries", new JSONObject().put("type", "array").put("items", item)))
+                .put("required", List.of("queries"))
+                .put("additionalProperties", false);
     }
 
     private static double meanOf(List<Double> values) {
@@ -404,6 +533,29 @@ public class RefinerAnswerRegressionTest {
         assertNull(goldQueries(SemanticRouter.byName("path"), one));
         assertNull(goldQueries(SemanticRouter.byName("about-report"), List.of()));
         assertNull(goldQueries(SemanticRouter.byName("none"), one));
+    }
+
+    @Test
+    void theStrictSchemaAllowsOnlyTheCatalogueAndThisGraph() {
+        DependencyGraph g = new DependencyGraph("ns");
+        for (String s : List.of("frontend", "userservice")) g.addNode(s, DependencyGraph.KIND_SERVICE);
+        JSONObject schema = planSchema(g);
+        // Strict mode: every property required, no extras, at every level.
+        assertEquals(false, schema.getBoolean("additionalProperties"));
+        assertEquals(List.of("queries"), schema.getJSONArray("required").toList());
+        JSONObject item = schema.getJSONObject("properties").getJSONObject("queries").getJSONObject("items");
+        assertEquals(false, item.getBoolean("additionalProperties"));
+        assertEquals(List.of("op", "args"), item.getJSONArray("required").toList());
+        List<Object> ops = item.getJSONObject("properties").getJSONObject("op").getJSONArray("enum").toList();
+        assertTrue(ops.contains("dependencies-of") && ops.contains("path") && ops.contains("subgraph"));
+        assertTrue(!ops.contains("add-edge") && !ops.contains("remove-edge"), "edits are not part of the comparison");
+        List<Object> args = item.getJSONObject("properties").getJSONObject("args").getJSONObject("items").getJSONArray("enum").toList();
+        assertTrue(args.containsAll(List.of("frontend", "userservice", "sync-http", "db", "async", "external")));
+        assertEquals(6, args.size(), "node ids and edge types only");
+        // The object reply parses with the array parser: first "[" … last "]".
+        assertEquals("[dependencies-of(frontend)]",
+                GraphQuery.parse("{\"queries\": [{\"op\": \"dependencies-of\", \"args\": [\"frontend\"]}]}", g).toString());
+        assertTrue(GraphQuery.parse("{\"queries\": []}", g).isEmpty());
     }
 
     @Test

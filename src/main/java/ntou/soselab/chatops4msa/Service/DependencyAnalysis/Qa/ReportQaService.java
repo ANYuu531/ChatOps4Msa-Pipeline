@@ -364,13 +364,18 @@ public class ReportQaService {
         if (!routing.carried.isEmpty()) System.out.println("[DEBUG] follow-up: the previous question's " + routing.carried + " run again beside the route");
         SemanticRouter.Decision routed = routing.decision;
         List<GraphQuery> queries = List.of();
+        // On a follow-up that refers back: the previous question's node queries run again beside a whole-system plan.
+        List<GraphQuery> carried = routing.carried;
         String planSource;
         if (routing.byRouter()) {
             queries = routed.queries;
             planSource = (routing.rewritten() ? "router after rewrite \"" + routing.refined.rewrite + "\" " : "router ")
                     + routed;
         } else if (plannerEnabled && !(routed != null && routed.skipLlm)) {
-            queries = planner.plan(graph, question, plannerHints(archive, question, questionVector), previousTurn(archive));
+            List<GraphQuery> planned = planner.plan(graph, question, plannerHints(archive, question, questionVector), previousTurn(archive));
+            queries = routing.withScope(planned, archive.lastPlan, graph);
+            carried = queries.subList(planned.size(), queries.size());
+            if (!carried.isEmpty()) System.out.println("[DEBUG] follow-up: the previous question's " + carried + " run again beside the plan");
             planSource = "llm" + (routed == null ? "" : ", router " + routed);
         } else {
             planSource = "none" + (routed == null ? "" : ", router " + routed);
@@ -382,7 +387,7 @@ public class ReportQaService {
             }
         }
         queries = queries.stream().filter(q -> !q.isEdit()).toList();
-        String queryResults = queryResultsFor(graph, queries);
+        String queryResults = queryResultsFor(graph, queries) + scopeNote(previousQuestion(archive), carried);
 
         // Nodes the plan named that the question did not spell (the model mapped
         // "the login service" to userservice): their fact sheets are wanted too.
@@ -605,6 +610,21 @@ public class ReportQaService {
      */
     static String queryResultsFor(DependencyGraph graph, List<GraphQuery> queries) {
         return GraphQueryEngine.execute(graph, queries) + GraphQueryEngine.attachmentNote(graph, queries);
+    }
+
+    /**
+     * Told to the answer model under the query results when a follow-up refers back and the
+     * previous question's node queries were run again beside a whole-system list: which result
+     * is the scope and which is the wider list. Without it the model answered 2 of 3 such
+     * follow-ups with the whole-system list even though both results were in front of it
+     * (round five, 2026-11-30). Empty when nothing was carried.
+     */
+    static String scopeNote(String previousQuestion, List<GraphQuery> carried) {
+        if (carried == null || carried.isEmpty()) return "";
+        return "\n\nScope of this question: it follows \"" + previousQuestion + "\" and refers back to it. "
+                + "The whole-system result above is wider than what was asked; the result of " + carried
+                + " (also above) is the scope. Answer first about the services in that scope — say which of them appear "
+                + "in the whole-system result, or that none does — and then, in one line, whether the rest of the system has more.\n";
     }
 
     /** Everything the thread receives for an answer, as text: the reply, then the attached list. */

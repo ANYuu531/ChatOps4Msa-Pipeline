@@ -58,10 +58,27 @@ public final class ChatCompletions {
     }
 
     public String ask(String system, String user) throws Exception {
+        return ask(system, user, null);
+    }
+
+    /**
+     * The same call with Structured Outputs: {@code response_format} of type {@code json_schema},
+     * {@code strict: true}, so the reply is guaranteed to match {@code schema} (every property
+     * required, {@code additionalProperties: false}, enums allowed). Not beta: in the API since
+     * August 2024 for gpt-4o and later. Used by experiments to compare a schema-constrained
+     * planner with the free-text one the bot runs.
+     */
+    public String askStructured(String system, String user, String schemaName, JSONObject schema) throws Exception {
+        return ask(system, user, new JSONObject().put("type", "json_schema")
+                .put("json_schema", new JSONObject().put("name", schemaName).put("strict", true).put("schema", schema)));
+    }
+
+    private String ask(String system, String user, JSONObject responseFormat) throws Exception {
         JSONArray messages = new JSONArray()
                 .put(new JSONObject().put("role", "system").put("content", system))
                 .put(new JSONObject().put("role", "user").put("content", user));
         JSONObject body = new JSONObject().put("model", model).put("temperature", 0).put("messages", messages);
+        if (responseFormat != null) body.put("response_format", responseFormat);
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + key)

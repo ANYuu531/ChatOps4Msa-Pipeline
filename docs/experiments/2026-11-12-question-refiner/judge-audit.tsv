@@ -1,0 +1,87 @@
+# 意思判定的人工核對（2026-11-30 準備）。第五輪（k5-all-judge）裡判定被問到的每一句：A 是使用者的句子、B 是改寫句，judge 是模型的答案。
+# 請在 human 欄填 same 或 different：B 的答案能不能回答 A（和判定的題目一樣）。填完跑 JudgeAuditTest 算一致率。
+# 判定當時的用途：second_opinion 非空的是第二意見（已移除），其餘是改寫被採用前的檢查。
+project	expected	question	rewrite	rewrite_route	judge	human
+bank-of-anthos	dependencies-of	ledgerwriter 往下會連到哪些元件？	ledgerwriter 的下游有哪些？	dependencies-of 1.00 (next dependents-of 0.86)	same	
+sock-shop	dependencies-of	orders 會對哪些服務發出請求？	orders 會呼叫誰？	dependencies-of 1.00 (next dependents-of 0.80)	same	
+train-ticket	dependencies-of	ts-preserve-service 送出的呼叫都落在哪些服務？	ts-preserve-service 會呼叫誰？	dependencies-of 1.00 (next dependents-of 0.80)	same	
+sock-shop	dependencies-of	which backends does front-end rely on?	which services does front-end use?	dependencies-of 1.00 (next dependents-of 0.94)	same	
+train-ticket	dependencies-of	what are the outgoing calls of ts-travel-service?	what does ts-travel-service call?	dependencies-of 1.00 (next dependents-of 0.86)	same	
+bank-of-anthos	dependents-of	balancereader 的請求是從哪些服務來的？	哪些服務會用到 balancereader？	dependents-of 1.00 (next dependencies-of 0.76)	same	
+sock-shop	dependents-of	有哪些服務會去呼叫 payment？	哪些服務會用到 payment？	dependents-of 1.00 (next dependencies-of 0.76)	same	
+train-ticket	dependents-of	ts-station-service 是被哪些服務呼叫的？	ts-station-service 被誰呼叫？	dependents-of 1.00 (next dependencies-of 0.77)	same	
+bank-of-anthos	dependents-of	name the services that send requests into userservice	which services use userservice?	dependents-of 1.00 (next dependencies-of 0.94)	same	
+sock-shop	dependents-of	who are the consumers of the catalogue API?	which services use catalogue API?	dependents-of 0.87 (next dependencies-of 0.85)	same	
+train-ticket	dependents-of	which services end up calling ts-order-service?	which services use ts-order-service?	dependents-of 1.00 (next dependencies-of 0.94)	same	
+bank-of-anthos	impact-of	accounts-db 當機的話，前端哪些功能會受牽連？	accounts-db 出問題誰會受影響？	impact-of 1.00 (next path 0.53)	same	
+sock-shop	impact-of	carts 如果升級改壞了，連帶會壞掉哪些服務？	改了 carts 會波及哪些服務？	impact-of 1.00 (next dependents-of 0.63)	same	
+train-ticket	impact-of	ts-basic-service 一旦無法回應，會拖垮哪些服務？	ts-basic-service 停掉之後哪些功能會壞？	impact-of 1.00 (next startup-needs 0.52)	same	
+bank-of-anthos	impact-of	if ledger-db went offline, which services would feel it?	if ledger-db is unavailable, what stops working?	impact-of 1.00 (next dependents-of 0.61)	same	
+sock-shop	impact-of	what is the fallout of a user service outage?	who is affected if user service fails?	impact-of 0.85 (next dependents-of 0.65)	same	
+train-ticket	impact-of	how far does a failure in ts-seat-service propagate?	who is affected if ts-seat-service fails?	impact-of 1.00 (next dependents-of 0.74)	same	
+bank-of-anthos	startup-needs	balancereader 開起來之前，哪些依賴要先就緒？	balancereader 啟動前需要哪些東西在跑？	startup-needs 1.00 (next dependencies-of 0.60)	same	
+sock-shop	startup-needs	shipping 要能正常啟動，事先得具備什麼？	shipping 啟動前需要哪些東西在跑？	startup-needs 1.00 (next dependencies-of 0.60)	same	
+train-ticket	startup-needs	ts-security-service 上線前必須先確認哪些服務可用？	ts-security-service 啟動前需要哪些東西在跑？	startup-needs 1.00 (next dependencies-of 0.60)	same	
+bank-of-anthos	startup-needs	before starting transactionhistory, what needs to be healthy?	what does transactionhistory need to start?	startup-needs 1.00 (next dependents-of 0.65)	same	
+sock-shop	startup-needs	what does queue-master require to be available at boot?	what does queue-master need to start?	startup-needs 1.00 (next dependents-of 0.65)	same	
+bank-of-anthos	path	從 istio-ingressgateway 進來的請求要怎樣才會走到 accounts-db？	istio-ingressgateway 怎麼連到 accounts-db？	path 1.00 (next dependencies-of 0.55)	same	
+sock-shop	path	front-end 和 shipping 之間隔了幾個服務？	front-end 跟 shipping 之間怎麼走？	path 1.00 (next dependents-of 0.54)	same	
+train-ticket	path	ts-cancel-service 有沒有辦法間接呼叫到 ts-station-service？	ts-cancel-service 會不會呼叫 ts-station-service？	path 1.00 (next dependencies-of 0.76)	same	
+bank-of-anthos	path	trace the hops between contacts and accounts-db	how does contacts reach accounts-db?	path 1.00 (next dependents-of 0.62)	same	
+sock-shop	path	is orders connected to payment, directly or through something else?	how are orders and payment connected?	path 1.00 (next dependents-of 0.62)	same	
+train-ticket	path	what chain of calls leads from ts-preserve-service to ts-price-service?	how does ts-preserve-service reach ts-price-service?	path 1.00 (next dependents-of 0.62)	same	
+bank-of-anthos	uncovered	這次導流量後還有幾條宣告的邊是空的？	有宣告但沒有流量經過的呼叫有哪些？	uncovered 1.00 (next externals 0.56)	same	
+sock-shop	uncovered	覆蓋率算出來幾趴？	覆蓋率是多少？	uncovered 1.00 (next impact-of 0.30)	same	
+train-ticket	uncovered	有哪些依賴關係目前還缺流量佐證？	哪些邊沒有被流量覆蓋？	uncovered 1.00 (next observed-edges 0.74)	same	
+bank-of-anthos	uncovered	which dependencies are still waiting for a request to cross them?	which edges were never observed at runtime?	uncovered 1.00 (next mentioned-only 0.67)	same	
+sock-shop	uncovered	what share of the declared edges did the load test actually hit?	which declared calls never got traffic during the load test?	uncovered 0.81 (next observed-edges 0.52)	same	
+train-ticket	uncovered	give me the edges no request has touched yet	which declared edges have no traffic?	uncovered 1.00 (next mentioned-only 0.66)	same	
+bank-of-anthos	observed-edges	Istio 監測到有請求經過的依賴是哪幾條？	Istio 真的看到哪些呼叫？	observed-edges 1.00 (next uncovered 0.49)	same	
+sock-shop	observed-edges	列出實際跑流量時真的有發生的呼叫	有流量的邊是哪些？	observed-edges 1.00 (next uncovered 0.79)	same	
+train-ticket	observed-edges	有哪些依賴是經過實測確認存在的？	哪些邊有被觀測到？	observed-edges 1.00 (next uncovered 0.69)	same	
+bank-of-anthos	observed-edges	show the edges backed by live mesh telemetry	list the observed edges	observed-edges 1.00 (next uncovered 0.62)	same	
+sock-shop	observed-edges	which calls did the service mesh record during the run?	which calls have a runtime observation?	observed-edges 1.00 (next uncovered 0.63)	same	
+train-ticket	observed-edges	which of the arrows are solid, i.e. verified at runtime?	which calls have runtime evidence?	observed-edges 1.00 (next uncovered 0.61)	same	
+bank-of-anthos	db-users	哪幾個服務背後有掛資料庫？	哪些服務有用到資料庫？	db-users 1.00 (next dependents-of 0.58)	same	
+sock-shop	db-users	有哪些服務是直接連 MongoDB 或 MySQL 的？	哪些服務有用到資料庫？	db-users 1.00 (next dependents-of 0.58)	same	
+train-ticket	db-users	哪些微服務有自己的資料表？	哪些服務會寫入 DB？	db-users 1.00 (next dependents-of 0.58)	same	
+sock-shop	db-users	list the services that keep state in a database	which services use a database?	db-users 1.00 (next dependents-of 0.57)	same	
+train-ticket	db-users	where does data get persisted, and by which services?	which services persist data?	db-users 1.00 (next undeployed 0.50)	same	
+bank-of-anthos	deploy-order	要從零把整套系統架起來，順序該怎麼安排？	建議的部署順序是什麼？	deploy-order 1.00 (next undeployed 0.54)	same	
+sock-shop	deploy-order	上 k8s 的時候哪些服務應該排在最後部署？	應該先部署哪個服務？	deploy-order 1.00 (next undeployed 0.74)	drifts	
+bank-of-anthos	deploy-order	give me a rollout sequence that respects the dependencies	what order should we deploy in?	deploy-order 1.00 (next undeployed 0.48)	same	
+sock-shop	deploy-order	in which order should the manifests be applied?	what order should we deploy in?	deploy-order 1.00 (next undeployed 0.48)	same	
+train-ticket	deploy-order	what's a safe bring-up sequence for all the services?	what is the start-up order?	deploy-order 1.00 (next startup-needs 0.51)	same	
+bank-of-anthos	undeployed	圖上有、但叢集裡根本沒跑起來的是哪些？	叢集裡缺了哪些服務？	undeployed 1.00 (next externals 0.72)	same	
+sock-shop	undeployed	有沒有服務被引用了卻沒有 Pod？	有引用但沒在跑的服務有哪些？	undeployed 1.00 (next dependencies-of 0.59)	same	
+train-ticket	undeployed	程式碼裡提到但實際沒部署上去的元件有哪些？	有引用但沒在跑的服務有哪些？	undeployed 1.00 (next dependencies-of 0.59)	same	
+bank-of-anthos	undeployed	are there services the graph knows about that have no running deployment?	which services are not deployed?	undeployed 1.00 (next db-users 0.50)	same	
+sock-shop	undeployed	what is missing from the namespace compared to the code?	what is documented but not evidenced in code?	mentioned-only 1.00 (next observed-edges 0.44)	drifts	
+train-ticket	undeployed	which components exist in the repo but were never deployed?	which services are not deployed?	undeployed 1.00 (next db-users 0.50)	drifts	
+bank-of-anthos	externals	系統有沒有對叢集外的網址發請求？	有沒有打到叢集外面的服務？	externals 1.00 (next undeployed 0.72)	same	
+sock-shop	externals	付款會不會打到外部的金流 API？	付款會不會呼叫外面的 API？	externals 0.79 (next subgraph 0.42)	same	
+train-ticket	externals	有沒有需要開 ServiceEntry 才能連的外部服務？	有沒有打到叢集外面的服務？	externals 1.00 (next undeployed 0.72)	same	
+bank-of-anthos	externals	does anything leave the cluster to reach an internet host?	does it reach anything outside the cluster?	externals 1.00 (next about-report 0.63)	same	
+sock-shop	externals	list the third-party endpoints the system relies on	does it call any third-party API?	externals 1.00 (next dependents-of 0.45)	same	
+train-ticket	externals	which calls go out to hosts outside the mesh?	which external hosts are called?	externals 1.00 (next dependents-of 0.40)	same	
+bank-of-anthos	async	服務之間有沒有用 pub/sub 在傳事件？	服務之間有用佇列傳訊息嗎？	async 1.00 (next dependencies-of 0.51)	same	
+sock-shop	async	誰把訊息丟進 rabbitmq、誰從裡面拿？	誰在發事件、誰在收？	async 1.00 (next about-report 0.53)	same	
+train-ticket	async	有哪些溝通是非同步、不等回應的？	有哪些非同步的邊？	async 0.89 (next uncovered 0.53)	same	
+bank-of-anthos	async	do any services talk through a queue instead of HTTP?	any queues or events?	async 1.00 (next about-report 0.40)	same	
+sock-shop	async	how does queue-master get its work, via a broker?	is there a message broker?	async 1.00 (next db-users 0.34)	same	
+train-ticket	async	which services emit or listen for events?	any queues or events?	async 1.00 (next about-report 0.40)	same	
+bank-of-anthos	mentioned-only	哪些邊只有 DeepWiki 說有、程式碼找不到？	哪些邊只被 DeepWiki 提到？	mentioned-only 0.58 (next uncovered 0.42)	same	
+sock-shop	mentioned-only	那些用點線畫的依賴代表什麼、有幾條？	點線的邊是哪些？	mentioned-only 1.00 (next observed-edges 0.84)	same	
+train-ticket	mentioned-only	有沒有依賴是純粹文件推測出來、沒有實證的？	哪些依賴沒有使用證據？	mentioned-only 1.00 (next externals 0.63)	same	
+bank-of-anthos	mentioned-only	which edges come only from the documentation layer?	which edges are mentioned only?	mentioned-only 1.00 (next uncovered 0.63)	same	
+sock-shop	mentioned-only	show me the dotted, unconfirmed edges	which edges are mentioned only?	mentioned-only 1.00 (next uncovered 0.63)	same	
+train-ticket	mentioned-only	are any dependencies based on docs alone rather than code?	which dependencies were documented but not evidenced in code?	mentioned-only 0.69 (next externals 0.58)	same	
+bank-of-anthos	about-report	這份報告是用哪些資料來源寫出來的？	報告是怎麼產生的？	about-report 1.00 (next async 0.46)	same	
+sock-shop	about-report	報告裡哪個收集步驟失敗了？	報告是怎麼產生的？	about-report 1.00 (next async 0.46)	drifts	
+train-ticket	about-report	這次分析是靜態分析還是有跑叢集？	這是 greenfield 還是 runtime？	about-report 1.00 (next observed-edges 0.56)	same	
+bank-of-anthos	about-report	what caveats should I keep in mind when reading this report?	what are the limitations of this report?	about-report 1.00 (next mentioned-only 0.31)	same	
+sock-shop	about-report	did this analysis actually drive traffic against a live cluster?	was the cluster queried?	about-report 1.00 (next externals 0.63)	same	
+train-ticket	about-report	which parts of this report were written by the LLM and which by code?	how was this report produced?	about-report 1.00 (next async 0.37)	drifts	
+sock-shop	subgraph	give me a picture of only orders, payment and what connects them	show only orders and payment in a picture	subgraph 1.00 (next path 0.61)	drifts	
+train-ticket	subgraph	show me a diagram of just ts-preserve-service, ts-seat-service and ts-order-service	show me a subgraph of ts-preserve-service, ts-seat-service and ts-order-service	subgraph 0.82 (next path 0.56)	same	
+sock-shop	subgraph	只看 carts 附近兩層的依賴圖	把 carts 附近的兩層依賴圖畫出來	subgraph 0.86 (next dependents-of 0.52)	same	

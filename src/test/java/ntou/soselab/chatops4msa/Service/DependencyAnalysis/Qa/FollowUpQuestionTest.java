@@ -178,7 +178,8 @@ public class FollowUpQuestionTest {
 
                 List<GraphQuery> planBefore = before.byRouter() ? before.decision.queries : withPrevious;
                 List<GraphQuery> planBlind = blind.byRouter() ? blind.decision.queries : withPrevious;
-                List<GraphQuery> planNow = now.byRouter() ? now.decision.queries : withPrevious;
+                List<GraphQuery> planNow = now.byRouter() ? now.decision.queries : now.withScope(withPrevious, f.lastPlan(), graph);
+                List<GraphQuery> carriedNow = now.byRouter() ? now.carried : planNow.subList(withPrevious.size(), planNow.size());
                 List<GraphQuery> planSkipping = saidNone(blind) ? List.of() : planBlind;
                 List<List<GraphQuery>> plans = List.of(withPrevious, without, planBefore, planBlind, planNow, planSkipping);
                 List<String> verdicts = new ArrayList<>();
@@ -195,7 +196,8 @@ public class FollowUpQuestionTest {
                 if ("global only".equals(verdicts.get(4))) k[3]++;
                 if (f.scoped()) {
                     // The plan can be right and the reply still list the whole system: read it.
-                    String reply = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n" + RefinerAnswerRegressionTest.contextOf(archive, graph, question, vector, topK, planNow), question);
+                    String reply = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n"
+                            + RefinerAnswerRegressionTest.contextOf(archive, graph, question, vector, topK, planNow, f.first(), carriedNow), question);
                     scopedReplies.append("### ").append(f.project()).append(": \"").append(f.first()).append("\" → \"").append(question).append("\"\n\n")
                             .append("- plan now: `").append(planNow).append("` (").append(verdicts.get(4)).append(")\n")
                             .append("- the first question's answer, by the engine: `").append(GraphQueryEngine.execute(graph, f.firstQuery()).replace("\n", " ").trim()).append("`\n\n")
@@ -235,8 +237,8 @@ public class FollowUpQuestionTest {
         // typed second, is the planner's when the router is unsure — and the planner is then shown a previous
         // turn that has nothing to do with it. The hold-out sentences the router is unsure of, three ways.
         StringBuilder standalone = new StringBuilder();
-        int unsure = 0;
-        int[] first = new int[3], firstBefore = new int[3], second = new int[3];     // correct, wrong, empty
+        int unsure = 0, refersBack = 0;
+        int[] first = new int[3], firstBefore = new int[3], second = new int[3], secondPlanner = new int[3];     // correct, wrong, empty
         StringBuilder worse = new StringBuilder();
         for (String archivePath : archivePaths.split(",")) {
             ReportArchive archive = ReportArchive.fromJson(new JSONObject(Files.readString(Path.of(archivePath.trim()))));
@@ -256,16 +258,22 @@ public class FollowUpQuestionTest {
                 String hints = ReportQaService.plannerHints(archive, row.question, vector);
                 List<GraphQuery> plannerAlone = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, ""), row.question), graph);
                 List<GraphQuery> plannerAfter = GraphQuery.parse(chat.ask(planner.systemPrompt(graph, hints, earlier.previous()), row.question), graph);
+                // Asked second, as the thread would take it: the refiner unless the words refer back, else the planner shown the previous turn.
+                QuestionRouting asSecond = CalibrationSupport.routeLikeProduction(router, refiner, row.question, vector, mentioned, earlier.first(), earlier.lastPlan(), graph);
+                List<GraphQuery> planSecond = asSecond.byRouter() ? asSecond.decision.queries : asSecond.withScope(plannerAfter, earlier.lastPlan(), graph);
+                if (asSecond.followUp) refersBack++;
                 String vFirst = RefinerAnswerRegressionTest.planVerdict(asFirst.byRouter() ? asFirst.decision.queries : plannerAlone, row.expected);
                 String vFirstBefore = RefinerAnswerRegressionTest.planVerdict(plannerAlone, row.expected);
-                String vSecond = RefinerAnswerRegressionTest.planVerdict(plannerAfter, row.expected);
+                String vSecond = RefinerAnswerRegressionTest.planVerdict(planSecond, row.expected);
+                String vSecondPlanner = RefinerAnswerRegressionTest.planVerdict(plannerAfter, row.expected);
+                secondPlanner["correct".equals(vSecondPlanner) ? 0 : "wrong".equals(vSecondPlanner) ? 1 : 2]++;
                 first["correct".equals(vFirst) ? 0 : "wrong".equals(vFirst) ? 1 : 2]++;
                 firstBefore["correct".equals(vFirstBefore) ? 0 : "wrong".equals(vFirstBefore) ? 1 : 2]++;
                 second["correct".equals(vSecond) ? 0 : "wrong".equals(vSecond) ? 1 : 2]++;
                 if ("correct".equals(vFirst) && !"correct".equals(vSecond)) {
                     worse.append("  - ").append(row.project).append(": \"").append(row.question).append("\" (expected ")
                             .append(String.join(" / ", row.expected)).append(") — as the first question ").append(asFirst.describe())
-                            .append("; as the second, after \"").append(earlier.first()).append("\", the planner ran ").append(plannerAfter).append('\n');
+                            .append("; as the second, after \"").append(earlier.first()).append("\", ").append(asSecond.describe()).append(", ran ").append(planSecond).append('\n');
                 }
             }
         }
@@ -276,7 +284,9 @@ public class FollowUpQuestionTest {
                 .append("| asked as | who plans | correct | wrong intent | empty plan |\n|---|---|---|---|---|\n")
                 .append("| the first question, before the refiner | planner | ").append(firstBefore[0]).append(" | ").append(firstBefore[1]).append(" | ").append(firstBefore[2]).append(" |\n")
                 .append("| the first question, now | refiner, else planner | ").append(first[0]).append(" | ").append(first[1]).append(" | ").append(first[2]).append(" |\n")
-                .append("| the second question, now | planner, shown the unrelated previous turn | ").append(second[0]).append(" | ").append(second[1]).append(" | ").append(second[2]).append(" |\n\n")
+                .append("| the second question, until 2026-11-30 | planner, shown the unrelated previous turn | ").append(secondPlanner[0]).append(" | ").append(secondPlanner[1]).append(" | ").append(secondPlanner[2]).append(" |\n")
+                .append("| the second question, now | refiner unless the words refer back, else that planner | ").append(second[0]).append(" | ").append(second[1]).append(" | ").append(second[2]).append(" |\n\n")
+                .append("Of the ").append(unsure).append(", ").append(refersBack).append(" refer back by their words (那些, them, …) and go to the planner when asked second.\n\n")
                 .append("Correct as the first question but not as the second:\n").append(worse.length() == 0 ? "  - none\n" : worse).append('\n');
 
         StringBuilder md = new StringBuilder("# Follow-up questions\n\n");
@@ -369,26 +379,48 @@ public class FollowUpQuestionTest {
         assertEquals("wrong", verdict(List.of(new GraphQuery("async", List.of())), List.of(whole, first)));
     }
 
-    /** The thread's second message: a confident whole-system route also runs the previous question's node query. */
+    /** The thread's second message: a whole-system plan on a follow-up that refers back also runs the previous question's node query. */
     @Test
-    void aConfidentWholeSystemRouteOnAFollowUpCarriesThePreviousQuery() {
+    void aWholeSystemPlanOnAFollowUpCarriesThePreviousQuery() {
         DependencyGraph g = new DependencyGraph("ns");
         for (String s : List.of("frontend", "userservice")) g.addNode(s, DependencyGraph.KIND_SERVICE);
-        SemanticRouter.Decision externals = new SemanticRouter.Decision("externals", 0.69, "about-report", 0.61, true, List.of(new GraphQuery("externals", List.of())), false);
+        List<GraphQuery> externals = List.of(new GraphQuery("externals", List.of()));
         assertEquals("[dependencies-of(frontend)]", QuestionRouting.scopeOf(externals, "[dependencies-of(frontend)]", g).toString());
-        // Not carried: a previous whole-system list, a picture, an edit, a node no longer on the graph, no previous plan, an unsure route, a node route.
+        // Not carried: a previous whole-system list, a picture, an edit, a node no longer on the graph, no previous plan, an empty plan, a node plan.
         assertTrue(QuestionRouting.scopeOf(externals, "[uncovered(), unobserved-edges()]", g).isEmpty());
         assertTrue(QuestionRouting.scopeOf(externals, "[subgraph(frontend, userservice)]", g).isEmpty());
         assertTrue(QuestionRouting.scopeOf(externals, "[add-edge(frontend, userservice)]", g).isEmpty());
         assertTrue(QuestionRouting.scopeOf(externals, "[dependencies-of(contacts)]", g).isEmpty());
         assertTrue(QuestionRouting.scopeOf(externals, "", g).isEmpty());
         assertTrue(QuestionRouting.scopeOf(externals, "[dependencies-of(frontend)]", null).isEmpty());
+        assertTrue(QuestionRouting.scopeOf(List.of(), "[dependencies-of(frontend)]", g).isEmpty());
+        assertTrue(QuestionRouting.scopeOf(List.of(new GraphQuery("dependents-of", List.of("userservice"))), "[dependencies-of(frontend)]", g).isEmpty());
+        // The same rule on the planner's plan, through the routing: only on a follow-up that refers back.
         SemanticRouter.Decision unsure = new SemanticRouter.Decision("externals", 0.55, "async", 0.50, false, List.of(), false);
-        assertTrue(QuestionRouting.scopeOf(unsure, "[dependencies-of(frontend)]", g).isEmpty());
-        SemanticRouter.Decision callers = new SemanticRouter.Decision("dependents-of", 0.9, "dependencies-of", 0.6, true, List.of(new GraphQuery("dependents-of", List.of("userservice"))), false);
-        assertTrue(QuestionRouting.scopeOf(callers, "[dependencies-of(frontend)]", g).isEmpty());
+        QuestionRouting followUp = new QuestionRouting(unsure, unsure, null, false, true, List.of());
+        assertEquals("[externals(), dependencies-of(frontend)]", followUp.withScope(externals, "[dependencies-of(frontend)]", g).toString());
+        QuestionRouting first = new QuestionRouting(unsure, unsure, null, false, false, List.of());
+        assertEquals("[externals()]", first.withScope(externals, "[dependencies-of(frontend)]", g).toString());
         // The stored form parses back, in either spelling of a list.
         assertEquals("[dependencies-of(frontend), externals()]", GraphQuery.parseStored("[dependencies-of(frontend), externals()]", g).toString());
         assertTrue(GraphQuery.parseStored("nothing here", g).isEmpty());
+    }
+
+    /** Every follow-up of the fixture refers back by its words; a sentence that stands on its own does not. */
+    @Test
+    void theFollowUpsReferBackAndStandaloneSentencesDoNot() throws Exception {
+        for (FollowUp f : load()) {
+            boolean namesNode = !f.expected().args.isEmpty() && f.question().contains(f.expected().args.get(0));
+            assertTrue(QuestionRouting.refersBack(f.question(), namesNode), f.question());
+        }
+        for (String q : List.of("有哪些依賴關係目前還缺流量佐證？", "are any dependencies based on docs alone rather than code?",
+                "which services open connections to accounts-db or ledger-db?", "if ledger-db went offline, which services would feel it?",
+                "哪些微服務有自己的資料表？", "do any services talk through a queue instead of HTTP?", "which parts of this report were written by the LLM and which by code?")) {
+            assertFalse(QuestionRouting.refersBack(q, q.contains("ledger-db")), q);
+        }
+        // A pronoun refers back only when no service is named.
+        assertTrue(QuestionRouting.refersBack("what needs to be up before it starts?", false));
+        assertFalse(QuestionRouting.refersBack("if ledger-db went offline, which services would feel it?", true));
+        assertTrue(QuestionRouting.refersBack("那些用點線畫的依賴代表什麼、有幾條？", false), "a demonstrative counts even when it is not one: the cost is the planner, as before");
     }
 }
