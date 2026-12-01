@@ -196,8 +196,9 @@ public class FollowUpQuestionTest {
                 if ("global only".equals(verdicts.get(4))) k[3]++;
                 if (f.scoped()) {
                     // The plan can be right and the reply still list the whole system: read it.
-                    String reply = chat.ask(qaPrompt + "\n\n# CONTEXT\n\n"
-                            + RefinerAnswerRegressionTest.contextOf(archive, graph, question, vector, topK, planNow, f.first(), carriedNow), question);
+                    // The scope rule goes where the bot puts it: after the prompt's rules, before the CONTEXT.
+                    String reply = chat.ask(qaPrompt + ReportQaService.scopeRule(f.first(), carriedNow) + "\n\n# CONTEXT\n\n"
+                            + RefinerAnswerRegressionTest.contextOf(archive, graph, question, vector, topK, planNow), question);
                     scopedReplies.append("### ").append(f.project()).append(": \"").append(f.first()).append("\" → \"").append(question).append("\"\n\n")
                             .append("- plan now: `").append(planNow).append("` (").append(verdicts.get(4)).append(")\n")
                             .append("- the first question's answer, by the engine: `").append(GraphQueryEngine.execute(graph, f.firstQuery()).replace("\n", " ").trim()).append("`\n\n")

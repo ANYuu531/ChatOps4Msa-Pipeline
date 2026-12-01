@@ -459,6 +459,38 @@ bash docs/experiments/2026-11-19-refiner-regression/run-round-six.sh
 | 2/3 原 68 句 | 同上；「不在期望意圖」要變 0（about-report 修好）；計畫 empty 2→1 | 任何一項和第五輪方向相反 |
 | 3/3 接續問句 | scoped 4 句 right 4、whole system only 0；**4 則回覆**每則要先講上一句那幾個服務；new-node／new-intent 16 句仍全對（字詞表要是漏了哪一句，它會被修飾改寫，看 `now` 那欄有沒有 rewritten）；獨立問句排第二句：新列「until 2026-11-30」39/3/2 對「now」要回到 41 或 42，而且「refer back」句數應為 2 | 16 句有任何一句 rewritten 且錯 → 字詞表漏字，補上重跑；回覆仍列整個系統 → 說明文字沒用，改成在回答 prompt 的規則區而不是結果區 |
 
+### 結果（第六輪，機器 B 2026-12-01，commit 5bcd00c）
+
+照上面那張表讀：
+
+| 段 | 結果 | 讀法 |
+|---|---|---|
+| 1/3 新 60 句 | 沒碰到的 31 句裡路由有把握 28 句、錯 0；有插手的 29 句：`now` 計畫對 29、F1 0.999；**strict 計畫對 28（1 句空：「frontend 送出的請求是經過哪些服務才走到 ledger-db 的」排不出 path）、F1 0.987**；路由單獨回答的 28 句 strict 同意 26；strict 1 次呼叫 0.93 秒，`now` 2.03 次 1.82 秒 | strict 少 1 句、F1 低 0.012，在「≥ now」和「明顯差」中間；單看這段不能定案 |
+| 2/3 原 68 句 | 「不在期望意圖」**0**（about-report 修好）、計畫 empty 2→1（剩下的 1 句是「which parts of this report were written by the LLM and which by code?」，planner 也排不出）；`now` 計畫對 37、錯 0、F1 0.998；**strict 計畫對 32、錯 4、空 2、F1 0.948**；路由單獨回答的 24 句 strict 同意 20 | strict 少 5 句，明顯差。strict 錯的 4 句：db-users 被拆成兩個 `dependents-of`、externals 排成 `edges-of-type(external)`、「有哪些依賴關係目前還缺流量佐證」排到 `mentioned-only`、「docs alone」排到 `unobserved-edges`——後兩句正是第五輪 planner（自由文字）也錯、修飾才救回來的兩句。schema 鎖的是格式，不是意圖 |
+| 3/3 接續問句 | `now` **20 對、錯 0、空 0、只給全域 0**；scoped 4/4 兩個查詢都跑（「那有連到叢集外面的嗎？」路由沒把握→planner，planner 的計畫也帶了 `dependencies-of(frontend)`）；new-node 10/10、new-intent 6/6，`now` 那欄 16 句都是「refers back → planner」、沒有一句被改寫；獨立問句排第二句 **41/1/2**（第五輪 39/3/2、當第一句 42/0/2），掉的 1 句是 db-users 那句，兩種 prompt 下 planner 排法不同，和修飾無關；「refer back」句數 1，不是 2：另一句「那些用點線畫的依賴代表什麼」是 sock-shop 的，這段只跑 BoA 和 train-ticket 的 44 句 | **4 則回覆讀過：3 則先講上一句的範圍**（ledgerwriter→db-users：「呼叫 ledgerwriter 的只有 frontend，它不直接連資料庫」；ts-seat-service→mentioned-only：「這 6 條都不是只有文件提到」；frontend→externals：整個系統都沒有對外呼叫，範圍內自然也沒有），**1 則還是列整個系統**（ts-preserve-service→async：直接列 ts-delivery／ts-notification 用 rabbitmq，沒說 ts-preserve-service 呼叫的六個都沒用佇列） |
+
+結論：
+
+1. **修飾留著，strict 當論文裡的對照。** 一層對四層：strict 在 67 句有插手的句子上計畫對 60、`now` 66；在路由單獨回答的 52 句上 strict 46、路由 52。合起來 119 句 strict 106（89%）、現行 118（99%）。strict 便宜一半（1 次呼叫對 2 次），但輸在整個系統的問句（db-users／externals／uncovered／mentioned-only）選錯運算子，這正是路由靠例句、修飾靠改寫在做的事。第七輪不換預設。
+2. 第二句規則三處都照預期：接續 20/20、獨立問句排第二句回到 41、字詞表沒有漏字。
+3. 唯一沒過的是回覆端：範圍說明放在查詢結果下面，4 則有 3 則照做。照先寫好的讀法改：**搬到回答 prompt 的規則區**（`ReportQaService.scopeRule`，接在 Rules 清單最後、CONTEXT 之前，寫成「這一句有範圍、先答範圍內、不准只給全域清單」的規則）。離線測試 144 全過（規則不影響計畫，只改 system prompt 的組合）。
+
+### 第七輪怎麼跑
+
+```bash
+cd ~/Desktop/ChatOps4Msa-Pipeline && git pull
+bash docs/experiments/2026-11-19-refiner-regression/run-round-seven.sh
+```
+
+只跑接續問句那一段（約 280 次 chat、10–15 分鐘），結果在 `round-seven/`。
+
+### 第七輪怎麼讀（先寫好，結果出來不改）
+
+| 要看 | 怎樣算有問題 |
+|---|---|
+| 「Scoped follow-ups」4 則回覆，每則第一句要講上一句那幾個服務在不在清單裡；尤其 ts-preserve-service→async 那則要說「ts-preserve-service 呼叫的服務都沒有用佇列」再列系統其他部分 | 4 則裡仍有列整個系統的：規則區也壓不住，就改回答端的程式——把 carried 的結果和全域清單用程式先交集、把交集結果直接寫進 GRAPH FACTS，模型只要唸 |
+| 計畫那幾張表要和第六輪逐字相同（20/0/0/0、41/1/2、refer back 1） | 不同就是回答 prompt 之外的東西動了，先查 |
+
 ## 第五輪跑的時候準備的（2026-11-30，不影響第五輪：機器 B 已經 pull 過才改）
 
 回頭檢查流程時另外列了十點（修飾的四層其實在做同一件事、門檻的保證可以有統計陳述、接續問句有標準解法、DSL 不能組合、沒有真實使用者問句、意思判定沒量過自己、回答評分可以拿掉、樣本量、reranker、「第一句」是位置不是性質）。先做不用跑實驗的三件，和一條下一輪要用的對照手臂：

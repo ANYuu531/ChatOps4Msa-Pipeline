@@ -441,13 +441,7 @@ public class RefinerAnswerRegressionTest {
     }
 
     static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries) {
-        return contextOf(archive, graph, question, vector, topK, queries, "", List.of());
-    }
-
-    /** With the scope note the thread adds when {@code carried} queries were run again beside a follow-up's plan. */
-    static String contextOf(ReportArchive archive, DependencyGraph graph, String question, double[] vector, int topK, List<GraphQuery> queries,
-                            String previousQuestion, List<GraphQuery> carried) {
-        String queryResults = ReportQaService.queryResultsFor(graph, queries) + ReportQaService.scopeNote(previousQuestion, carried);
+        String queryResults = ReportQaService.queryResultsFor(graph, queries);
         Set<String> plannedNodes = new LinkedHashSet<>();
         for (GraphQuery q : queries) if (!"edges-of-type".equals(q.op)) plannedNodes.addAll(q.args);
         return ReportQaService.buildContext(archive, graph, question, vector, topK, queryResults, plannedNodes);

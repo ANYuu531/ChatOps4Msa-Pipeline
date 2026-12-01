@@ -387,7 +387,7 @@ public class ReportQaService {
             }
         }
         queries = queries.stream().filter(q -> !q.isEdit()).toList();
-        String queryResults = queryResultsFor(graph, queries) + scopeNote(previousQuestion(archive), carried);
+        String queryResults = queryResultsFor(graph, queries);
 
         // Nodes the plan named that the question did not spell (the model mapped
         // "the login service" to userservice): their fact sheets are wanted too.
@@ -398,7 +398,8 @@ public class ReportQaService {
         String context = buildContext(archive, graph, question, questionVector, topK, queryResults, planned);
 
         JSONArray messages = new JSONArray();
-        messages.put(new JSONObject().put("role", "system").put("content", promptTemplate + "\n\n# CONTEXT\n\n" + context));
+        messages.put(new JSONObject().put("role", "system").put("content",
+                promptTemplate + scopeRule(previousQuestion(archive), carried) + "\n\n# CONTEXT\n\n" + context));
         int from = Math.max(0, archive.history.size() - HISTORY_TURNS * 2);
         for (int i = from; i < archive.history.size(); i++) messages.put(archive.history.get(i));
         messages.put(new JSONObject().put("role", "user").put("content", question));
@@ -613,18 +614,21 @@ public class ReportQaService {
     }
 
     /**
-     * Told to the answer model under the query results when a follow-up refers back and the
-     * previous question's node queries were run again beside a whole-system list: which result
-     * is the scope and which is the wider list. Without it the model answered 2 of 3 such
-     * follow-ups with the whole-system list even though both results were in front of it
-     * (round five, 2026-11-30). Empty when nothing was carried.
+     * One more rule for the answer model when a follow-up refers back and the previous
+     * question's node queries were run again beside a whole-system list: which result is the
+     * scope and which is the wider list. Without it the model answered 2 of 3 such follow-ups
+     * with the whole-system list even though both results were in front of it (round five,
+     * 2026-11-30). Written under the query results first, it was followed on 3 of 4 (round six,
+     * 2026-12-01); since then it is appended to the prompt's rules, before the CONTEXT, as a rule
+     * and not as a note among the facts. Empty when nothing was carried.
      */
-    static String scopeNote(String previousQuestion, List<GraphQuery> carried) {
+    static String scopeRule(String previousQuestion, List<GraphQuery> carried) {
         if (carried == null || carried.isEmpty()) return "";
-        return "\n\nScope of this question: it follows \"" + previousQuestion + "\" and refers back to it. "
-                + "The whole-system result above is wider than what was asked; the result of " + carried
-                + " (also above) is the scope. Answer first about the services in that scope — say which of them appear "
-                + "in the whole-system result, or that none does — and then, in one line, whether the rest of the system has more.\n";
+        return "\n- THIS QUESTION IS SCOPED. It follows \"" + previousQuestion + "\" and refers back to it, so it asks"
+                + " only about the services in the result of " + carried + " under GRAPH FACTS; the whole-system result"
+                + " there is wider than the question. Answer in this order: first, within the scope — name which of those"
+                + " services appear in the whole-system result, or say plainly that none of them does; then, in one line,"
+                + " whether the rest of the system has more. Never answer with the whole-system list alone.\n";
     }
 
     /** Everything the thread receives for an answer, as text: the reply, then the attached list. */
