@@ -625,15 +625,19 @@ public class ReportQaService {
      * results), 3 of 4 (round six, 12-01, same note) and 2 of 4 with one service wrongly placed
      * in the scope (round seven, 12-01, as a rule here). Since then the intersection is computed
      * by {@link GraphQueryEngine#scopeBlock} and written first under GRAPH FACTS; this rule only
-     * says to lead with it. Empty when nothing was carried.
+     * says to lead with it. Round eight (12-01): 4 of 4 replies in scope, but told to use the
+     * block's words the model copied its English heading into Chinese answers, so the rule now
+     * asks for the question's language and no heading. Empty when nothing was carried.
      */
     static String scopeRule(String previousQuestion, List<GraphQuery> carried) {
         if (carried == null || carried.isEmpty()) return "";
         return "\n- THIS QUESTION IS SCOPED: it follows \"" + previousQuestion + "\" and refers back to it. GRAPH FACTS starts"
                 + " with a block \"Scope of this follow-up (computed by code)\" that already names the scope's services and"
-                + " which of them the whole-system result lists. Lead with that block, in its words: the scope's services"
-                + " and what is or is not among them. Then one line on what the rest of the system adds. Never answer with"
-                + " the whole-system list alone, and never place a service in the scope that the block does not name.\n";
+                + " which of them the whole-system result lists. Lead with what that block says — the scope's services and"
+                + " what is or is not among them — then one line on what the rest of the system adds. Say it in your own"
+                + " words and in the language of the question (the block is English; a Chinese question gets a Chinese"
+                + " answer); do not repeat the block's heading. Never answer with the whole-system list alone, and never"
+                + " place a service in the scope that the block does not name.\n";
     }
 
     /** Everything the thread receives for an answer, as text: the reply, then the attached list. */

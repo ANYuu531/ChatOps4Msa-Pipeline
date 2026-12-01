@@ -527,6 +527,41 @@ bash docs/experiments/2026-11-19-refiner-regression/run-round-eight.sh
 | 4 則回覆每則要和它上面「the scope block, by code」那行一致：ts-preserve-service 那則要說它呼叫的六個服務都沒有用佇列、再提系統裡 ts-delivery／ts-notification 有；ledgerwriter 那則只能說 frontend 不連資料庫，不准出現 balancereader 在範圍內 | 仍有一則列整個系統或放進範圍外的服務 → 模型連唸都不照唸，就把那段直接當回覆的開頭由程式寫、模型只補後半 |
 | 計畫那幾張表和第六、七輪逐字相同（20/0/0/0、41/1/2、refer back 1） | 不同就是回答 prompt 之外的東西動了，先查 |
 
+### 結果（第八輪，機器 B 2026-12-01，commit 6a6396d）
+
+計畫那幾張表和第六、七輪逐字相同：`now` 20/0/0/0、獨立問句排第二句 41/1/2、refer back 1（「第一句、修飾前」那列 40/2/2 變 39/2/3，是沒在用的 planner 手臂自己的浮動）。
+
+**4 則 scoped 回覆 4 則都在範圖內，沒有一則列整個系統、沒有一則把範圍外的服務放進範圍**：
+
+| 接續 | 第八輪回覆的開頭 |
+|---|---|
+| frontend→有連到叢集外面的嗎 | 範圍是 frontend 呼叫的 5 個服務，沒有一個連到叢集外；整個系統也沒有 |
+| ledgerwriter 的呼叫者→哪些連資料庫 | 範圍只有 frontend，它不直接連資料庫；範圍外 5 條 service→db 列在後面 |
+| ts-preserve-service 的被呼叫者→有用到訊息佇列的嗎 | 這 6 個服務都沒有非同步邊；系統裡 ts-delivery／ts-notification 經 rabbitmq 有，「但這些不在您問的範圍內」 |
+| ts-seat-service 的呼叫者→有只在文件提到的嗎 | 這 6 條都不是 mentioned-only |
+
+四輪的對照（同 4 句、同模型、temperature 0）：
+
+| 怎麼告訴模型範圍 | 回覆在範圍內 |
+|---|---|
+| 第五輪：兩份事實並排，沒說哪份是範圖 | 1/3 |
+| 第六輪：結果區下面一段說明 | 3/4 |
+| 第七輪：規則區一條規則 | 2/4，外加一次把範圍外的服務放進範圖 |
+| 第八輪：**交集由程式算、寫進 GRAPH FACTS** | **4/4** |
+
+這條線到這裡定案：scoped 接續問句的範圍由程式交集，模型只唸。和報告第 5 節、覆蓋率一樣的原則。
+
+剩一個措辭問題：規則寫「照那段的字講」，模型把英文標題「Scope of this follow-up (computed by code):」照抄進回覆開頭，兩則中文問句答成中英夾雜（第一則幾乎全英文、第三則前半英文後半中文）。這違反 prompt 本來就有的「用問句的語言回答」，是我那句「in its words」壓過去的。改規則一句：用問句的語言、自己的話、不抄標題（`ReportQaService.scopeRule`）。離線 145 全過。
+
+### 第九輪（可選）怎麼跑、怎麼讀
+
+```bash
+cd ~/Desktop/ChatOps4Msa-Pipeline && git pull
+bash docs/experiments/2026-11-19-refiner-regression/run-round-nine.sh
+```
+
+只跑接續段（約 280 次）。要看的只有 4 則回覆：中文問句要全中文、開頭不是「Scope of this follow-up」、仍 4/4 在範圍內；計畫表逐字相同。不跑也可以：範圍對錯已由程式保證，這輪只量措辭。
+
 ## 第五輪跑的時候準備的（2026-11-30，不影響第五輪：機器 B 已經 pull 過才改）
 
 回頭檢查流程時另外列了十點（修飾的四層其實在做同一件事、門檻的保證可以有統計陳述、接續問句有標準解法、DSL 不能組合、沒有真實使用者問句、意思判定沒量過自己、回答評分可以拿掉、樣本量、reranker、「第一句」是位置不是性質）。先做不用跑實驗的三件，和一條下一輪要用的對照手臂：
