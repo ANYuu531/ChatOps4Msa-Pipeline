@@ -155,3 +155,17 @@ bash docs/experiments/2026-11-12-question-refiner/run-on-machine-b.sh 3 nearest 
 **定案**：`dependency.qa.question-refiner=true`、`dependency.qa.refiner.band.score=0.06`、`dependency.qa.refiner.band.lead=0.02` 填進 `application-template.properties`。待辦：hold-out F（沒看過的系統）再驗一次判定，因為判定的標準是看著這批的錯例改的。
 
 **第二部分（帶寬）**：選定 **0.06／0.02**。目前門檻下帶寬裡 9 句、全部 AGREE、誤傷 0、白問 0（本來就沒有可攔的）。替身：「≤1 錯」那組（0.51/0.08/0.80）錯的 1 句在帶寬裡、第二意見說 DISAGREE；9/14 之前那組（0.58/0.04/0.85）錯的 10 句全在帶寬裡，DISAGREE 8、AGREE 1（「有哪些依賴是經過實測確認存在的」，和第一部分錯的是同一句）、FAILED 1（none 那句）。天花板「H 以下全部」也是攔 8，所以 0.06／0.02 用最少的呼叫（9 句對 31 句）拿到一樣的攔截。33 句校準仍 33/33、有把握的沒被碰。
+
+## 意思判定對人（2026-12-01，`judge-audit.tsv`、`JudgeAuditTest`）
+
+第五輪定案裡判定被問到的 83 對句子（A 原句、B 改寫句），人照同一條題目「B 的答案能不能回答 A」逐句填 `human` 欄（先由 Claude 盲判、逐條寫理由，使用者看過照填）。結果：
+
+| | 數 |
+|---|---|
+| 一致 | 76 / 83（91.6%） |
+| 判定說 same、人說 different（漂移被放過） | 5 |
+| 判定說 different、人說 same（好的改寫被擋） | 2 |
+
+放過的 5 句：end up calling（間接呼叫者→直接使用者）、「前端哪些功能」（範圍收到前端→全系統）、「間接呼叫得到嗎」→「會不會呼叫」、「打到的比例」→「沒打到的清單」、「queue-master 怎麼拿工作」→「有沒有 broker」。**五句的改寫都仍路到期望的意圖**（dependents-of、impact-of、path、uncovered、async），所以第五輪「採用但錯」是 0 不是判定的功勞，是前一道門「改寫句的意圖要等於模型自己說的」先擋住了會換意圖的改寫，判定只是在同意圖裡再挑措辭漂移；它放過的這五句漂移都沒改變查詢。擋掉的 2 句（repo 裡有但沒部署→不在跑的服務；orders、payment 和中間連線的圖→只畫 orders 和 payment）改寫是對的，被擋只多花一次 planner 呼叫，答案仍對。
+
+讀法：判定不是守住正確率的那道門，是省呼叫的那道門（擋掉漂移就不用再問 planner）；91.6% 一致、放過的沒有咬到查詢，維持現狀，不調 prompt。這五句人判為 different 都有可議之處（B 的答案其實包含 A 要的），已在填的時候註明。

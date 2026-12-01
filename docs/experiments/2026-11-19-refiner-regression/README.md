@@ -575,7 +575,7 @@ scoped 接續問句到此收工：範圍由程式交集、回覆四輪 1/3→3/4
 | 事 | 在哪 |
 |---|---|
 | 有把握但錯＝0 能保證什麼：Clopper-Pearson 上界。102 句的 36 句有把握 0 錯 → 上界 8.0%（而且是 in-sample）；加 33 句的 24 句 → 60 句 4.9%；要到 2% 要約 150 句 | `docs/threshold-design.md` §3.9 |
-| 意思判定對人：第五輪定案 83 次判定做成表，等人填 `human` 欄（same／different），`JudgeAuditTest` 算一致率與兩種不一致 | `docs/experiments/2026-11-12-question-refiner/judge-audit.tsv` |
+| 意思判定對人：第五輪定案 83 次判定做成表，人填 `human` 欄（same／different），`JudgeAuditTest` 算一致率與兩種不一致。**12/1 填完：一致 76/83（91.6%），放過 5（改寫都仍在期望意圖，查詢沒變）、擋掉 2（多一次 planner 呼叫，答案仍對）；判定是省呼叫的門不是正確率的門，不調** | `docs/experiments/2026-11-12-question-refiner/judge-audit.tsv`、該目錄 README 末節 |
 | **第三條手臂：planner 單獨、strict JSON schema**（Structured Outputs，2024/8 起正式提供）。schema 只允許目錄裡的非改圖運算子和這張圖的節點 id，一次呼叫。跑在和 `before`／`now` 同樣的句子上，也跑在路由單獨回答的句子上（看它和路由同不同意）。這是「一層對四層」的對照：如果它在新 60 句和 68 句上和 `now` 一樣好，修飾那三層（改寫、判定、守門）就沒有存在的理由。bot 沒有跑這條 | `RefinerAnswerRegressionTest`，預設開，`-Dqa.strict=false` 關；報告多一節「The third arm」 |
 
 第五輪結果回來後再決定第六輪跑什麼；strict 手臂會多約 100 次呼叫。
