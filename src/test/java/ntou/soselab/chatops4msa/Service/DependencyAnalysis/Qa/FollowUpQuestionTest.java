@@ -196,12 +196,13 @@ public class FollowUpQuestionTest {
                 if ("global only".equals(verdicts.get(4))) k[3]++;
                 if (f.scoped()) {
                     // The plan can be right and the reply still list the whole system: read it.
-                    // The scope rule goes where the bot puts it: after the prompt's rules, before the CONTEXT.
+                    // As the bot assembles it: the scope rule after the prompt's rules, the scope block first under GRAPH FACTS.
                     String reply = chat.ask(qaPrompt + ReportQaService.scopeRule(f.first(), carriedNow) + "\n\n# CONTEXT\n\n"
-                            + RefinerAnswerRegressionTest.contextOf(archive, graph, question, vector, topK, planNow), question);
+                            + RefinerAnswerRegressionTest.contextOf(archive, graph, question, vector, topK, planNow, f.first(), carriedNow), question);
                     scopedReplies.append("### ").append(f.project()).append(": \"").append(f.first()).append("\" → \"").append(question).append("\"\n\n")
                             .append("- plan now: `").append(planNow).append("` (").append(verdicts.get(4)).append(")\n")
-                            .append("- the first question's answer, by the engine: `").append(GraphQueryEngine.execute(graph, f.firstQuery()).replace("\n", " ").trim()).append("`\n\n")
+                            .append("- the first question's answer, by the engine: `").append(GraphQueryEngine.execute(graph, f.firstQuery()).replace("\n", " ").trim()).append("`\n")
+                            .append("- the scope block, by code: `").append(GraphQueryEngine.scopeBlock(graph, planNow, carriedNow, f.first()).replace("\n", " ").trim()).append("`\n\n")
                             .append(reply.strip().replaceAll("(?m)^", "> ")).append("\n\n");
                 }
                 if (before.byRouter()) {
@@ -405,6 +406,55 @@ public class FollowUpQuestionTest {
         // The stored form parses back, in either spelling of a list.
         assertEquals("[dependencies-of(frontend), externals()]", GraphQuery.parseStored("[dependencies-of(frontend), externals()]", g).toString());
         assertTrue(GraphQuery.parseStored("nothing here", g).isEmpty());
+    }
+
+    /** The intersection a scoped follow-up asks for is computed by code and written first, so the model only reads it. */
+    @Test
+    void theScopeBlockIntersectsTheWholeSystemListWithThePreviousAnswer() {
+        DependencyGraph g = new DependencyGraph("ns");
+        for (String s : List.of("frontend", "ledgerwriter", "balancereader", "userservice", "contacts")) g.addNode(s, DependencyGraph.KIND_SERVICE);
+        g.addNode("ledger-db", DependencyGraph.KIND_DB);
+        g.addNode("accounts-db", DependencyGraph.KIND_DB);
+        g.addNode("github.com", DependencyGraph.KIND_EXTERNAL);
+        for (String t : List.of("ledgerwriter", "balancereader", "userservice", "contacts")) g.addEdge("frontend", t, "sync-http", DependencyGraph.PROV_CODE, DependencyGraph.CONF_DOCUMENTED, false, 0, "a");
+        g.addEdge("ledgerwriter", "ledger-db", "db", DependencyGraph.PROV_CODE, DependencyGraph.CONF_DOCUMENTED, false, 0, "a");
+        g.addEdge("balancereader", "ledger-db", "db", DependencyGraph.PROV_CODE, DependencyGraph.CONF_DOCUMENTED, false, 0, "a");
+        g.addEdge("userservice", "accounts-db", "db", DependencyGraph.PROV_CODE, DependencyGraph.CONF_DOCUMENTED, false, 0, "a");
+        g.addEdge("contacts", "github.com", "sync-http", DependencyGraph.PROV_CODE, DependencyGraph.CONF_DOCUMENTED, false, 0, "a");
+        GraphQuery dbUsers = new GraphQuery("db-users", List.of());
+        GraphQuery externals = new GraphQuery("externals", List.of());
+        GraphQuery async = new GraphQuery("async", List.of());
+        GraphQuery callees = new GraphQuery("dependencies-of", List.of("frontend"));
+        GraphQuery callers = new GraphQuery("dependents-of", List.of("ledgerwriter"));
+
+        // "frontend 會呼叫哪些服務？" → "那有用到資料庫的嗎？": the scope is frontend's four callees, not frontend.
+        String block = GraphQueryEngine.scopeBlock(g, List.of(dbUsers, callees), List.of(callees), "frontend 會呼叫哪些服務？");
+        assertTrue(block.startsWith("### Scope of this follow-up (computed by code)\n"), block);
+        assertTrue(block.contains("4 node(s)") && block.contains("ledgerwriter, balancereader, userservice, contacts."), block);
+        assertTrue(block.contains("db-users() lists 3 entries:"), block);
+        assertTrue(block.contains("ledgerwriter -> ledger-db") && block.contains("balancereader -> ledger-db") && block.contains("userservice -> accounts-db"), block);
+        assertTrue(block.contains("The rest of the system adds nothing"), block);
+        // "Which services call ledgerwriter?" → "and which ones talk to a database?": the scope is frontend alone, and it does not.
+        block = GraphQueryEngine.scopeBlock(g, List.of(dbUsers, callers), List.of(callers), "Which services call ledgerwriter?");
+        assertTrue(block.contains("1 node(s)") && block.contains("lists: frontend."), block);
+        assertTrue(block.contains("db-users() lists NOTHING: none of frontend is in that result."), block);
+        assertTrue(block.contains("has 3 more entries"), block);
+        assertFalse(block.contains("balancereader -> ledger-db"), "round seven's reply put balancereader in the scope; the block cannot");
+        // Within the scope one of frontend's callees reaches outside; the whole-system list has nothing else.
+        block = GraphQueryEngine.scopeBlock(g, List.of(externals, callees), List.of(callees), "frontend 會呼叫哪些服務？");
+        assertTrue(block.contains("externals() lists 1 entry:") && block.contains("contacts -> github.com"), block);
+        // An empty whole-system result: nothing in the scope either, and no remark counted as an entry.
+        block = GraphQueryEngine.scopeBlock(g, List.of(async, callees), List.of(callees), "frontend 會呼叫哪些服務？");
+        assertTrue(block.contains("async() lists NOTHING") && block.contains("adds nothing"), block);
+        // Nothing carried, or a carried query that lists no node: no block, the context is what it was.
+        assertEquals("", GraphQueryEngine.scopeBlock(g, List.of(dbUsers), List.of(), "x"));
+        assertEquals("", GraphQueryEngine.scopeBlock(g, List.of(dbUsers, new GraphQuery("dependents-of", List.of("frontend"))), List.of(new GraphQuery("dependents-of", List.of("frontend"))), "x"));
+        assertEquals(ReportQaService.queryResultsFor(g, List.of(dbUsers)), ReportQaService.queryResultsFor(g, List.of(dbUsers), "x", List.of()));
+        // The block heads the query results the model reads, and the rule names it.
+        String results = ReportQaService.queryResultsFor(g, List.of(dbUsers, callers), "Which services call ledgerwriter?", List.of(callers));
+        assertTrue(results.startsWith("### Scope of this follow-up") && results.contains("### Query: db-users()"), results);
+        assertTrue(ReportQaService.scopeRule("q", List.of(callers)).contains("Scope of this follow-up (computed by code)"));
+        assertEquals("", ReportQaService.scopeRule("q", List.of()));
     }
 
     /** Every follow-up of the fixture refers back by its words; a sentence that stands on its own does not. */

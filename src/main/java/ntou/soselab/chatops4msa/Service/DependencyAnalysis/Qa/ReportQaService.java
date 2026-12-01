@@ -387,7 +387,7 @@ public class ReportQaService {
             }
         }
         queries = queries.stream().filter(q -> !q.isEdit()).toList();
-        String queryResults = queryResultsFor(graph, queries);
+        String queryResults = queryResultsFor(graph, queries, previousQuestion(archive), carried);
 
         // Nodes the plan named that the question did not spell (the model mapped
         // "the login service" to userservice): their fact sheets are wanted too.
@@ -613,22 +613,27 @@ public class ReportQaService {
         return GraphQueryEngine.execute(graph, queries) + GraphQueryEngine.attachmentNote(graph, queries);
     }
 
+    /** The same, headed by the scope block when {@code carried} queries were run again beside a follow-up's whole-system list. */
+    static String queryResultsFor(DependencyGraph graph, List<GraphQuery> queries, String previousQuestion, List<GraphQuery> carried) {
+        return GraphQueryEngine.scopeBlock(graph, queries, carried, previousQuestion) + queryResultsFor(graph, queries);
+    }
+
     /**
      * One more rule for the answer model when a follow-up refers back and the previous
-     * question's node queries were run again beside a whole-system list: which result is the
-     * scope and which is the wider list. Without it the model answered 2 of 3 such follow-ups
-     * with the whole-system list even though both results were in front of it (round five,
-     * 2026-11-30). Written under the query results first, it was followed on 3 of 4 (round six,
-     * 2026-12-01); since then it is appended to the prompt's rules, before the CONTEXT, as a rule
-     * and not as a note among the facts. Empty when nothing was carried.
+     * question's node queries were run again beside a whole-system list. Told which result was
+     * the scope, the model narrowed 1 of 3 replies (round five, 2026-11-30, note under the
+     * results), 3 of 4 (round six, 12-01, same note) and 2 of 4 with one service wrongly placed
+     * in the scope (round seven, 12-01, as a rule here). Since then the intersection is computed
+     * by {@link GraphQueryEngine#scopeBlock} and written first under GRAPH FACTS; this rule only
+     * says to lead with it. Empty when nothing was carried.
      */
     static String scopeRule(String previousQuestion, List<GraphQuery> carried) {
         if (carried == null || carried.isEmpty()) return "";
-        return "\n- THIS QUESTION IS SCOPED. It follows \"" + previousQuestion + "\" and refers back to it, so it asks"
-                + " only about the services in the result of " + carried + " under GRAPH FACTS; the whole-system result"
-                + " there is wider than the question. Answer in this order: first, within the scope — name which of those"
-                + " services appear in the whole-system result, or say plainly that none of them does; then, in one line,"
-                + " whether the rest of the system has more. Never answer with the whole-system list alone.\n";
+        return "\n- THIS QUESTION IS SCOPED: it follows \"" + previousQuestion + "\" and refers back to it. GRAPH FACTS starts"
+                + " with a block \"Scope of this follow-up (computed by code)\" that already names the scope's services and"
+                + " which of them the whole-system result lists. Lead with that block, in its words: the scope's services"
+                + " and what is or is not among them. Then one line on what the rest of the system adds. Never answer with"
+                + " the whole-system list alone, and never place a service in the scope that the block does not name.\n";
     }
 
     /** Everything the thread receives for an answer, as text: the reply, then the attached list. */

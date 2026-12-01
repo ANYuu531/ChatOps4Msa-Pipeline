@@ -327,6 +327,65 @@ public final class GraphQueryEngine {
         return sb.toString();
     }
 
+    /**
+     * The intersection a follow-up that refers back asks for, computed here and written as a
+     * fact: "frontend 會呼叫哪些服務？" → "那有連到叢集外面的嗎？" asks whether any of frontend's
+     * callees connects outside, not for the whole system's external edges. The scope is the set
+     * of nodes the carried query ({@code dependencies-of(frontend)}) lists, without the node it
+     * was asked about; each whole-system result is then filtered to the lines that touch a node
+     * of the scope. Rounds five to seven (2026-11-30 to 12-01) told the model which result was
+     * the scope — under the results, then as a rule — and it narrowed 1, 3 and 2 of 4 replies,
+     * once naming a service that was not in the scope. Code does not. Empty when nothing was
+     * carried or the scope has no node.
+     */
+    public static String scopeBlock(DependencyGraph graph, List<GraphQuery> whole, List<GraphQuery> carried, String previousQuestion) {
+        if (graph == null || carried == null || carried.isEmpty() || whole == null) return "";
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+        for (DependencyGraph.Node n : graph.getNodes()) ids.add(n.id);
+        java.util.Set<String> scope = new java.util.LinkedHashSet<>();
+        for (GraphQuery q : carried) {
+            for (String id : nodesListed(execute(graph, q), ids)) if ("path".equals(q.op) || !q.args.contains(id)) scope.add(id);
+        }
+        if (scope.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("### Scope of this follow-up (computed by code)\n");
+        sb.append("This question follows \"").append(previousQuestion == null ? "" : previousQuestion)
+                .append("\" and refers back to it. Its scope is the ").append(scope.size()).append(" node(s) the previous question's ")
+                .append(carried).append(" lists: ").append(String.join(", ", scope)).append(".\n");
+        for (GraphQuery q : whole) {
+            if (carried.contains(q) || !q.args.isEmpty() || q.isEdit()) continue;
+            String result = execute(graph, q);
+            List<String> in = new ArrayList<>();
+            int all = 0;
+            for (String line : result.split("\n")) {
+                if (!line.startsWith("- ")) continue;
+                if (nodesListed(line, ids).isEmpty()) continue;   // a "none" line, or a remark
+                all++;
+                if (!nodesListed(line, scope).isEmpty()) in.add(line);
+            }
+            if (in.isEmpty()) {
+                sb.append("- Within the scope, ").append(q).append(" lists NOTHING: none of ").append(String.join(", ", scope))
+                        .append(" is in that result.");
+            } else {
+                sb.append("- Within the scope, ").append(q).append(" lists ").append(in.size()).append(" entr").append(in.size() == 1 ? "y" : "ies").append(":\n");
+                for (String line : in) sb.append("  ").append(line).append('\n');
+                sb.setLength(sb.length() - 1);
+            }
+            int rest = all - in.size();
+            sb.append(rest == 0 ? " The rest of the system adds nothing: the whole-system result has no other entry.\n"
+                    : " Outside the scope, the whole-system result has " + rest + " more entr" + (rest == 1 ? "y" : "ies") + " (listed under its own heading below).\n");
+        }
+        return sb.toString();
+    }
+
+    /** The node ids of {@code ids} that {@code text} names as whole tokens, in order of appearance. */
+    static java.util.Set<String> nodesListed(String text, java.util.Set<String> ids) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[\\w.:/-]+").matcher(text);
+        while (m.find()) if (ids.contains(m.group())) out.add(m.group());
+        return out;
+    }
+
     /** No namespace = a static run: no cluster was queried, nothing was observed. */
     static boolean isGreenfield(DependencyGraph graph) {
         String ns = graph.getNamespace();

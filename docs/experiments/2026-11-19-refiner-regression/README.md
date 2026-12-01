@@ -491,6 +491,42 @@ bash docs/experiments/2026-11-19-refiner-regression/run-round-seven.sh
 | 「Scoped follow-ups」4 則回覆，每則第一句要講上一句那幾個服務在不在清單裡；尤其 ts-preserve-service→async 那則要說「ts-preserve-service 呼叫的服務都沒有用佇列」再列系統其他部分 | 4 則裡仍有列整個系統的：規則區也壓不住，就改回答端的程式——把 carried 的結果和全域清單用程式先交集、把交集結果直接寫進 GRAPH FACTS，模型只要唸 |
 | 計畫那幾張表要和第六輪逐字相同（20/0/0/0、41/1/2、refer back 1） | 不同就是回答 prompt 之外的東西動了，先查 |
 
+### 結果（第七輪，機器 B 2026-12-01，commit f691102）
+
+計畫那幾張表和第六輪逐字相同：`now` 20/0/0/0、獨立問句排第二句 41/1/2、refer back 1（其他沒在用的手臂「planner 不看上一句」「修飾套在接續句上」各飄 1、2 句，是模型自己的浮動）。4 則 scoped 回覆：
+
+| 接續 | 第六輪（說明在結果區） | 第七輪（規則在規則區） |
+|---|---|---|
+| frontend→有連到叢集外面的嗎 | 全系統都沒有，範圍內隱含也沒有 | **乾淨**：「沒有觀察到任何 frontend 或其他服務有連到叢集外部」 |
+| ledgerwriter 的呼叫者→哪些連資料庫 | 乾淨（只有 frontend，它不連） | 第一句對（只有 frontend），接著把 ledgerwriter、balancereader 也說成「在 dependents-of(ledgerwriter) 的範圍內」——**把不在範圍的服務放進範圍** |
+| ts-preserve-service 的被呼叫者→有用到訊息佇列的嗎 | 列整個系統 | **仍列整個系統**，一字沒提 ts-preserve-service |
+| ts-seat-service 的呼叫者→有只在文件提到的嗎 | 乾淨 | 乾淨 |
+
+結論：規則區也壓不住。三輪下來（結果區說明 1/3、結果區說明 3/4、規則 2/4 外加一次把範圍外的服務放進來）證明「兩份事實都給、再告訴模型哪份是範圍」這條路不穩，照先寫好的讀法改程式：**交集由程式算、寫進 GRAPH FACTS**。
+
+| 改了什麼 | 在哪 |
+|---|---|
+| 範圍＝上一句帶節點的查詢列出的節點（不含被問的那個節點；path 含兩端）；每個全系統查詢的結果逐行過濾，只留碰到範圍節點的行；寫成 GRAPH FACTS 的第一段「Scope of this follow-up (computed by code)」：範圍是哪幾個節點、範圍內該清單列出哪幾條或「NOTHING: none of … is in that result」、範圍外還有幾條（在下面自己的標題下） | `GraphQueryEngine.scopeBlock`、`ReportQaService.queryResultsFor(graph, queries, previousQuestion, carried)` |
+| 規則只剩「照那段講、不准只給全域清單、不准把那段沒點名的服務放進範圍」 | `ReportQaService.scopeRule` |
+| 實驗報告每則 scoped 回覆上面多印那一段，讀的人看得到模型看到什麼 | `FollowUpQuestionTest` |
+| 離線測試：frontend 四個被呼叫者對 db-users 列 3 條、ledgerwriter 的呼叫者 frontend 對 db-users 是 NOTHING 且 balancereader 不會出現、externals 範圍內 1 條、空清單、沒帶查詢時不出現 | `theScopeBlockIntersectsTheWholeSystemListWithThePreviousAnswer`，Qa 套件 145 全過 |
+
+### 第八輪怎麼跑
+
+```bash
+cd ~/Desktop/ChatOps4Msa-Pipeline && git pull
+bash docs/experiments/2026-11-19-refiner-regression/run-round-eight.sh
+```
+
+只跑接續問句那一段（約 280 次 chat、10–15 分鐘），結果在 `round-eight/`。
+
+### 第八輪怎麼讀（先寫好，結果出來不改）
+
+| 要看 | 怎樣算有問題 |
+|---|---|
+| 4 則回覆每則要和它上面「the scope block, by code」那行一致：ts-preserve-service 那則要說它呼叫的六個服務都沒有用佇列、再提系統裡 ts-delivery／ts-notification 有；ledgerwriter 那則只能說 frontend 不連資料庫，不准出現 balancereader 在範圍內 | 仍有一則列整個系統或放進範圍外的服務 → 模型連唸都不照唸，就把那段直接當回覆的開頭由程式寫、模型只補後半 |
+| 計畫那幾張表和第六、七輪逐字相同（20/0/0/0、41/1/2、refer back 1） | 不同就是回答 prompt 之外的東西動了，先查 |
+
 ## 第五輪跑的時候準備的（2026-11-30，不影響第五輪：機器 B 已經 pull 過才改）
 
 回頭檢查流程時另外列了十點（修飾的四層其實在做同一件事、門檻的保證可以有統計陳述、接續問句有標準解法、DSL 不能組合、沒有真實使用者問句、意思判定沒量過自己、回答評分可以拿掉、樣本量、reranker、「第一句」是位置不是性質）。先做不用跑實驗的三件，和一條下一輪要用的對照手臂：
