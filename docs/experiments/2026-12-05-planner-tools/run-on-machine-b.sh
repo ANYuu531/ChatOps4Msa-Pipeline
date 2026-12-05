@@ -1,7 +1,7 @@
 #!/bin/bash
-# 機器 B：圖查詢規劃的兩個輸出通道對照（2026-12-05）。真的 OpenAI。
+# 機器 B：圖查詢規劃的兩個輸出通道對照，第二輪（加 no-query 工具、tool_choice required；第一輪結果在 planner-modes-r1.md）。真的 OpenAI。
 #   prompt = 「只准輸出 JSON 陣列」再從回覆切出來（12/1 以前所有實驗跑的版本）
-#   tools  = 原生 tool calling：一個運算子一個工具、節點 id 當 enum、從 tool_calls 讀回來
+#   tools  = 原生 tool calling：一個運算子一個工具＋no-query、節點 id 當 enum、tool_choice required、從 tool_calls 讀回來
 # 同一個模型、同一份 system prompt（只差輸出規則那兩行）、同樣的 hints、temperature 0。
 # 題目：answer-labels（有標準查詢）＋ 9/14 hold-out ＋ 11/29 fresh hold-out，bank-of-anthos 與 train-ticket 各一份 archive。
 # 用法（在 repo 根目錄）：bash docs/experiments/2026-12-05-planner-tools/run-on-machine-b.sh [archive1.json,archive2.json]
@@ -32,17 +32,17 @@ fi
 [ -n "$ARCHIVES" ] || { echo "dep-reports/ 裡沒有 bank-of-anthos／train-ticket 的 archive；請給參數"; exit 1; }
 echo "archives：$ARCHIVES"
 
-mvn -q test -Dqa.planner-modes=true "-Dqa.archives=$ARCHIVES" "-Dqa.planner-modes.out=$D/planner-modes.md" \
+mvn -q test -Dqa.planner-modes=true "-Dqa.archives=$ARCHIVES" "-Dqa.planner-modes.out=$D/planner-modes-r2.md" \
   -Dtest=PlannerModeComparisonTest -Dsurefire.failIfNoSpecifiedTests=false > "$LOG/planner-modes.log" 2>&1
-[ -f "$D/planner-modes.md" ] || { echo "沒有產出，log 在 $LOG/planner-modes.log"; tail -20 "$LOG/planner-modes.log"; exit 1; }
+[ -f "$D/planner-modes-r2.md" ] || { echo "沒有產出，log 在 $LOG/planner-modes.log"; tail -20 "$LOG/planner-modes.log"; exit 1; }
 cp target/qa-calibration/embeddings-cache.json "$KEEP/" 2>/dev/null
 
 echo
-echo "---- 摘要（看 exact/correct 與 wrong 兩欄：tools 不比 prompt 差才切旗標）"
-sed -n '/^## Summary/,/^## Where/p' "$D/planner-modes.md" | sed '$d'
+echo "---- 摘要（第一輪：prompt 141 對 3 錯、tools 133 對 14 錯；看 tools 的 wrong 有沒有降到 3 以下）"
+sed -n '/^## Summary/,/^## Where/p' "$D/planner-modes-r2.md" | sed '$d'
 echo
 echo "---- 兩版計畫不同的題目"
-sed -n '/^## Where the two arms differ/,/^## Every question/p' "$D/planner-modes.md" | sed '$d'
+sed -n '/^## Where the two arms differ/,/^## Every question/p' "$D/planner-modes-r2.md" | sed '$d'
 echo
-echo "完整結果在 $D/planner-modes.md；log：$LOG"
-echo "傳回來：git add $D && git commit -m 'planner modes: machine B comparison' && git push"
+echo "完整結果在 $D/planner-modes-r2.md；log：$LOG"
+echo "傳回來：git add $D && git commit -m 'planner modes: machine B comparison, round two (no-query)' && git push"

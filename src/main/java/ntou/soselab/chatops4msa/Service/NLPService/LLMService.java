@@ -265,7 +265,7 @@ public class LLMService {
     }
     /**
      * The same call with native tool calling: {@code tools} declared as JSON Schema,
-     * {@code tool_choice: auto}, parallel calls allowed. Returns the whole assistant
+     * {@code tool_choice: required} (the planner's tool set has a no-query tool, so every reply is a call), parallel calls allowed. Returns the whole assistant
      * message ({@code content} and, when the model chose to call, {@code tool_calls}),
      * so the caller reads the calls' names and arguments instead of cutting JSON out of
      * prose. Used by the graph query planner when {@code dependency.qa.planner-mode=tools}.
@@ -283,7 +283,7 @@ public class LLMService {
             requestBody.put("temperature", 0);
             requestBody.put("messages", promptMessages);
             requestBody.put("tools", tools);
-            requestBody.put("tool_choice", "auto");
+            requestBody.put("tool_choice", "required");
             requestBody.put("parallel_tool_calls", true);
         } catch (JSONException e) {
             throw new RuntimeException(e);

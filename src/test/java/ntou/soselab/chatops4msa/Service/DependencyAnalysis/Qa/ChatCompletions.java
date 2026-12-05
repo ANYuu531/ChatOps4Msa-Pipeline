@@ -74,7 +74,7 @@ public final class ChatCompletions {
     }
 
     /**
-     * The same call with native tool calling ({@code tools}, {@code tool_choice: auto}, parallel
+     * The same call with native tool calling ({@code tools}, {@code tool_choice: required} (the planner's tool set has a no-query tool, so every reply is a call), parallel
      * calls), as {@link ntou.soselab.chatops4msa.Service.NLPService.LLMService#callAPIWithTools}
      * sends it. Returns the assistant message: {@code tool_calls} when the model called,
      * {@code content} otherwise.
@@ -84,7 +84,7 @@ public final class ChatCompletions {
                 .put(new JSONObject().put("role", "system").put("content", system))
                 .put(new JSONObject().put("role", "user").put("content", user));
         JSONObject body = new JSONObject().put("model", model).put("temperature", 0).put("messages", messages)
-                .put("tools", tools).put("tool_choice", "auto").put("parallel_tool_calls", true);
+                .put("tools", tools).put("tool_choice", "required").put("parallel_tool_calls", true);
         return send(body).getJSONArray("choices").getJSONObject(0).getJSONObject("message");
     }
 

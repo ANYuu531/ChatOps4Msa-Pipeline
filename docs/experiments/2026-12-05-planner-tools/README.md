@@ -12,7 +12,7 @@
 
 `PlannerModeComparisonTest`（`-Dqa.planner-modes=true -Dqa.archives=…`）對每一題各打一次 prompt 版、一次 tools 版，記計畫、判定、秒數、token。題目：answer-labels 20 題（有標準查詢，看 exact）、9/14 hold-out 68 句、11/29 fresh hold-out 60 句（看意圖對不對）。只量規劃器本身，不經路由，所以題數比正式線多。接續問句需要 thread，不在這裡。
 
-機器 B 跑 `run-on-machine-b.sh`，結果寫到本目錄 `planner-modes.md`。
+機器 B 跑 `run-on-machine-b.sh`，結果寫到本目錄 `planner-modes-r1.md`（第一輪）、`planner-modes-r2.md`（第二輪）。
 
 ## 怎麼決定
 
@@ -42,4 +42,16 @@ Summary 表的 `exact/correct` 不少於 prompt 版、`wrong` 不多於 prompt �
 
 **成本**：prompt token 661k 對 334k，約兩倍。19 個工具的 schema 把節點 id 的 enum 重複放了多次（train-ticket 56 個 id），每題都算進 prompt。秒數 0.85 對 0.77。
 
-**若要再試一輪**：加一個 `no-query` 工具（給模型一個「不適用」可以呼叫的對象，`tool_choice: required`），並把 id 的 enum 只放一份（用 `$defs` 共用）壓 token。沒使用者開口前不做。
+**第一輪結果檔**：`planner-modes-r1.md`。
+
+## 第二輪：加 no-query 工具（2026-12-06）
+
+第一輪輸在「不該答的題硬叫工具」。改三件事，prompt 版完全不動：
+
+- 工具清單多一個 `no-query`，沒有參數，描述列出第一輪錯的那幾類（閒聊、報告本身、效能數字、程式碼、授權、設定值、歸屬、常識），要模型「只有它、不跟別的一起叫」。
+- `tool_choice` 由 `auto` 改 `required`：每一題都一定是工具呼叫，不會再有「改用文字回答」的 8 題。
+- 讀回來時只要出現 `no-query`，整個計畫就是空的，就算旁邊還有別的呼叫；寧可不答。
+- `path` 的兩個節點參數用 `$defs` 共用一份 enum。strict schema 的 `$defs` 只能在一個工具內共用，所以只省這一份；token 大約仍是 prompt 版的兩倍，這是「一個運算子一個工具」的結構成本。
+- tools 版 prompt 的輸出規則改成「該輸出 [] 時呼叫 no-query」。
+
+同一個腳本、同樣 148 題，結果寫 `planner-modes-r2.md`。看 tools 的 wrong 有沒有降回 3 以下、第一輪修對的 2 題有沒有保住。

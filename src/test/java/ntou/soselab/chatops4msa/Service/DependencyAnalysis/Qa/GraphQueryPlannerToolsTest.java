@@ -46,14 +46,15 @@ public class GraphQueryPlannerToolsTest {
         assertFalse(tools.contains("<OUTPUT_RULE>"));
         // Everything else — catalogue, ids, hints, the rules — is the same text.
         String a = prompt.replace("- Output ONLY a JSON array, no prose, no Markdown fence:\n  [{\"op\": \"<operator>\", \"args\": [\"<node id>\", ...]}, ...]", "");
-        String b = tools.replace("- Answer by CALLING TOOLS: one tool call per query, the operator's tool with its\n  arguments; write no text. Where a rule below says to output [], call no tool.", "");
+        String b = tools.replace("- Answer by CALLING TOOLS: one tool call per query, the operator's tool with its\n  arguments; write no text. Where a rule below says to output [], call no-query\n  and nothing else.", "");
         assertEquals(a, b);
     }
 
     @Test
     void toolDefinitionsCoverEveryOperatorWithTheIdsAsEnums() {
         JSONArray tools = GraphQueryPlanner.toolDefinitions(shop());
-        assertEquals(GraphQuery.OPS.size(), tools.length());
+        assertEquals(GraphQuery.OPS.size() + 1, tools.length());
+        assertEquals(GraphQueryPlanner.NO_QUERY, tools.getJSONObject(tools.length() - 1).getJSONObject("function").getString("name"));
         java.util.Map<String, JSONObject> byName = new java.util.HashMap<>();
         for (int i = 0; i < tools.length(); i++) {
             JSONObject t = tools.getJSONObject(i);
@@ -70,8 +71,14 @@ public class GraphQueryPlannerToolsTest {
 
         JSONObject node = byName.get("dependents-of").getJSONObject("parameters").getJSONObject("properties").getJSONObject("node");
         assertEquals(List.of("frontend", "cart", "accounts-db"), node.getJSONArray("enum").toList());
-        JSONObject path = byName.get("path").getJSONObject("parameters").getJSONObject("properties");
+        JSONObject pathParams = byName.get("path").getJSONObject("parameters");
+        JSONObject path = pathParams.getJSONObject("properties");
         assertTrue(path.has("source") && path.has("target"));
+        // one copy of the enum, referenced twice
+        assertEquals("#/$defs/node", path.getJSONObject("source").getString("$ref"));
+        assertEquals("#/$defs/node", path.getJSONObject("target").getString("$ref"));
+        assertEquals(List.of("frontend", "cart", "accounts-db"), pathParams.getJSONObject("$defs").getJSONObject("node").getJSONArray("enum").toList());
+        assertEquals(0, byName.get(GraphQueryPlanner.NO_QUERY).getJSONObject("parameters").getJSONObject("properties").length());
         assertEquals(List.of("sync-http", "db", "async", "external"),
                 byName.get("edges-of-type").getJSONObject("parameters").getJSONObject("properties").getJSONObject("type").getJSONArray("enum").toList());
         assertEquals(0, byName.get("uncovered").getJSONObject("parameters").getJSONObject("properties").length());
@@ -92,6 +99,9 @@ public class GraphQueryPlannerToolsTest {
         JSONArray tools = GraphQueryPlanner.toolDefinitions(big);
         JSONObject node = tools.getJSONObject(0).getJSONObject("function").getJSONObject("parameters").getJSONObject("properties").getJSONObject("node");
         assertFalse(node.has("enum"));
+        JSONObject path = tools.getJSONObject(4).getJSONObject("function").getJSONObject("parameters");
+        assertFalse(path.has("$defs"));
+        assertFalse(path.getJSONObject("properties").getJSONObject("source").has("$ref"));
         JSONObject message = new JSONObject().put("tool_calls", new JSONArray().put(call("dependencies-of", new JSONObject().put("node", "svc-7")))
                 .put(call("dependencies-of", new JSONObject().put("node", "made-up"))));
         assertEquals("[dependencies-of(svc-7)]", GraphQueryPlanner.queriesFromToolCalls(message, big).toString());
@@ -119,6 +129,15 @@ public class GraphQueryPlannerToolsTest {
     }
 
     @Test
+    void aNoQueryCallMeansAnEmptyPlanEvenBesideOtherCalls() {
+        assertTrue(GraphQueryPlanner.queriesFromToolCalls(new JSONObject().put("tool_calls", new JSONArray()
+                .put(call("no-query", new JSONObject()))), shop()).isEmpty());
+        assertTrue(GraphQueryPlanner.queriesFromToolCalls(new JSONObject().put("tool_calls", new JSONArray()
+                .put(call("dependents-of", new JSONObject().put("node", "cart")))
+                .put(call("no_query", new JSONObject()))), shop()).isEmpty());
+    }
+
+    @Test
     void renamedPropertiesStillGiveThePositionalArguments() {
         JSONObject message = new JSONObject().put("tool_calls", new JSONArray()
                 .put(call("impact-of", new JSONObject().put("service", "accounts-db"))));
@@ -140,7 +159,7 @@ public class GraphQueryPlannerToolsTest {
         Mockito.when(llm.callAPIWithTools(Mockito.any(JSONArray.class), Mockito.any(JSONArray.class))).thenAnswer(inv -> {
             JSONArray messages = inv.getArgument(0);
             JSONArray tools = inv.getArgument(1);
-            assertEquals(GraphQuery.OPS.size(), tools.length());
+            assertEquals(GraphQuery.OPS.size() + 1, tools.length());
             assertTrue(messages.getJSONObject(0).getString("content").contains("Answer by CALLING TOOLS"));
             assertEquals("who touches cart?", messages.getJSONObject(1).getString("content"));
             return new JSONObject().put("tool_calls", new JSONArray()

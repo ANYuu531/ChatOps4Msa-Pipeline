@@ -61,7 +61,17 @@ public class GraphQueryPlanner {
             + "  [{\"op\": \"<operator>\", \"args\": [\"<node id>\", ...]}, ...]";
     private static final String OUTPUT_RULE_TOOLS =
             "- Answer by CALLING TOOLS: one tool call per query, the operator's tool with its\n"
-            + "  arguments; write no text. Where a rule below says to output [], call no tool.";
+            + "  arguments; write no text. Where a rule below says to output [], call no-query\n"
+            + "  and nothing else.";
+
+    /**
+     * The tool that means "no query": the graph cannot answer this. Round one (2026-12-05,
+     * machine B) had no such tool and {@code tool_choice: auto}; on 8 off-topic questions
+     * (weather, p99 latency, who wrote a service) the model called an unrelated tool rather
+     * than none. With this tool and {@code tool_choice: required}, every reply is a call,
+     * and "nothing applies" has a call of its own.
+     */
+    public static final String NO_QUERY = "no-query";
 
     private final LLMService llmService;
     private final String mode;
@@ -164,9 +174,9 @@ public class GraphQueryPlanner {
     // ---- tools mode -------------------------------------------------------------------
 
     /**
-     * One tool per operator, in catalogue order, as the Chat Completions {@code tools}
-     * array: {@code {"type": "function", "function": {name, description, parameters,
-     * strict: true}}}. Node arguments are enums of this graph's ids (when there are at
+     * One tool per operator, in catalogue order, then {@link #NO_QUERY}, as the Chat
+     * Completions {@code tools} array: {@code {"type": "function", "function": {name,
+     * description, parameters, strict: true}}}. Node arguments are enums of this graph's ids (when there are at
      * most {@link #ENUM_LIMIT}); {@code edges-of-type} takes the edge types; the edit
      * operators take the user's spellings, since the node being added is not on the
      * graph yet. Strict mode needs every property required and no extras.
@@ -181,6 +191,7 @@ public class GraphQueryPlanner {
             int arity = op.getValue();
             JSONObject props = new JSONObject();
             List<String> required = new ArrayList<>();
+            JSONObject defs = null;
             if (GraphQuery.EDIT_OPS.contains(name)) {
                 if ("add-node".equals(name)) {
                     props.put("name", new JSONObject().put("type", "string").put("description", "the node's name as the user wrote it"));
@@ -201,6 +212,13 @@ public class GraphQueryPlanner {
                 props.put("seeds", new JSONObject().put("type", "array").put("items", item)
                         .put("description", "1 to " + GraphQuery.MAX_SEEDS + " node ids of the services in the flow, feature or group"));
                 required.add("seeds");
+            } else if (arity == 2 && enumerate) {
+                // Two node arguments: one copy of the enum, referenced twice ($defs is allowed in strict schemas).
+                defs = new JSONObject().put("node", new JSONObject().put("type", "string").put("enum", ids));
+                props.put("source", new JSONObject().put("$ref", "#/$defs/node").put("description", "a node id from the graph"));
+                props.put("target", new JSONObject().put("$ref", "#/$defs/node").put("description", "a node id from the graph"));
+                required.add("source");
+                required.add("target");
             } else {
                 for (int i = 0; i < arity; i++) {
                     String param = arity == 1 ? "node" : i == 0 ? "source" : "target";
@@ -210,18 +228,26 @@ public class GraphQueryPlanner {
                     required.add(param);
                 }
             }
-            JSONObject parameters = new JSONObject()
-                    .put("type", "object")
-                    .put("properties", props)
-                    .put("required", required)
-                    .put("additionalProperties", false);
-            tools.put(new JSONObject().put("type", "function").put("function", new JSONObject()
-                    .put("name", name)
-                    .put("description", describe(name))
-                    .put("parameters", parameters)
-                    .put("strict", true)));
+            tools.put(tool(name, describe(name), props, required, defs));
         }
+        tools.put(tool(NO_QUERY, "the question cannot be answered from the graph structure: small talk, the report's own text or "
+                + "how it was made, performance numbers, source code, licences, configuration values, ownership, general knowledge. "
+                + "Call this alone when none of the other tools applies; never alongside another tool.", new JSONObject(), List.of(), null));
         return tools;
+    }
+
+    private static JSONObject tool(String name, String description, JSONObject props, List<String> required, JSONObject defs) {
+        JSONObject parameters = new JSONObject()
+                .put("type", "object")
+                .put("properties", props)
+                .put("required", required)
+                .put("additionalProperties", false);
+        if (defs != null) parameters.put("$defs", defs);
+        return new JSONObject().put("type", "function").put("function", new JSONObject()
+                .put("name", name)
+                .put("description", description)
+                .put("parameters", parameters)
+                .put("strict", true));
     }
 
     /**
@@ -229,7 +255,9 @@ public class GraphQueryPlanner {
      * {@code {"op", "args"}} item {@link GraphQuery#parse} validates, so a call naming a
      * node the graph does not have is dropped exactly as in prompt mode. A message with
      * no calls but a JSON array in its text (a model that answered in prose anyway) is
-     * read as prompt mode would read it.
+     * read as prompt mode would read it. A {@link #NO_QUERY} call means an empty plan, even
+     * beside other calls: the model said the graph cannot answer, and not answering is the
+     * safe side.
      */
     public static List<GraphQuery> queriesFromToolCalls(JSONObject message, DependencyGraph graph) {
         if (message == null || graph == null) return List.of();
@@ -241,6 +269,7 @@ public class GraphQueryPlanner {
                 JSONObject fn = call == null ? null : call.optJSONObject("function");
                 if (fn == null) continue;
                 String op = fn.optString("name", "").trim().toLowerCase(Locale.ROOT).replace('_', '-');
+                if (NO_QUERY.equals(op)) return List.of();
                 JSONObject arguments;
                 try {
                     Object raw = fn.opt("arguments");

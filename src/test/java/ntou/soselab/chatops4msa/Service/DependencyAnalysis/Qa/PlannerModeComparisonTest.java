@@ -49,6 +49,7 @@ public class PlannerModeComparisonTest {
         /** How many tool calls the tools arm made, and whether it answered in text instead. */
         int toolCalls;
         boolean toolsAnsweredInText;
+        boolean noQuery;
         double promptSeconds;
         double toolsSeconds;
         String promptError;
@@ -137,6 +138,7 @@ public class PlannerModeComparisonTest {
                         JSONArray calls = message.optJSONArray("tool_calls");
                         r.toolCalls = calls == null ? 0 : calls.length();
                         r.toolsAnsweredInText = r.toolCalls == 0 && !message.optString("content", "").isBlank();
+                        r.noQuery = calls != null && calls.toString().contains("\"" + GraphQueryPlanner.NO_QUERY + "\"");
                         r.tools = cap(GraphQueryPlanner.queriesFromToolCalls(message, graph));
                     } catch (Exception e) {
                         r.toolsError = e.getMessage();
@@ -154,7 +156,7 @@ public class PlannerModeComparisonTest {
         md.append("Same model (`").append(promptChat.model()).append("`), same system prompt but for the output rule, same hints, temperature 0; ")
                 .append(repeats).append(" run(s) per question per arm. ")
                 .append("**prompt** = \"output only a JSON array\", cut out of the reply (every experiment up to 2026-12-01). ")
-                .append("**tools** = native tool calling: one tool per operator, node ids as enums, read from `tool_calls`. ")
+                .append("**tools** = native tool calling: one tool per operator plus no-query, node ids as enums, tool_choice required, read from `tool_calls`. ")
                 .append("Both plans go through `GraphQuery.parse`, capped at ").append(GraphQueryPlanner.MAX_QUERIES).append(".\n\n");
         md.append("Archives:\n").append(archivesNote).append('\n');
         md.append("Verdicts: `exact` = the plan contains the labelled gold query; `intent` = an operator of the expected intent (labelled set), `correct` = same for the hold-outs; ")
@@ -176,6 +178,8 @@ public class PlannerModeComparisonTest {
         md.append(String.format(Locale.ROOT, "%nTokens — prompt arm: %d calls, %d prompt + %d completion; tools arm: %d calls, %d prompt + %d completion.%n",
                 promptChat.calls(), promptChat.promptTokens(), promptChat.completionTokens(), toolsChat.calls(), toolsChat.promptTokens(), toolsChat.completionTokens()));
         long inText = rows.stream().filter(r -> r.toolsAnsweredInText).count();
+        long noQuery = rows.stream().filter(r -> r.noQuery).count();
+        md.append(String.format(Locale.ROOT, "%nTools arm: %d question(s) answered with the no-query tool (tool_choice required; round two).%n", noQuery));
         long dropped = rows.stream().filter(r -> r.toolCalls > r.tools.size() && r.toolCalls <= GraphQueryPlanner.MAX_QUERIES).count();
         md.append(String.format(Locale.ROOT, "%nTools arm: %d question(s) answered in text instead of calling (read as prompt mode would); %d question(s) where a call named something validation dropped.%n%n", inText, dropped));
 
