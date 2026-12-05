@@ -21,3 +21,25 @@ Summary 表的 `exact/correct` 不少於 prompt 版、`wrong` 不多於 prompt �
 ## 單元測試（不打 API）
 
 `GraphQueryPlannerToolsTest`：旗標解析、兩版 prompt 只差輸出規則、工具定義涵蓋所有運算子且 strict、tool_calls 轉計畫（含順序、驗證掉假節點、改名的參數、沒呼叫改讀文字、超過上限截斷）。
+
+## 結果（機器 B，2026-12-05，gpt-4.1-mini，148 題各兩次）
+
+| 題組 | n | prompt 對／錯 | tools 對／錯 | 兩版計畫相同 |
+|---|---|---|---|---|
+| labelled | 20 | 20／0 | 20／0 | 20 |
+| hold-out 9/14 | 68 | 61／3 | 59／8 | 55 |
+| hold-out fresh | 60 | 60／0 | 54／6 | 50 |
+| 全部 | 148 | 141／3 | 133／14 | 125 |
+
+**決定：預設留 `prompt`，tools 版留著當對照。** 錯 14 對 3，差在同一種題：
+
+- **不該答的題，tools 版硬叫了工具**（8 題）：天氣、翻譯報告、ledgerwriter 用什麼語言、p99 延遲、誰寫的、JWT 多久換、要開幾個 replica、ts-seat-service 的框架。prompt 版全部輸出 `[]`，tools 版叫了 db-users、dependencies-of、edges-of-type、startup-needs 等不相干的工具。提示寫了「該輸出 [] 時不要呼叫工具」，模型照樣呼叫：有工具在手就想用，這是 tool calling 的已知傾向。
+- **問報告本身的題**（3 題：資料來源、靜態還是跑叢集、哪些是 LLM 寫的）：prompt 版 `[]`，tools 版叫了 mentioned-only、subgraph、uncovered。正式線上這類題由路由的 about-report 意圖接住，不到規劃器；單量規劃器時就露出來。
+- **同結果、不同運算子**（2 題）：async → edges-of-type(async)、externals → edges-of-type(external)。查到的邊一樣，計分依意圖標籤算錯；要寫進論文時說明。
+- tools 版修對 2 題：「edges no request has touched」mentioned-only → uncovered、「docs alone rather than code」unobserved-edges → mentioned-only。
+- 另 6 題兩版都對但運算子不同：unobserved-edges ↔ uncovered 互換 5 題，db-users 多帶兩個 dependents-of 1 題。
+- 8 題 tools 版沒呼叫工具改以文字回答，照 prompt 版讀法解析。
+
+**成本**：prompt token 661k 對 334k，約兩倍。19 個工具的 schema 把節點 id 的 enum 重複放了多次（train-ticket 56 個 id），每題都算進 prompt。秒數 0.85 對 0.77。
+
+**若要再試一輪**：加一個 `no-query` 工具（給模型一個「不適用」可以呼叫的對象，`tool_choice: required`），並把 id 的 enum 只放一份（用 `$defs` 共用）壓 token。沒使用者開口前不做。
