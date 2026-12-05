@@ -65,3 +65,26 @@ Summary 表的 `exact/correct` 不少於 prompt 版、`wrong` 不多於 prompt �
 - 其餘與第二輪相同：no-query 工具、`tool_choice: required`、no-query 出現即空計畫。
 
 結果寫 `planner-modes-r3.md`。看 tools 的 wrong 有沒有降回 3 以下、第一輪修對的 2 題有沒有保住、Failed calls 一節不存在。
+
+## 第三輪結果（機器 B，2026-12-06，gpt-4.1-mini，148 題各兩次）
+
+| 題組 | n | prompt 對／錯 | tools 對／錯 | 兩版計畫相同 |
+|---|---|---|---|---|
+| labelled | 20 | 20／0 | 20／0 | 20 |
+| hold-out 9/14 | 68 | 61／3 | 60／4 | 59 |
+| hold-out fresh | 60 | 60／0 | 59／1 | 55 |
+| 全部 | 148 | 141／3 | 139／5 | 134 |
+
+沒有失敗的呼叫。no-query 被叫了 19 次，第一輪錯的 8 題不該答的題全部變成空計畫；「validation dropped 19」是計數器把 no-query 的呼叫算成被丟掉的參數，不是真的丟掉東西。
+
+**依意圖標籤計分，tools 少對 2 題、多錯 2 題；逐題看，tools 的 5 個錯全部是「同一批事實、不同運算子」，prompt 的 3 個錯是真的錯。**
+
+- tools 的 5 個「錯」：async → edges-of-type(async) 3 題、externals → edges-of-type(external) 1 題、db-users → dependents-of(accounts-db)＋dependents-of(ledger-db) 1 題。`GraphQueryEngine` 裡 async 是「目標是佇列或型別 async 的邊」、edges-of-type(async) 是「型別 async 的邊」；externals 是「目標是外部主機的邊」、edges-of-type(external) 是「型別 external 的邊」；兩組在這兩張圖上是同一批邊。問「哪些服務連到 accounts-db 或 ledger-db」，dependents-of 這兩個 db 正好就是答案。計分依意圖標籤，所以算錯。
+- prompt 的 3 個錯：「缺流量佐證」「no request has touched」答 mentioned-only（應為 uncovered／unobserved）、「docs alone rather than code」答 unobserved-edges（應為 mentioned-only）。tools 三題都對。
+- 另 5 題兩版都對、運算子不同（unobserved-edges ↔ uncovered 4 題、subgraph 種子順序 1 題）。
+
+**成本**：prompt token 672k 對 334k，約兩倍；每題 0.81 秒對 0.69 秒。
+
+**決定：預設留 `prompt`，tools 版留著當論文對照。** 理由：兩版在這 148 題上實質同等（tools 修對 3 題、沒有真的錯），但 token 兩倍，而 RQ2 所有數字都是 prompt 版量的；換預設要再跑一次 11/19 的回歸才能確認接續 20/20 與 scoped 4/4，換到的只是「API 幫忙擋 id」這個結構上的好處。論文可以寫：原生 tool calling 與 prompt JSON 在 148 題上實質同等，tool calling 需要 no-query 工具才不會把不該答的題硬答，且 prompt token 兩倍。
+
+第二輪的教訓另記：對照實驗結果檔一定要印失敗的呼叫。
