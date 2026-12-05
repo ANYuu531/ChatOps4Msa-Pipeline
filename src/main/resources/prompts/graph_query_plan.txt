@@ -15,8 +15,7 @@ Previous question in this thread and the queries it ran (for follow-ups):
 <PREVIOUS>
 
 Rules:
-- Output ONLY a JSON array, no prose, no Markdown fence:
-  [{"op": "<operator>", "args": ["<node id>", ...]}, ...]
+<OUTPUT_RULE>
 - At most <MAX> queries. Choose the fewest that answer the question; prefer one.
 - Node arguments must be ids copied EXACTLY from the list above. If the question names
   a service that is not in the list, do not guess a similar id — omit that query.

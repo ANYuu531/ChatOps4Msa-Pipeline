@@ -264,6 +264,44 @@ public class LLMService {
         return completionString;
     }
     /**
+     * The same call with native tool calling: {@code tools} declared as JSON Schema,
+     * {@code tool_choice: auto}, parallel calls allowed. Returns the whole assistant
+     * message ({@code content} and, when the model chose to call, {@code tool_calls}),
+     * so the caller reads the calls' names and arguments instead of cutting JSON out of
+     * prose. Used by the graph query planner when {@code dependency.qa.planner-mode=tools}.
+     */
+    public JSONObject callAPIWithTools(JSONArray promptMessages, JSONArray tools) {
+        RestTemplate restTemplate = newRestTemplate();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("Authorization", "Bearer " + OPENAI_API_KEY);
+
+        JSONObject requestBody = new JSONObject();
+        try {
+            requestBody.put("model", OPENAI_API_MODEL);
+            requestBody.put("temperature", 0);
+            requestBody.put("messages", promptMessages);
+            requestBody.put("tools", tools);
+            requestBody.put("tool_choice", "auto");
+            requestBody.put("parallel_tool_calls", true);
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+
+        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody.toString(), headers);
+        ResponseEntity<String> responseEntity = restTemplate.exchange(OPENAI_API_URL, HttpMethod.POST, requestEntity, String.class);
+        try {
+            JSONObject completionJSON = new JSONObject(responseEntity.getBody());
+            int usedTokens = completionJSON.getJSONObject("usage").getInt("total_tokens");
+            System.out.println("[Used Token] " + usedTokens);
+            return completionJSON.getJSONArray("choices").getJSONObject(0).getJSONObject("message");
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
      * Embeds texts for the report Q&amp;A's semantic retrieval and routing. Delegates to
      * {@link EmbeddingClient}; {@code null} on any failure (the callers fall back to
      * lexical retrieval).

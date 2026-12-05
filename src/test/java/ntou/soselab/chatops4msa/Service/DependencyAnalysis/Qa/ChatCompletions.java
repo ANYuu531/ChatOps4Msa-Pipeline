@@ -73,12 +73,31 @@ public final class ChatCompletions {
                 .put("json_schema", new JSONObject().put("name", schemaName).put("strict", true).put("schema", schema)));
     }
 
+    /**
+     * The same call with native tool calling ({@code tools}, {@code tool_choice: auto}, parallel
+     * calls), as {@link ntou.soselab.chatops4msa.Service.NLPService.LLMService#callAPIWithTools}
+     * sends it. Returns the assistant message: {@code tool_calls} when the model called,
+     * {@code content} otherwise.
+     */
+    public JSONObject askTools(String system, String user, JSONArray tools) throws Exception {
+        JSONArray messages = new JSONArray()
+                .put(new JSONObject().put("role", "system").put("content", system))
+                .put(new JSONObject().put("role", "user").put("content", user));
+        JSONObject body = new JSONObject().put("model", model).put("temperature", 0).put("messages", messages)
+                .put("tools", tools).put("tool_choice", "auto").put("parallel_tool_calls", true);
+        return send(body).getJSONArray("choices").getJSONObject(0).getJSONObject("message");
+    }
+
     private String ask(String system, String user, JSONObject responseFormat) throws Exception {
         JSONArray messages = new JSONArray()
                 .put(new JSONObject().put("role", "system").put("content", system))
                 .put(new JSONObject().put("role", "user").put("content", user));
         JSONObject body = new JSONObject().put("model", model).put("temperature", 0).put("messages", messages);
         if (responseFormat != null) body.put("response_format", responseFormat);
+        return send(body).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content");
+    }
+
+    private JSONObject send(JSONObject body) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + key)
@@ -93,6 +112,6 @@ public final class ChatCompletions {
             promptTokens += json.getJSONObject("usage").optInt("prompt_tokens");
             completionTokens += json.getJSONObject("usage").optInt("completion_tokens");
         }
-        return json.getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content");
+        return json;
     }
 }

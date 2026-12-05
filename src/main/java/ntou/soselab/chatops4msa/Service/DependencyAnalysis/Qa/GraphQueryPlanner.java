@@ -4,6 +4,8 @@ import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph
 import ntou.soselab.chatops4msa.Service.NLPService.LLMService;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.FileCopyUtils;
@@ -11,6 +13,7 @@ import org.springframework.util.FileCopyUtils;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -18,26 +21,70 @@ import java.util.Map;
  * where the model is asked to reason about the question rather than to phrase an
  * answer.
  *
- * The model sees the operator catalogue and the node ids, and returns a JSON plan.
- * That is all it returns: the plan is validated by {@link GraphQuery#parse} and run by
+ * The model sees the operator catalogue and the node ids, and returns a plan. That is
+ * all it returns: the plan is validated by {@link GraphQuery#parse} and run by
  * {@link GraphQueryEngine}, so the worst a bad plan can do is select the wrong
  * lookup, never state a wrong fact. On any failure (no key, network, junk output) the
  * plan is empty and the answer falls back to the mention-based grounding, which
  * already covers the questions that name a node.
+ *
+ * <p>Two ways of getting the plan out of the model, chosen by
+ * {@code dependency.qa.planner-mode} (2026-12-05):
+ * <ul>
+ *   <li>{@link #MODE_PROMPT} — the prompt says "output only a JSON array" and the array
+ *       is cut out of the reply. Every experiment up to 2026-12-01 ran this way.</li>
+ *   <li>{@link #MODE_TOOLS} — native tool calling: one tool per operator, its arguments
+ *       a JSON Schema with the node ids as enums, read back from {@code tool_calls}. The
+ *       operator catalogue and the ids are enforced by the API instead of by the prompt;
+ *       the prompt, the hints and the validation are the same.</li>
+ * </ul>
+ * Both go through {@link GraphQuery#parse}, so a plan is a plan whichever way it arrived.
  */
 @Component
 public class GraphQueryPlanner {
 
+    public static final String MODE_PROMPT = "prompt";
+    public static final String MODE_TOOLS = "tools";
+
     private static final String PROMPT_FILE = "prompts/graph_query_plan.txt";
     /** More than this and the context is queries about everything, not about the question. */
     static final int MAX_QUERIES = 3;
+    /**
+     * Above this many node ids the tool schemas stop enumerating them (strict schemas cap
+     * the enum values) and the ids are only in the prompt, validated after the call as in
+     * prompt mode. The largest graph so far is train-ticket at 99.
+     */
+    static final int ENUM_LIMIT = 200;
+
+    private static final String OUTPUT_RULE_PROMPT =
+            "- Output ONLY a JSON array, no prose, no Markdown fence:\n"
+            + "  [{\"op\": \"<operator>\", \"args\": [\"<node id>\", ...]}, ...]";
+    private static final String OUTPUT_RULE_TOOLS =
+            "- Answer by CALLING TOOLS: one tool call per query, the operator's tool with its\n"
+            + "  arguments; write no text. Where a rule below says to output [], call no tool.";
 
     private final LLMService llmService;
+    private final String mode;
     private final String template;
 
+    /** Prompt mode, as the planner always was; what the tests and experiments construct. */
     public GraphQueryPlanner(LLMService llmService) {
+        this(llmService, MODE_PROMPT);
+    }
+
+    @Autowired
+    public GraphQueryPlanner(LLMService llmService, @Value("${dependency.qa.planner-mode:prompt}") String mode) {
         this.llmService = llmService;
+        this.mode = MODE_TOOLS.equalsIgnoreCase(mode == null ? "" : mode.trim()) ? MODE_TOOLS : MODE_PROMPT;
         this.template = loadTemplate();
+    }
+
+    public String mode() {
+        return mode;
+    }
+
+    public boolean usesTools() {
+        return MODE_TOOLS.equals(mode);
     }
 
     /** The validated plan for the question; empty when none applies or the call fails. */
@@ -68,8 +115,14 @@ public class GraphQueryPlanner {
             JSONArray messages = new JSONArray();
             messages.put(new JSONObject().put("role", "system").put("content", systemPrompt(graph, hints, previous)));
             messages.put(new JSONObject().put("role", "user").put("content", question));
-            String response = llmService.callAPIFromOutside(messages);
-            List<GraphQuery> queries = GraphQuery.parse(response, graph);
+            List<GraphQuery> queries;
+            if (usesTools()) {
+                JSONObject message = llmService.callAPIWithTools(messages, toolDefinitions(graph));
+                queries = queriesFromToolCalls(message, graph);
+                System.out.println("[DEBUG] planner (tools): " + toolCallNames(message) + " -> " + queries);
+            } else {
+                queries = GraphQuery.parse(llmService.callAPIFromOutside(messages), graph);
+            }
             if (queries.size() > MAX_QUERIES) queries = new ArrayList<>(queries.subList(0, MAX_QUERIES));
             return queries; // the caller logs the plan together with its source (rules|llm)
         } catch (Exception e) {
@@ -100,11 +153,154 @@ public class GraphQueryPlanner {
         for (DependencyGraph.Node n : graph.getNodes()) ids.add(n.id + " [" + n.kind + "]");
         String excerpt = hints == null || hints.isBlank() ? "(none retrieved)" : truncate(hints, HINT_CHARS);
         return template
+                .replace("<OUTPUT_RULE>", usesTools() ? OUTPUT_RULE_TOOLS : OUTPUT_RULE_PROMPT)
                 .replace("<OPERATORS>", ops.toString())
                 .replace("<NODES>", String.join(", ", ids))
                 .replace("<MAX>", String.valueOf(MAX_QUERIES))
                 .replace("<HINTS>", excerpt)
                 .replace("<PREVIOUS>", previous == null || previous.isBlank() ? "(none: this is the first question)" : truncate(previous, HINT_CHARS));
+    }
+
+    // ---- tools mode -------------------------------------------------------------------
+
+    /**
+     * One tool per operator, in catalogue order, as the Chat Completions {@code tools}
+     * array: {@code {"type": "function", "function": {name, description, parameters,
+     * strict: true}}}. Node arguments are enums of this graph's ids (when there are at
+     * most {@link #ENUM_LIMIT}); {@code edges-of-type} takes the edge types; the edit
+     * operators take the user's spellings, since the node being added is not on the
+     * graph yet. Strict mode needs every property required and no extras.
+     */
+    public static JSONArray toolDefinitions(DependencyGraph graph) {
+        List<String> ids = new ArrayList<>();
+        for (DependencyGraph.Node n : graph.getNodes()) ids.add(n.id);
+        boolean enumerate = !ids.isEmpty() && ids.size() <= ENUM_LIMIT;
+        JSONArray tools = new JSONArray();
+        for (Map.Entry<String, Integer> op : GraphQuery.OPS.entrySet()) {
+            String name = op.getKey();
+            int arity = op.getValue();
+            JSONObject props = new JSONObject();
+            List<String> required = new ArrayList<>();
+            if (GraphQuery.EDIT_OPS.contains(name)) {
+                if ("add-node".equals(name)) {
+                    props.put("name", new JSONObject().put("type", "string").put("description", "the node's name as the user wrote it"));
+                    required.add("name");
+                } else {
+                    props.put("caller", new JSONObject().put("type", "string")
+                            .put("description", "the calling service as the user wrote it; \"\" if the user did not name it"));
+                    props.put("callee", new JSONObject().put("type", "string").put("description", "the called service as the user wrote it"));
+                    required.add("caller");
+                    required.add("callee");
+                }
+            } else if ("edges-of-type".equals(name)) {
+                props.put("type", new JSONObject().put("type", "string").put("enum", GraphQuery.EDGE_TYPES));
+                required.add("type");
+            } else if (arity == GraphQuery.VARIADIC) {
+                JSONObject item = new JSONObject().put("type", "string");
+                if (enumerate) item.put("enum", ids);
+                props.put("seeds", new JSONObject().put("type", "array").put("items", item)
+                        .put("description", "1 to " + GraphQuery.MAX_SEEDS + " node ids of the services in the flow, feature or group"));
+                required.add("seeds");
+            } else {
+                for (int i = 0; i < arity; i++) {
+                    String param = arity == 1 ? "node" : i == 0 ? "source" : "target";
+                    JSONObject p = new JSONObject().put("type", "string").put("description", "a node id from the graph");
+                    if (enumerate) p.put("enum", ids);
+                    props.put(param, p);
+                    required.add(param);
+                }
+            }
+            JSONObject parameters = new JSONObject()
+                    .put("type", "object")
+                    .put("properties", props)
+                    .put("required", required)
+                    .put("additionalProperties", false);
+            tools.put(new JSONObject().put("type", "function").put("function", new JSONObject()
+                    .put("name", name)
+                    .put("description", describe(name))
+                    .put("parameters", parameters)
+                    .put("strict", true)));
+        }
+        return tools;
+    }
+
+    /**
+     * The plan in the assistant message's {@code tool_calls}, each call turned into the
+     * {@code {"op", "args"}} item {@link GraphQuery#parse} validates, so a call naming a
+     * node the graph does not have is dropped exactly as in prompt mode. A message with
+     * no calls but a JSON array in its text (a model that answered in prose anyway) is
+     * read as prompt mode would read it.
+     */
+    public static List<GraphQuery> queriesFromToolCalls(JSONObject message, DependencyGraph graph) {
+        if (message == null || graph == null) return List.of();
+        JSONArray calls = message.optJSONArray("tool_calls");
+        JSONArray plan = new JSONArray();
+        if (calls != null) {
+            for (int i = 0; i < calls.length(); i++) {
+                JSONObject call = calls.optJSONObject(i);
+                JSONObject fn = call == null ? null : call.optJSONObject("function");
+                if (fn == null) continue;
+                String op = fn.optString("name", "").trim().toLowerCase(Locale.ROOT).replace('_', '-');
+                JSONObject arguments;
+                try {
+                    Object raw = fn.opt("arguments");
+                    arguments = raw instanceof JSONObject o ? o : new JSONObject(String.valueOf(raw == null ? "{}" : raw));
+                } catch (Exception e) {
+                    arguments = new JSONObject();
+                }
+                plan.put(new JSONObject().put("op", op).put("args", argsInOrder(op, arguments)));
+            }
+        }
+        if (plan.isEmpty()) return GraphQuery.parse(message.optString("content", ""), graph);
+        return GraphQuery.parse(plan.toString(), graph);
+    }
+
+    /** The call's named arguments in the positional order the operator takes them. */
+    static JSONArray argsInOrder(String op, JSONObject arguments) {
+        JSONArray args = new JSONArray();
+        Integer arity = GraphQuery.OPS.get(op);
+        if (arity == null || arguments == null) return args;
+        if ("add-node".equals(op)) {
+            args.put(arguments.optString("name", ""));
+        } else if (GraphQuery.EDIT_OPS.contains(op)) {
+            args.put(arguments.optString("caller", ""));
+            args.put(arguments.optString("callee", ""));
+        } else if ("edges-of-type".equals(op)) {
+            args.put(arguments.optString("type", ""));
+        } else if (arity == GraphQuery.VARIADIC) {
+            JSONArray seeds = arguments.optJSONArray("seeds");
+            if (seeds != null) for (int i = 0; i < seeds.length(); i++) args.put(seeds.optString(i, ""));
+        } else if (arity == 1) {
+            args.put(arguments.optString("node", ""));
+        } else if (arity == 2) {
+            args.put(arguments.optString("source", ""));
+            args.put(arguments.optString("target", ""));
+        }
+        // A model that renamed the properties: fall back to whatever strings it sent, in key order.
+        boolean allBlank = true;
+        for (int i = 0; i < args.length(); i++) if (!args.optString(i, "").isBlank()) allBlank = false;
+        if (allBlank && arity != 0) {
+            args = new JSONArray();
+            List<String> keys = new ArrayList<>(arguments.keySet());
+            java.util.Collections.sort(keys);
+            for (String k : keys) {
+                Object v = arguments.opt(k);
+                if (v instanceof String s && !s.isBlank()) args.put(s);
+                else if (v instanceof JSONArray a) for (int i = 0; i < a.length(); i++) args.put(a.optString(i, ""));
+            }
+        }
+        return args;
+    }
+
+    private static List<String> toolCallNames(JSONObject message) {
+        List<String> names = new ArrayList<>();
+        JSONArray calls = message == null ? null : message.optJSONArray("tool_calls");
+        if (calls == null) return names;
+        for (int i = 0; i < calls.length(); i++) {
+            JSONObject fn = calls.optJSONObject(i) == null ? null : calls.optJSONObject(i).optJSONObject("function");
+            if (fn != null) names.add(fn.optString("name", "?") + fn.optString("arguments", ""));
+        }
+        return names;
     }
 
     /** Enough for the passages that name a flow's services; the planner call stays small. */
@@ -144,8 +340,7 @@ public class GraphQueryPlanner {
             return new String(FileCopyUtils.copyToByteArray(new ClassPathResource(PROMPT_FILE).getInputStream()), StandardCharsets.UTF_8);
         } catch (Exception e) {
             System.out.println("[WARNING] graph query prompt missing (" + PROMPT_FILE + ")");
-            return "Choose up to <MAX> graph queries answering the question. Operators:\n<OPERATORS>\nNodes: <NODES>\n"
-                    + "Reply with a JSON array of {\"op\": ..., \"args\": [...]} only.";
+            return "Choose up to <MAX> graph queries answering the question. Operators:\n<OPERATORS>\nNodes: <NODES>\n<OUTPUT_RULE>";
         }
     }
 }
