@@ -74,10 +74,12 @@ public class GraphQueryPlannerToolsTest {
         JSONObject pathParams = byName.get("path").getJSONObject("parameters");
         JSONObject path = pathParams.getJSONObject("properties");
         assertTrue(path.has("source") && path.has("target"));
-        // one copy of the enum, referenced twice
-        assertEquals("#/$defs/node", path.getJSONObject("source").getString("$ref"));
-        assertEquals("#/$defs/node", path.getJSONObject("target").getString("$ref"));
-        assertEquals(List.of("frontend", "cart", "accounts-db"), pathParams.getJSONObject("$defs").getJSONObject("node").getJSONArray("enum").toList());
+        // plain enums, no $defs/$ref: the API rejected the $ref schema (round two)
+        assertFalse(pathParams.has("$defs"));
+        assertFalse(path.getJSONObject("source").has("$ref"));
+        assertEquals(List.of("frontend", "cart", "accounts-db"), path.getJSONObject("source").getJSONArray("enum").toList());
+        assertEquals(List.of("frontend", "cart", "accounts-db"), path.getJSONObject("target").getJSONArray("enum").toList());
+        assertFalse(tools.toString().contains("$ref"));
         assertEquals(0, byName.get(GraphQueryPlanner.NO_QUERY).getJSONObject("parameters").getJSONObject("properties").length());
         assertEquals(List.of("sync-http", "db", "async", "external"),
                 byName.get("edges-of-type").getJSONObject("parameters").getJSONObject("properties").getJSONObject("type").getJSONArray("enum").toList());
@@ -99,9 +101,7 @@ public class GraphQueryPlannerToolsTest {
         JSONArray tools = GraphQueryPlanner.toolDefinitions(big);
         JSONObject node = tools.getJSONObject(0).getJSONObject("function").getJSONObject("parameters").getJSONObject("properties").getJSONObject("node");
         assertFalse(node.has("enum"));
-        JSONObject path = tools.getJSONObject(4).getJSONObject("function").getJSONObject("parameters");
-        assertFalse(path.has("$defs"));
-        assertFalse(path.getJSONObject("properties").getJSONObject("source").has("$ref"));
+        assertFalse(tools.getJSONObject(4).getJSONObject("function").getJSONObject("parameters").getJSONObject("properties").getJSONObject("source").has("enum"));
         JSONObject message = new JSONObject().put("tool_calls", new JSONArray().put(call("dependencies-of", new JSONObject().put("node", "svc-7")))
                 .put(call("dependencies-of", new JSONObject().put("node", "made-up"))));
         assertEquals("[dependencies-of(svc-7)]", GraphQueryPlanner.queriesFromToolCalls(message, big).toString());

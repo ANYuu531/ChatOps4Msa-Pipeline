@@ -129,6 +129,7 @@ public class PlannerModeComparisonTest {
                         r.prompt = cap(plan);
                     } catch (Exception e) {
                         r.promptError = e.getMessage();
+                        System.out.println("[planner-modes] prompt call failed: " + e.getMessage());
                     }
                     r.promptSeconds += (System.nanoTime() - t) / 1e9 / repeats;
 
@@ -142,6 +143,7 @@ public class PlannerModeComparisonTest {
                         r.tools = cap(GraphQueryPlanner.queriesFromToolCalls(message, graph));
                     } catch (Exception e) {
                         r.toolsError = e.getMessage();
+                        System.out.println("[planner-modes] tools call failed: " + e.getMessage());
                     }
                     r.toolsSeconds += (System.nanoTime() - t) / 1e9 / repeats;
                 }
@@ -183,6 +185,19 @@ public class PlannerModeComparisonTest {
         long dropped = rows.stream().filter(r -> r.toolCalls > r.tools.size() && r.toolCalls <= GraphQueryPlanner.MAX_QUERIES).count();
         md.append(String.format(Locale.ROOT, "%nTools arm: %d question(s) answered in text instead of calling (read as prompt mode would); %d question(s) where a call named something validation dropped.%n%n", inText, dropped));
 
+        java.util.Map<String, Integer> errors = new java.util.LinkedHashMap<>();
+        for (Row r : rows) {
+            if (r.promptError != null) errors.merge("prompt: " + r.promptError, 1, Integer::sum);
+            if (r.toolsError != null) errors.merge("tools: " + r.toolsError, 1, Integer::sum);
+        }
+        if (!errors.isEmpty()) {
+            md.append("## Failed calls\n\nA failed call counts as an empty plan above. Distinct errors, with how many questions each hit:\n\n");
+            for (java.util.Map.Entry<String, Integer> en : errors.entrySet()) {
+                String msg = en.getKey().length() > 600 ? en.getKey().substring(0, 600) + "…" : en.getKey();
+                md.append("- ").append(en.getValue()).append(" × `").append(msg.replace("`", "'").replace("\n", " ")).append("`\n");
+            }
+            md.append('\n');
+        }
         md.append("## Where the two arms differ\n\n| set | question | prompt | tools | prompt verdict | tools verdict |\n|---|---|---|---|---|---|\n");
         for (Row r : rows) {
             if (r.same()) continue;

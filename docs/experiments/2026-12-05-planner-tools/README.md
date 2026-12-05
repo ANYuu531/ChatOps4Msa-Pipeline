@@ -12,7 +12,7 @@
 
 `PlannerModeComparisonTest`（`-Dqa.planner-modes=true -Dqa.archives=…`）對每一題各打一次 prompt 版、一次 tools 版，記計畫、判定、秒數、token。題目：answer-labels 20 題（有標準查詢，看 exact）、9/14 hold-out 68 句、11/29 fresh hold-out 60 句（看意圖對不對）。只量規劃器本身，不經路由，所以題數比正式線多。接續問句需要 thread，不在這裡。
 
-機器 B 跑 `run-on-machine-b.sh`，結果寫到本目錄 `planner-modes-r1.md`（第一輪）、`planner-modes-r2.md`（第二輪）。
+機器 B 跑 `run-on-machine-b.sh`，結果寫到本目錄 `planner-modes-r1.md`（第一輪）、`planner-modes-r2-failed.md`（第二輪，API 全拒）、`planner-modes-r3.md`（第三輪）。
 
 ## 怎麼決定
 
@@ -54,4 +54,14 @@ Summary 表的 `exact/correct` 不少於 prompt 版、`wrong` 不多於 prompt �
 - `path` 的兩個節點參數用 `$defs` 共用一份 enum。strict schema 的 `$defs` 只能在一個工具內共用，所以只省這一份；token 大約仍是 prompt 版的兩倍，這是「一個運算子一個工具」的結構成本。
 - tools 版 prompt 的輸出規則改成「該輸出 [] 時呼叫 no-query」。
 
-同一個腳本、同樣 148 題，結果寫 `planner-modes-r2.md`。看 tools 的 wrong 有沒有降回 3 以下、第一輪修對的 2 題有沒有保住。
+同一個腳本、同樣 148 題。
+
+**第二輪跑的結果：tools 臂 148 次呼叫全部被 API 拒絕**（failed calls 148、token 0、計畫全空），結果檔 `planner-modes-r2-failed.md`。當時結果檔沒印錯誤訊息，只能從「每一題都失敗、prompt 臂正常」推斷是請求本身被拒，也就是 tools 的 schema 不合法；最可能是 `path` 工具用 `$ref` 又在旁邊放 `description`（strict schema 不接受 `$ref` 帶其他關鍵字）。這次學到的：對照實驗的結果檔一定要把失敗的呼叫與錯誤訊息印出來，否則「全錯」和「全失敗」在表上長得一樣。
+
+## 第三輪：同第二輪，拿掉 `$defs`（2026-12-06）
+
+- `path` 回到兩份 enum，整個工具清單不再有 `$defs`／`$ref`（單元測試檢查）。省那一份 enum 不值得再冒一次全拒的風險。
+- 結果檔新增「Failed calls」一節，列出每一種錯誤訊息與中了幾題；腳本看到有失敗會把那一節印到螢幕。
+- 其餘與第二輪相同：no-query 工具、`tool_choice: required`、no-query 出現即空計畫。
+
+結果寫 `planner-modes-r3.md`。看 tools 的 wrong 有沒有降回 3 以下、第一輪修對的 2 題有沒有保住、Failed calls 一節不存在。

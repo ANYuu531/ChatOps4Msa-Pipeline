@@ -191,7 +191,6 @@ public class GraphQueryPlanner {
             int arity = op.getValue();
             JSONObject props = new JSONObject();
             List<String> required = new ArrayList<>();
-            JSONObject defs = null;
             if (GraphQuery.EDIT_OPS.contains(name)) {
                 if ("add-node".equals(name)) {
                     props.put("name", new JSONObject().put("type", "string").put("description", "the node's name as the user wrote it"));
@@ -212,13 +211,6 @@ public class GraphQueryPlanner {
                 props.put("seeds", new JSONObject().put("type", "array").put("items", item)
                         .put("description", "1 to " + GraphQuery.MAX_SEEDS + " node ids of the services in the flow, feature or group"));
                 required.add("seeds");
-            } else if (arity == 2 && enumerate) {
-                // Two node arguments: one copy of the enum, referenced twice ($defs is allowed in strict schemas).
-                defs = new JSONObject().put("node", new JSONObject().put("type", "string").put("enum", ids));
-                props.put("source", new JSONObject().put("$ref", "#/$defs/node").put("description", "a node id from the graph"));
-                props.put("target", new JSONObject().put("$ref", "#/$defs/node").put("description", "a node id from the graph"));
-                required.add("source");
-                required.add("target");
             } else {
                 for (int i = 0; i < arity; i++) {
                     String param = arity == 1 ? "node" : i == 0 ? "source" : "target";
@@ -228,21 +220,26 @@ public class GraphQueryPlanner {
                     required.add(param);
                 }
             }
-            tools.put(tool(name, describe(name), props, required, defs));
+            tools.put(tool(name, describe(name), props, required));
         }
         tools.put(tool(NO_QUERY, "the question cannot be answered from the graph structure: small talk, the report's own text or "
                 + "how it was made, performance numbers, source code, licences, configuration values, ownership, general knowledge. "
-                + "Call this alone when none of the other tools applies; never alongside another tool.", new JSONObject(), List.of(), null));
+                + "Call this alone when none of the other tools applies; never alongside another tool.", new JSONObject(), List.of()));
         return tools;
     }
 
-    private static JSONObject tool(String name, String description, JSONObject props, List<String> required, JSONObject defs) {
+    /**
+     * Plain schemas only: no {@code $defs}/{@code $ref}. Round two (2026-12-06) shared the
+     * node enum between {@code path}'s two arguments through {@code $ref} with a sibling
+     * {@code description}; the API rejected every request (148 of 148 failed), and the
+     * saving was one enum copy. Two copies it is.
+     */
+    private static JSONObject tool(String name, String description, JSONObject props, List<String> required) {
         JSONObject parameters = new JSONObject()
                 .put("type", "object")
                 .put("properties", props)
                 .put("required", required)
                 .put("additionalProperties", false);
-        if (defs != null) parameters.put("$defs", defs);
         return new JSONObject().put("type", "function").put("function", new JSONObject()
                 .put("name", name)
                 .put("description", description)
