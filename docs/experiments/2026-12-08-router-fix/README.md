@@ -106,3 +106,11 @@ bash docs/experiments/2026-12-08-router-fix/run-on-machine-b.sh
 - 表 IX 加「2026-12-08（硬問句第二批）90：84／5、81／9、75」，合計 328 題 312／10、305／19、288；後文錯例改寫（tools 19 錯：13 換運算子、6 真錯其中 3 個把請求變成動作；prompt 10 錯：2 換運算子、8 真錯、2 空）。
 - V-D 效度加「三處修正看著第三批的錯改，只有第四批是修正後的 hold-out」；VI 結論改成「四批 308 句沒有一句變錯、正確率只多 1 句；有把握但錯修正前 4／126、修正後 1／30；通道 328 題」。
 - 為了留在 12 頁，RQ2、討論、效度、結論各刪了幾句贅字，數字沒動。
+
+## 第二次修正（12/8 晚）：否定規則改成只認「否定落在觀測上」
+
+使用者要求把剩下那句也修掉。原本的否定規則是「只要句子裡有 沒／未／not／n't，就把 observed-edges 翻成 uncovered」，太粗。改成 `NEGATED_OBSERVATION`：否定後面（中文 12 字內、英文兩個詞內）要接著觀測／流量這類字（觀測、看到、打到、走過、經過、驅動、流量、cover、traffic；observed、seen、saw、traffic、exercised、hit、reached、runtime、request、confirmed…）才翻。`EXCLUDES_DECLARED` 留著給第二個方向（排除宣告的→觀測到）。
+
+離線先用四批 342 句掃：預期 uncovered 且舊規則會翻的句子，新規則全部仍翻（補了 走過、cover、被 traffic 打到 三個形狀後）；預期 observed-edges 的句子沒有一句會被新規則翻。路由例句同樣全掃過。單元測試 `negationAimedAtDeclaredKeepsObserved` 加了那一句的 decide() 重放與 14 句該翻／4 句不該翻的斷言。
+
+**要誠實說的**：這次修正是看著第四批那句錯改的，所以第四批對這條規則來說不再是乾淨的 hold-out。四批合計的「128 句錯 1」在論文裡保留為第二次修正前的數字；要拿到修正後的乾淨數字得再寫第五批。回驗腳本 `recheck-on-machine-b.sh` 只跑四批的路由＋改寫段（約 10 分鐘），確認沒有副作用。

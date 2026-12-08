@@ -207,9 +207,17 @@ public final class SemanticRouter {
             "這份報告幫我翻成英文", "把報告翻譯成英文", "幫我把報告縮短成三行", "把這份報告整理成 email 寄給主管", "報告幫我改寫成白話一點",
             "translate the report into English", "shorten this report for me", "turn the report into an email", "rewrite the report in plain English", "summarize the report in three lines");
 
-    /** "沒觀測到" sits next to "觀測到"; the one word decides which intent is meant. */
-    private static final Pattern NEGATION = Pattern.compile(
-            "沒|未|不曾|從未|never|not\\b|n't|without|no traffic|no runtime", Pattern.CASE_INSENSITIVE);
+    /**
+     * "沒觀測到" sits next to "觀測到"; the one word decides which intent is meant — but only
+     * when the negation lands on the observation ("never saw traffic", "沒被打到"). Until
+     * 2026-12-08 any negation word anywhere flipped the intent, which read "not the ones that
+     * are just sitting in the code" as "not observed". Now the negation must be followed, within
+     * a few characters or two words, by a word for observing or traffic.
+     */
+    static final Pattern NEGATED_OBSERVATION = Pattern.compile(
+            "(沒|未|不曾|從未|無)[^，。？！;]{0,12}?(觀測|觀察|看到|看見|見到|錄到|打到|跑到|走到|走過|碰到|經過|驅動|觸發|流量|請求|呼叫過|發生|cover|traffic|hit)"
+            + "|(never|not|without|no|n't)(\\s+\\w+){0,2}\\s+(observed?|seen|saw|see|traffic|exercised|hit|called|reached|runtime|requests?|evidence|confirmed|covered|driven|happened?|fired|invoked|touched)",
+            Pattern.CASE_INSENSITIVE);
     /**
      * The negation lands on "declared", not on "observed": "宣告的不算", "not the declared ones".
      * Such a question asks for the observed calls and names the declared ones only to exclude them.
@@ -418,11 +426,13 @@ public final class SemanticRouter {
         }
 
         // Two rules for the function words embeddings underweight.
-        // 1. A negated "observed" is "not observed" — unless the negation is aimed at "declared"
-        //    ("not the declared ones"), which asks for the observed calls and excludes the rest.
+        // 1. A negated observation is "not observed" — the negation has to land on the observing
+        //    or the traffic, not on what is excluded ("not the declared ones", "not the ones just
+        //    sitting in the code"); and a question that excludes the declared edges asks for the
+        //    observed ones even when the vector landed on "uncovered".
         if (question != null) {
             boolean excludesDeclared = EXCLUDES_DECLARED.matcher(question).find();
-            if ("observed-edges".equals(best) && !excludesDeclared && NEGATION.matcher(question).find()) {
+            if ("observed-edges".equals(best) && !excludesDeclared && NEGATED_OBSERVATION.matcher(question).find()) {
                 best = "uncovered";
             } else if ("uncovered".equals(best) && excludesDeclared) {
                 best = "observed-edges";

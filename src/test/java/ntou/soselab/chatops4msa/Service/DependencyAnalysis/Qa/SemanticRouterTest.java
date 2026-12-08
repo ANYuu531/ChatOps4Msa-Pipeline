@@ -94,6 +94,24 @@ public class SemanticRouterTest {
         scores.put("observed-edges", 0.70);
         scores.put("uncovered", 0.50);
         assertEquals("uncovered", SemanticRouter.decide(scores, "which declared edges were not observed?", List.of(), 0.51, 0.10, 0.80).intent);
+        // 2026-12-08, second fix: a negation that lands on something other than the observation does not flip.
+        scores.put("observed-edges", 0.63);
+        scores.put("uncovered", 0.49);
+        SemanticRouter.Decision code = SemanticRouter.decide(scores,
+                "show me the calls that realy happened at runtime, not the ones that are just sitting in the code", List.of(), 0.51, 0.10, 0.80);
+        assertEquals("observed-edges", code.intent, code.toString());
+        assertTrue(code.confident);
+        // every negated phrasing of "uncovered" among the router's own examples and the hold-outs' shapes still flips
+        for (String q : List.of("哪些邊沒跑到？", "哪些邊沒有被流量覆蓋？", "還有哪些呼叫沒被驅動到？", "流量沒經過哪些邊？", "有宣告但實際跑起來沒半次流量的依賴",
+                "load test 跑完還有哪幾條線是沒 cover 到的", "config 寫了卻沒被 traffic 打到的", "宣告的依賴裡哪幾條執行期沒走過",
+                "which edges were never observed at runtime?", "what was not exercised by traffic?", "which declared edges have no traffic?",
+                "which declared calls never got traffic?", "which declared deps never saw a single request during the run",
+                "Which dependencies were never confirmed by runtime traffic?")) {
+            assertTrue(SemanticRouter.NEGATED_OBSERVATION.matcher(q).find(), q);
+        }
+        for (String q : List.of("not the ones that are just sitting in the code", "not the declared ones", "宣告的不算", "只要真的發生過的")) {
+            assertFalse(SemanticRouter.NEGATED_OBSERVATION.matcher(q).find(), q);
+        }
         assertTrue(SemanticRouter.EXCLUDES_DECLARED.matcher("declared deps don't count").find());
         assertFalse(SemanticRouter.EXCLUDES_DECLARED.matcher("哪些邊是宣告了但沒觀測到的？").find());
         assertFalse(SemanticRouter.EXCLUDES_DECLARED.matcher("which declared calls never got traffic?").find());
