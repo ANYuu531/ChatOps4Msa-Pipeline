@@ -1,0 +1,159 @@
+# Capability templates (CheckList-style), 2026-12-08. Written by an agent that saw only the kind descriptions and the capability list — not the classifier's examples, not earlier test sets.
+# Columns: id, capability, test (MFT|INV|DIR), group, lang (zh|en|mixed), expected, template. Placeholders: {X} {Y} service names, {X~} misspelled {X}.
+id	capability	test	group	lang	expected	template
+t001	negation-observed	DIR	g001	zh	observed-edges	程式碼有宣告、執行期也有流量經過的相依有哪些
+t002	negation-observed	DIR	g001	zh	uncovered	程式碼有宣告、執行期卻從來沒有流量經過的相依有哪些
+t003	negation-observed	DIR	g002	en	observed-edges	which declared dependencies actually saw traffic at runtime
+t004	negation-observed	DIR	g002	en	uncovered	which declared dependencies never saw any traffic at runtime
+t005	negation-observed	DIR	g003	mixed	observed-edges	程式碼有寫而且 mesh 有觀察到的 call 列一下
+t006	negation-observed	DIR	g003	mixed	uncovered	程式碼有寫但 mesh 沒觀察到的 call 列一下
+t007	negation-observed	DIR	g004	en	observed-edges	which calls in the config did the mesh actually see
+t008	negation-observed	DIR	g004	en	uncovered	which calls in the config did the mesh never see
+t009	negation-observed	DIR	g005	zh	observed-edges	哪些相依有被真實流量打到過
+t010	negation-observed	DIR	g005	zh	uncovered	哪些相依還沒被真實流量打到過
+t011	negation-observed	DIR	g006	en	observed-edges	deps that got exercised by real traffic pls
+t012	negation-observed	DIR	g006	en	uncovered	deps that were not exercised by real traffic pls
+t013	negation-observed	DIR	g007	mixed	observed-edges	{X} 的 deps 有哪些在 runtime 真的有被呼叫到
+t014	negation-observed	DIR	g007	mixed	uncovered	{X} 的 deps 有哪些在 runtime 還沒被呼叫到過
+t015	negation-observed	DIR	g008	mixed	observed-edges	有哪些宣告的呼叫 service mesh 真的有看到
+t016	negation-observed	DIR	g008	mixed	uncovered	有哪些宣告的呼叫 service mesh 一次都沒看到
+t017	negation-observed	DIR	g009	en	observed-edges	show me the declared edges that showed up in the traffic data
+t018	negation-observed	DIR	g009	en	uncovered	show me the declared edges that never showed up in the traffic data
+t019	exclusion	DIR	g010	zh	observed-edges	只要真的有發生過的呼叫，只是宣告、從沒發生過的不算
+t020	exclusion	DIR	g010	zh	uncovered	只要宣告了卻從沒發生過的呼叫，真的有發生的不算
+t021	exclusion	DIR	g011	en	dependencies-of	who does {X} call, not who calls {X}
+t022	exclusion	DIR	g011	en	dependents-of	who calls {X}, not who {X} calls
+t023	exclusion	DIR	g012	en	dependents-of	who depends on {X}, direct callers only, skip the indirect chain
+t024	exclusion	DIR	g012	en	impact-of	who depends on {X} across the whole chain, not just the direct callers
+t025	exclusion	DIR	g013	zh	mentioned-only	只在文件裡提到的相依，程式碼或設定有寫的排除
+t026	exclusion	DIR	g013	zh	uncovered	程式碼或設定有寫但未曾有流量的相依，只在文件裡提到的排除
+t027	exclusion	MFT	-	zh	dependencies-of	{X} 自己去呼叫的服務就好，呼叫它的那些先不管
+t028	exclusion	MFT	-	zh	dependents-of	除了 {X} 自己打出去的以外，有哪些服務會來呼叫 {X}
+t029	exclusion	MFT	-	zh	dependents-of	直接呼叫 {X} 的服務就好，間接的不要
+t030	exclusion	MFT	-	en	impact-of	if {X} goes down what breaks all the way through, don't stop at the direct callers
+t031	exclusion	MFT	-	zh	dependencies-of	{X} 直接依賴誰就好，不用展開整條啟動鏈
+t032	exclusion	MFT	-	en	startup-needs	everything that has to be up before {X} starts, not only its direct deps
+t033	exclusion	MFT	-	mixed	externals	叢集外面的 host 有哪些，叢集內部的呼叫別列
+t034	exclusion	MFT	-	en	dependencies-of	what does {X} call inside the cluster, apart from external hosts
+t035	exclusion	MFT	-	en	async	async stuff only, queues and events, without the synchronous rest calls
+t036	exclusion	MFT	-	mixed	dependencies-of	{X} 用同步 http 呼叫了哪些服務，走 queue 的跳過
+t037	exclusion	MFT	-	zh	undeployed	叢集裡沒跑起來的服務有哪些，已經在跑的扣掉
+t038	exclusion	MFT	-	en	observed-edges	list the calls the mesh saw, ignore anything that's merely declared
+t039	exclusion	MFT	-	en	mentioned-only	docs-only deps, don't count anything with code or config evidence
+t040	exclusion	MFT	-	en	uncovered	declared deps minus the ones traffic already hit
+t041	exclusion	MFT	-	en	externals	other than in-cluster calls, which outside hosts does the system hit
+t042	exclusion	MFT	-	en	undeployed	services referenced somewhere but not running, leave out the ones already up
+t043	direction	DIR	g014	zh	dependencies-of	{X} 直接依賴哪些服務
+t044	direction	DIR	g014	zh	dependents-of	{X} 被哪些服務直接依賴
+t045	direction	DIR	g015	zh	dependencies-of	{X} 平常會呼叫誰
+t046	direction	DIR	g015	zh	dependents-of	平常誰會呼叫 {X}
+t047	direction	DIR	g016	en	dependencies-of	who is {X} calling
+t048	direction	DIR	g016	en	dependents-of	who is calling {X}
+t049	direction	DIR	g017	en	dependencies-of	what does {X} reach out to
+t050	direction	DIR	g017	en	dependents-of	what reaches out to {X}
+t051	direction	DIR	g018	mixed	dependencies-of	{X} 的 downstream 有哪些 svc
+t052	direction	DIR	g018	mixed	dependents-of	{X} 的 upstream 有哪些 svc
+t053	direction	DIR	g019	zh	dependencies-of	{X} 直接會去打誰
+t054	direction	DIR	g019	zh	dependents-of	誰直接會來打 {X}
+t055	direction	MFT	-	zh	dependents-of	{X} 平常是被誰呼叫的
+t056	direction	MFT	-	en	dependents-of	which svcs is {X} being called by
+t057	direction	MFT	-	mixed	dependencies-of	欸 {X} 底下接了哪些 service
+t058	direction	MFT	-	mixed	dependents-of	哪些 service 會 call 到 {X}
+t059	direction	MFT	-	en	dependencies-of	{X} talks to which services directly
+t060	direction	MFT	-	zh	dependents-of	哪些服務是直接靠 {X} 在跑的
+t061	transitivity	DIR	g020	zh	dependents-of	直接依賴 {X} 的服務有哪些
+t062	transitivity	DIR	g020	zh	impact-of	直接間接依賴 {X} 的服務，一路往上全部列出來
+t063	transitivity	DIR	g021	en	dependents-of	who directly depends on {X}
+t064	transitivity	DIR	g021	en	impact-of	who transitively depends on {X}, all the way up
+t065	transitivity	DIR	g022	zh	dependencies-of	{X} 直接連到的下一層服務
+t066	transitivity	DIR	g022	zh	startup-needs	{X} 一路往下、整條鏈要先起來的服務
+t067	transitivity	DIR	g023	en	dependencies-of	what does {X} call directly
+t068	transitivity	DIR	g023	en	startup-needs	what does {X} need running first, transitively, all the way down
+t069	transitivity	DIR	g024	mixed	dependents-of	{X} 掛掉的話第一層 caller 是誰
+t070	transitivity	DIR	g024	mixed	impact-of	{X} 掛掉的話連鎖會拖垮哪些 service
+t071	transitivity	DIR	g025	en	dependencies-of	list {X}'s one-hop deps
+t072	transitivity	DIR	g025	en	startup-needs	list every dep {X} needs before it can boot, indirect ones too
+t073	transitivity	DIR	g026	zh	dependents-of	只看一跳，誰依賴 {X}
+t074	transitivity	DIR	g026	zh	impact-of	整條鏈看下來，{X} 壞掉會波及誰
+t075	transitivity	DIR	g027	mixed	dependencies-of	{X} 的 direct deps 就好
+t076	transitivity	DIR	g027	mixed	startup-needs	{X} 的 transitive deps 全部，啟動前都要在的那種
+t077	transitivity	DIR	g028	en	dependents-of	if i change {X}, which services call it directly
+t078	transitivity	DIR	g028	en	impact-of	if i change {X}, what's the full blast radius including indirect callers
+t079	typo	INV	g029	zh	dependencies-of	{X} 依賴哪些服務
+t080	typo	INV	g029	zh	dependencies-of	{X~} 依賴哪些服務
+t081	typo	INV	g030	en	dependents-of	who calls {X} directly
+t082	typo	INV	g030	en	dependents-of	who calls {X~} directly
+t083	typo	INV	g031	mixed	impact-of	{X} 掛了 blast radius 有多大
+t084	typo	INV	g031	mixed	impact-of	{X~} 掛了 blast radius 有多大
+t085	typo	INV	g032	en	startup-needs	what needs to be running before {X} can start
+t086	typo	INV	g032	en	startup-needs	what needs to be running before {X~} can start
+t087	typo	INV	g033	en	path	is there a path from {X} to {Y}
+t088	typo	INV	g033	en	path	is there a path from {X~} to {Y}
+t089	typo	INV	g034	en	dependencies-of	what are the dependencies of {X}
+t090	typo	INV	g034	en	dependencies-of	what are the dependancies of {X}
+t091	typo	INV	g035	en	observed-edges	which calls actually happened at runtime
+t092	typo	INV	g035	en	observed-edges	which calls actualy happend at runtime
+t093	typo	INV	g036	zh	deploy-order	建議的部署順序是什麼
+t094	typo	INV	g036	zh	deploy-order	建議的部屬順序是什麼
+t095	typo	INV	g037	en	externals	which external hosts does the system call
+t096	typo	INV	g037	en	externals	which extrenal hosts does the sytem call
+t097	request-naming-service	MFT	-	zh	none	幫我重啟 {X}
+t098	request-naming-service	MFT	-	en	none	restart {X} pls
+t099	request-naming-service	MFT	-	en	none	scale {X} to 3 replicas
+t100	request-naming-service	MFT	-	en	none	write a NetworkPolicy so only {X} can reach {Y}
+t101	request-naming-service	MFT	-	mixed	none	幫我寫一份 NetworkPolicy，只讓 {X} 連得到 {Y}
+t102	request-naming-service	MFT	-	en	none	add a retry to {X}'s client when it calls {Y}
+t103	request-naming-service	MFT	-	zh	none	幫 {X} 呼叫 {Y} 的地方加上重試機制
+t104	request-naming-service	MFT	-	en	none	open a ticket for {X} about the timeouts
+t105	request-naming-service	MFT	-	en	none	how much memory does {X} use right now
+t106	request-naming-service	MFT	-	mixed	none	{X} 現在 CPU 用多少
+t107	request-naming-service	MFT	-	en	none	what language is {X} written in
+t108	request-naming-service	MFT	-	zh	none	{X} 是用什麼程式語言寫的
+t109	request-naming-service	MFT	-	en	none	translate the report about {X} into japanese
+t110	request-naming-service	MFT	-	zh	none	把 {X} 那段報告縮短成三句
+t111	request-naming-service	MFT	-	en	none	email the {X} section of the report to the team
+t112	request-naming-service	MFT	-	mixed	none	幫我寫一個 script 把 {X} 跟 {Y} 一起 rollout
+t113	request-naming-service	MFT	-	en	none	what's the p99 latency between {X} and {Y}
+t114	request-naming-service	MFT	-	zh	none	幫我產生 {X} 的部署設定檔
+t115	goal-first	INV	g038	zh	dependents-of	誰會直接呼叫 {X}
+t116	goal-first	INV	g038	zh	dependents-of	下週要把 {X} 換版本，誰會直接呼叫 {X}
+t117	goal-first	INV	g039	en	impact-of	what breaks if {X} goes down
+t118	goal-first	INV	g039	en	impact-of	before i refactor {X}, what breaks if {X} goes down
+t119	goal-first	INV	g040	zh	externals	系統會連到哪些叢集外的主機
+t120	goal-first	INV	g040	zh	externals	資安稽核要用，系統會連到哪些叢集外的主機
+t121	goal-first	INV	g041	en	deploy-order	what order should we deploy the services in
+t122	goal-first	INV	g041	en	deploy-order	we're rebuilding the staging cluster tomorrow, what order should we deploy the services in
+t123	goal-first	INV	g042	zh	db-users	哪些服務有用到資料庫
+t124	goal-first	INV	g042	zh	db-users	要做資料庫遷移，先問一下哪些服務有用到資料庫
+t125	goal-first	INV	g043	mixed	startup-needs	{X} 啟動前要先有哪些 service 在跑
+t126	goal-first	INV	g043	mixed	startup-needs	等等要單獨 debug {X}，{X} 啟動前要先有哪些 service 在跑
+t127	goal-first	INV	g044	zh	async	系統裡有哪些非同步的溝通，像佇列或事件
+t128	goal-first	INV	g044	zh	async	打算換掉訊息中介軟體，系統裡有哪些非同步的溝通，像佇列或事件
+t129	goal-first	INV	g045	en	path	does {X} reach {Y}, and through which hops
+t130	goal-first	INV	g045	en	path	we're splitting {X} and {Y} into separate namespaces, does {X} reach {Y}, and through which hops
+t131	goal-first	INV	g046	mixed	undeployed	有哪些 service 在 code 裡有提到但沒部署
+t132	goal-first	INV	g046	mixed	undeployed	上線前最後檢查，有哪些 service 在 code 裡有提到但沒部署
+t133	language	INV	g047	zh	dependencies-of	{X} 直接呼叫了哪些服務
+t134	language	INV	g047	en	dependencies-of	which services does {X} call directly
+t135	language	INV	g047	mixed	dependencies-of	{X} 直接 call 了哪些 service
+t136	language	INV	g048	zh	dependents-of	有哪些服務會呼叫 {X}
+t137	language	INV	g048	en	dependents-of	which services call {X}
+t138	language	INV	g048	mixed	dependents-of	哪些 service 有在 call {X}
+t139	language	INV	g049	zh	impact-of	如果 {X} 故障，會影響到哪些服務
+t140	language	INV	g049	en	impact-of	if {X} fails, which services are affected
+t141	language	INV	g049	mixed	impact-of	{X} 如果掛掉，impact 會到哪些 service
+t142	language	INV	g050	zh	path	{X} 有沒有辦法連到 {Y}，中間經過哪些服務
+t143	language	INV	g050	en	path	can {X} reach {Y}, and through which hops
+t144	language	INV	g050	mixed	path	{X} 到 {Y} 有 path 嗎，中間經過哪些 hop
+t145	language	INV	g051	zh	uncovered	程式碼裡有宣告但執行期沒流量的相依有哪些
+t146	language	INV	g051	en	uncovered	which dependencies are declared in code but had no traffic at runtime
+t147	language	INV	g051	mixed	uncovered	code 裡有宣告但 runtime 沒 traffic 的 dependency 有哪些
+t148	language	INV	g052	zh	db-users	哪些服務有使用資料庫
+t149	language	INV	g052	en	db-users	which services use a database
+t150	language	INV	g052	mixed	db-users	哪些 service 有用到 DB
+t151	language	INV	g053	zh	deploy-order	服務應該照什麼順序部署
+t152	language	INV	g053	en	deploy-order	in what order should the services be deployed
+t153	language	INV	g053	mixed	deploy-order	service 的 deploy 順序建議怎麼排
+t154	language	INV	g054	zh	undeployed	哪些服務在設定裡有提到，但沒有在叢集裡執行
+t155	language	INV	g054	en	undeployed	which services are referenced in config but not running in the cluster
+t156	language	INV	g054	mixed	undeployed	config 有提到但 cluster 裡沒在跑的 service 有哪些

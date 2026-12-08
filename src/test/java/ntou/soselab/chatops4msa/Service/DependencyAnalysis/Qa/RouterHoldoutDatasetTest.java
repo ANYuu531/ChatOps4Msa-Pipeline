@@ -132,6 +132,49 @@ public class RouterHoldoutDatasetTest {
                         CalibrationSupport.HARD_HOLDOUT_RESOURCE, CalibrationSupport.HARD2_HOLDOUT_RESOURCE));
     }
 
+    /**
+     * The capability tests (2026-12-08): every row names a known project and intent, carries its capability and test
+     * type, every INV group shares one expected intent and every DIR group has distinct ones, and no sentence nearly
+     * repeats a router example or an earlier hold-out sentence (the generator already drops such group instances).
+     */
+    @Test
+    void theCapabilityTestsAreWellFormed() throws Exception {
+        List<String> known = new ArrayList<>();
+        for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
+        known.addAll(SemanticRouter.EDIT_EXAMPLES);
+        known.addAll(SemanticRouter.OFF_TOPIC_EXAMPLES);
+        List<HoldoutRow> rows = CalibrationSupport.loadHoldout(CalibrationSupport.CAPABILITY_RESOURCE);
+        assertTrue(rows.size() >= 400, "rows: " + rows.size());
+        List<String> problems = new ArrayList<>();
+        Map<String, Set<String>> groups = new TreeMap<>();
+        Map<String, Integer> groupSize = new TreeMap<>();
+        Map<String, String> groupTest = new TreeMap<>();
+        for (HoldoutRow r : rows) {
+            if (!CalibrationSupport.PROJECT_NODES.containsKey(r.project)) problems.add("unknown project " + r.project + ": " + r.question);
+            assertEquals(1, r.expected.size(), r.question);
+            String expected = r.expected.iterator().next();
+            if (!CalibrationSupport.NONE.equals(expected) && SemanticRouter.byName(expected) == null) problems.add("unknown intent " + expected + ": " + r.question);
+            if (r.note == null || !r.note.startsWith("cap=") || !r.note.contains(";test=")) { problems.add("no capability note: " + r.question); continue; }
+            String test = r.note.replaceAll(".*;test=([A-Z]+);.*", "$1");
+            String group = r.note.replaceAll(".*;group=([^;]+);.*", "$1");
+            if (!"MFT".equals(test)) {
+                groups.computeIfAbsent(group, g -> new HashSet<>()).add(expected);
+                groupSize.merge(group, 1, Integer::sum);
+                groupTest.put(group, test);
+            }
+            DependencyGraph g = CalibrationSupport.projectGraph(r.project);
+            String masked = GraphGrounding.maskMentions(r.question, GraphGrounding.mentionedNodes(r.question, g));
+            for (String e : known) check(problems, masked, e, "example");
+        }
+        for (Map.Entry<String, Set<String>> e : groups.entrySet()) {
+            int size = groupSize.get(e.getKey());
+            if (size < 2) problems.add("group of one: " + e.getKey());
+            if ("INV".equals(groupTest.get(e.getKey())) && e.getValue().size() != 1) problems.add("INV group with different intents: " + e.getKey());
+            if ("DIR".equals(groupTest.get(e.getKey())) && e.getValue().size() != size) problems.add("DIR group with a repeated intent: " + e.getKey());
+        }
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
     private static void checkHardSet(String resource, List<String> earlierResources) throws Exception {
         List<String> known = new ArrayList<>();
         for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
