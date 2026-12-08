@@ -1,0 +1,19 @@
+
+Start extraction of DFD for ecommerce-microservice-backend-app on commit 695a6d4 at 20:51:43
+Extracted services from build- and IaC-files
+	Could not find a definition for .PRODUCT_SERVICE_API_URL.
+	Could not find a definition for .ORDER_SERVICE_API_URL.
+	Could not find a definition for .PRODUCT_SERVICE_API_URL.
+	Could not find a definition for .ORDER_SERVICE_API_URL.
+	Could not find a definition for .ORDER_SERVICE_API_URL.
+	Could not find a definition for .ORDER_SERVICE_API_URL.
+	Could not find a definition for .USER_SERVICE_API_URL.
+	Could not find a definition for .USER_SERVICE_API_URL.
+Extracted information flows from API-calls, message brokers, and database connections
+Classifying all services
+Merging duplicate items
+Cleaning database connections
+
+Finished extraction
+No connection to the PlantUML server possible or malformed input to the server.
+Finished: 20:51:56

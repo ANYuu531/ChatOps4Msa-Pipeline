@@ -1,0 +1,36 @@
+{
+    "edges": [
+        {
+            "sender": "order",
+            "receiver": "catalog"
+        },
+        {
+            "sender": "order",
+            "receiver": "customer"
+        },
+        {
+            "sender": "order",
+            "receiver": "order"
+        },
+        {
+            "sender": "catalog",
+            "receiver": "customer"
+        },
+        {
+            "sender": "catalog",
+            "receiver": "catalog"
+        },
+        {
+            "sender": "catalog",
+            "receiver": "order"
+        },
+        {
+            "sender": "user",
+            "receiver": "catalog"
+        },
+        {
+            "sender": "catalog",
+            "receiver": "user"
+        }
+    ]
+}

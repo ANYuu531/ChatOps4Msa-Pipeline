@@ -1,0 +1,81 @@
+INFO 2026-12-07 20:51:57,316 - *** New execution ***
+DEBUG 2026-12-07 20:51:57,316 - Copying config file to tmp file
+DEBUG 2026-12-07 20:51:57,316 - sys.platform='darwin', git_executable='git'
+INFO 2026-12-07 20:51:57,320 - HEAD is a detached symbolic reference, setting main branch to empty string
+DEBUG 2026-12-07 20:51:57,321 - Popen(['git', 'cat-file', '--batch-check'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics, stdin=<valid stream>, shell=False, universal_newlines=False)
+DEBUG 2026-12-07 20:51:57,337 - Popen(['git', 'checkout', '-f', '6bb2cf9'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics, stdin=None, shell=False, universal_newlines=False)
+INFO 2026-12-07 20:51:57,424 - Microservices not set yet, start extraction
+INFO 2026-12-07 20:51:57,439 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,444 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,447 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,450 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/config/src/main/resources/application.yml
+INFO 2026-12-07 20:51:57,454 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/config/src/main/resources/shared/application.yml
+INFO 2026-12-07 20:51:57,461 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/turbine-stream-service/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,464 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/registry/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,469 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/monitoring/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,473 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,476 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/gateway/src/main/resources/bootstrap.yml
+INFO 2026-12-07 20:51:57,812 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/config/pom.xml
+INFO 2026-12-07 20:51:57,911 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/registry/pom.xml
+INFO 2026-12-07 20:51:58,064 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:58,142 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:58,148 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/config/pom.xml
+INFO 2026-12-07 20:51:58,161 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:58,161 - Information flows not set yet, start extraction
+INFO 2026-12-07 20:51:58,457 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:58,459 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:58,461 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:58,463 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:58,465 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:58,468 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:58,470 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:58,472 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:58,683 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:58,685 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:58,687 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:58,741 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:58,746 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:58,753 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:58,760 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:58,923 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/registry/pom.xml
+INFO 2026-12-07 20:51:59,086 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:59,088 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/turbine-stream-service/pom.xml
+INFO 2026-12-07 20:51:59,089 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,091 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/turbine-stream-service/pom.xml
+INFO 2026-12-07 20:51:59,092 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:59,094 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:59,096 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/gateway/pom.xml
+INFO 2026-12-07 20:51:59,103 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:59,105 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:59,106 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/gateway/pom.xml
+INFO 2026-12-07 20:51:59,108 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:59,109 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,196 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/gateway/pom.xml
+INFO 2026-12-07 20:51:59,296 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:59,343 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:59,345 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,348 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:59,351 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:59,405 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:59,407 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,409 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:51:59,457 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/monitoring/pom.xml
+INFO 2026-12-07 20:51:59,510 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/turbine-stream-service/pom.xml
+INFO 2026-12-07 20:51:59,618 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/turbine-stream-service/pom.xml
+INFO 2026-12-07 20:51:59,676 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:59,678 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,680 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:59,729 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:59,731 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/statistics-service/pom.xml
+INFO 2026-12-07 20:51:59,733 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,734 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,736 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:51:59,738 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:59,740 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:59,742 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/notification-service/pom.xml
+INFO 2026-12-07 20:51:59,743 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:52:00,097 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/account-service/pom.xml
+INFO 2026-12-07 20:52:00,285 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/monitoring/pom.xml
+INFO 2026-12-07 20:52:00,642 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/auth-service/pom.xml
+INFO 2026-12-07 20:52:00,644 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics/gateway/pom.xml
+DEBUG 2026-12-07 20:52:01,550 - Popen(['git', 'checkout', '-f', '6bb2cf9'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/piggymetrics, stdin=None, shell=False, universal_newlines=False)

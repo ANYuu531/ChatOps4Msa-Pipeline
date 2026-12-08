@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.TreeMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -98,6 +99,42 @@ public class RouterHoldoutDatasetTest {
                 for (String e : earlier) check(problems, form, e, "earlier calibration sentence");
             }
         }
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+    }
+
+    /**
+     * The set written on 2026-12-07 to be hard on purpose (typos in service names, chat style, mixed languages).
+     * A misspelled name is the point, so this does not require the sentence to name a node; it checks the file
+     * is well formed, repeats nothing seen before, and that each row's category exists. 90 rows: 13 graph
+     * intents x 3 x 2 projects + 6 "none" per project.
+     */
+    @Test
+    void theHardHoldoutIsWellFormedAndRepeatsNothing() throws Exception {
+        List<String> known = new ArrayList<>();
+        for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
+        known.addAll(earlierCalibrationSentences());
+        List<HoldoutRow> old = CalibrationSupport.loadHoldout(CalibrationSupport.HOLDOUT_RESOURCE);
+        old.addAll(CalibrationSupport.loadHoldout(CalibrationSupport.FRESH_HOLDOUT_RESOURCE));
+        List<HoldoutRow> hard = CalibrationSupport.loadHoldout(CalibrationSupport.HARD_HOLDOUT_RESOURCE);
+        assertEquals(90, hard.size());
+        List<String> problems = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        Map<String, Integer> perIntent = new TreeMap<>();
+        for (HoldoutRow r : hard) {
+            if (!CalibrationSupport.PROJECT_NODES.containsKey(r.project)) problems.add("unknown project " + r.project + ": " + r.question);
+            if (!seen.add(CalibrationSupport.normalize(r.question))) problems.add("repeated: " + r.question);
+            for (String e : known) check(problems, r.question, e, "example or calibration sentence");
+            for (HoldoutRow o : old) check(problems, r.question, o.question, "earlier hold-out sentence");
+            assertEquals(1, r.expected.size(), r.question);
+            String expected = r.expected.iterator().next();
+            perIntent.merge(expected, 1, Integer::sum);
+            if (!CalibrationSupport.NONE.equals(expected) && SemanticRouter.byName(expected) == null) problems.add("unknown intent " + expected + ": " + r.question);
+        }
+        for (Map.Entry<String, Integer> e : perIntent.entrySet()) {
+            int want = CalibrationSupport.NONE.equals(e.getKey()) ? 12 : 6;
+            if (e.getValue() != want) problems.add(e.getKey() + ": " + e.getValue() + " rows, expected " + want);
+        }
+        if (perIntent.size() != 14) problems.add("expected 13 graph intents + none, found " + perIntent.keySet());
         assertTrue(problems.isEmpty(), String.join("\n", problems));
     }
 

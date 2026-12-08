@@ -1,0 +1,115 @@
+編號	系統	呼叫端	被呼叫端	出處提示（可能是對的也可能不是；請自己到 repo 確認）	你的判定（真／假／不確定）	你找到的出處（檔案:行）	備註
+1	teastore	teastore-webui	teastore-auth	services/tools.descartes.teastore.webui/src/main/java/tools/descartes/teastore/webui/servlet/StatusServlet.java:71 Service.AUTH（webui 內 2 處）；業務呼叫在共用模組 utilities/tools.descartes.teastore.registryclient/src/main/java/tools/descartes/teastore/registryclient/rest/LoadBalancedStoreOperations.java:56 對 Service.AUTH 發 REST，目標由 registry 執行期解析			
+2	piggymetrics	turbine-stream-service	registry	config/src/main/resources/shared/application.yml eureka.client.serviceUrl.defaultZone（所有 config client）			
+3	ewolff-k8s	order	customer	microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java:78			
+4	robot-shop	payment	payment-gateway	（第二標註者沒給可用的出處；請自己到 repo 找）			
+5	piggymetrics	statistics-service	registry	config/src/main/resources/shared/application.yml eureka.client.serviceUrl.defaultZone（所有 config client）			
+6	piggymetrics	registry	registry-mongodb	（第二標註者沒給可用的出處；請自己到 repo 找）			
+7	online-boutique	frontend	recommendationservice	src/frontend/main.go:135 RECOMMENDATION_SERVICE_ADDR；kubernetes-manifests/frontend.yaml:76 value: "recommendationservice:8080"			
+8	ecommerce	proxy-client	service-discovery	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+9	teastore	teastore-webui	teastore-persistence	services/tools.descartes.teastore.webui/src/main/java/tools/descartes/teastore/webui/servlet/DataBaseActionServlet.java:67 loadBalanceRESTOperation(Service.PERSISTENCE（webui 內 21 處）；目標由 registry 執行期解析			
+10	ecommerce	shipping-service	shipping-service-database	（第二標註者沒給可用的出處；請自己到 repo 找）			
+11	piggymetrics	statistics-service	external	（第二標註者沒給可用的出處；請自己到 repo 找）			
+12	ecommerce	proxy-client	shipping-service	proxy-client/src/main/java/com/selimhorri/app/business/orderItem/service/OrderItemClientService.java:19			
+13	ewolff-k8s	microservice-kubernetes-demo-order	microservice-kubernetes-demo-customer	（第二標註者沒給可用的出處；請自己到 repo 找）			
+14	robot-shop	shipping	cart	shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:24 String.format("http://%s/shipping/", getenv("CART_ENDPOINT","cart"))			
+15	ecommerce	payment-service	payment-service-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+16	ecommerce	user-service	favourite-service	（第二標註者沒給可用的出處；請自己到 repo 找）			
+17	piggymetrics	notification-service	registry	config/src/main/resources/shared/application.yml eureka.client.serviceUrl.defaultZone（所有 config client）			
+18	ecommerce	user-service	shipping-service	（第二標註者沒給可用的出處；請自己到 repo 找）			
+19	teastore	teastore-kieker-rabbitmq	teastore-kieker-rabbitmq	（第二標註者沒給可用的出處；請自己到 repo 找）			
+20	online-boutique	loadgenerator	frontend	kubernetes-manifests/loadgenerator.yaml:82 FRONTEND_ADDR，值 "frontend:80"（locust 的 --host 由它組成，不在 locustfile.py 裡）			
+21	ecommerce	user-service	product-service	（第二標註者沒給可用的出處；請自己到 repo 找）			
+22	ecommerce	user-service	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+23	online-boutique	frontend	checkoutservice	src/frontend/main.go:136 CHECKOUT_SERVICE_ADDR；kubernetes-manifests/frontend.yaml:80 value: "checkoutservice:5050"			
+24	online-boutique	emailservice	checkoutservice	（第二標註者沒給可用的出處；請自己到 repo 找）			
+25	online-boutique	frontend	productcatalogservice	src/frontend/main.go:132 PRODUCT_CATALOG_SERVICE_ADDR；kubernetes-manifests/frontend.yaml:70 value: "productcatalogservice:3550"			
+26	online-boutique	frontend	cartservice	src/frontend/main.go:134 CART_SERVICE_ADDR；kubernetes-manifests/frontend.yaml:74 value: "cartservice:7070"			
+27	piggymetrics	gateway	registry	config/src/main/resources/shared/application.yml eureka.client.serviceUrl.defaultZone（所有 config client）			
+28	ecommerce	payment-service	service-discovery	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+29	ecommerce	order-service	order-service-database	（第二標註者沒給可用的出處；請自己到 repo 找）			
+30	online-boutique	frontend	currencyservice	src/frontend/main.go:133 CURRENCY_SERVICE_ADDR；kubernetes-manifests/frontend.yaml:72 value: "currencyservice:7000"			
+31	ecommerce	favourite-service	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+32	ecommerce	proxy-client	product-service	proxy-client/src/main/java/com/selimhorri/app/business/product/service/ProductClientService.java:19			
+33	ecommerce	user-service	user-service-database	（第二標註者沒給可用的出處；請自己到 repo 找）			
+34	bank-of-anthos	frontend	contacts	src/frontend/frontend.py:672			
+35	teastore	teastore-recommender	teastore-persistence	services/tools.descartes.teastore.recommender/src/main/java/tools/descartes/teastore/recommender/servlet/TrainingSynchronizer.java:138 loadBalanceRESTOperation(Service.PERSISTENCE（recommender 內 6 處）；目標由 registry 執行期解析			
+36	ecommerce	api-gateway	order-service	api-gateway/src/main/resources/application.yml routes			
+37	ewolff-k8s	apache	microservice-kubernetes-demo-customer	（第二標註者沒給可用的出處；請自己到 repo 找）			
+38	ecommerce	favourite-service	favourite-service-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+39	online-boutique	frontend	shoppingassistantservice	src/frontend/main.go:139 mustMapEnv(&svc.shoppingAssistantSvcAddr, "SHOPPING_ASSISTANT_SERVICE_ADDR")；值在 kubernetes-manifests/frontend.yaml:84 value: "shoppingassistantservice:80"（2026-09-26 補：README 的架構圖沒畫這個服務，照圖標註時漏了，是工具從 manifest 抓到的）			
+40	ecommerce	shipping-service	service-discovery	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+41	ecommerce	payment-service	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+42	ecommerce	api-gateway	proxy-client	api-gateway/src/main/resources/application.yml routes（lb://PROXY-CLIENT）			
+43	ecommerce	proxy-client	proxy-client-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+44	ecommerce	favourite-service	service-discovery	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+45	ewolff-k8s	order	catalog	README「order … uses catalog」+ microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java:66			
+46	ewolff-k8s	apache	customer	microservice-kubernetes-demo/apache/000-default.conf:20			
+47	teastore	teastore-webui	teastore-image	services/tools.descartes.teastore.webui/src/main/java/tools/descartes/teastore/webui/servlet/StatusServlet.java:110 multicastRESTOperation(Service.IMAGE（webui 內 3 處）；目標由 registry 執行期解析			
+48	ecommerce	order-service	order-service-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+49	ecommerce	product-service	product-service-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+50	ecommerce	cloud-config	cloud-config-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+51	online-boutique	adservice	frontend	（第二標註者沒給可用的出處；請自己到 repo 找）			
+52	robot-shop	web	cart	web/default.conf.template:69			
+53	ewolff-k8s	apache	catalog	microservice-kubernetes-demo/apache/000-default.conf:17			
+54	robot-shop	ratings	catalogue	ratings/html/src/Service/CatalogueService.php:27 sprintf('%s/product/%s', $this->catalogueUrl)（host 由 config/services.yaml 的 CATALOGUE_URL 注入）			
+55	piggymetrics	gateway	notification-service	config/src/main/resources/shared/gateway.yml zuul.routes.notification-service			
+56	online-boutique	checkoutservice	productcatalogservice	src/checkoutservice/main.go:112 PRODUCT_CATALOG_SERVICE_ADDR；kubernetes-manifests/checkoutservice.yaml:57			
+57	ecommerce	favourite-service	user-service	favourite-service/src/main/java/com/selimhorri/app/service/impl/FavouriteServiceImpl.java（USER_SERVICE_API_URL）			
+58	ecommerce	api-gateway	user-service	api-gateway/src/main/resources/application.yml routes			
+59	ecommerce	api-gateway	shipping-service	api-gateway/src/main/resources/application.yml routes			
+60	ecommerce	shipping-service	shipping-service-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+61	ecommerce	api-gateway	service-discovery	api-gateway/src/main/java/com/selimhorri/app/ApiGatewayApplication.java:8 @EnableEurekaClient；pom.xml 引 spring-cloud-starter-netflix-eureka-client（repo 內外都沒有 eureka.client.* 設定，位址是 Spring Cloud 隱含預設 localhost:8761；README:154 也只寫 localhost:8761/eureka；其餘 client 同型）			
+62	teastore	teastore-image	teastore-registry	GET_STARTED「Services register at a separate simple registry」；REGISTRY_HOST env			
+63	ecommerce	order-service	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+64	online-boutique	frontend	shippingservice	src/frontend/main.go:137 SHIPPING_SERVICE_ADDR；kubernetes-manifests/frontend.yaml:78 value: "shippingservice:50051"			
+65	robot-shop	cart	redis	cart/server.js:390 redis.createClient			
+66	ecommerce	api-gateway	api-gateway-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+67	bank-of-anthos	loadgenerator	frontend	src/loadgenerator/Dockerfile:49 ENTRYPOINT locust --host="http://${FRONTEND_ADDR}"；FRONTEND_ADDR 的值在 src/loadgenerator/k8s/base/loadgenerator.yaml:50（host 在命令列參數裡，不在 locustfile.py）			
+68	ecommerce	product-service	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+69	ewolff-k8s	apache	microservice-kubernetes-demo-catalog	（第二標註者沒給可用的出處；請自己到 repo 找）			
+70	teastore	teastore-auth	teastore-persistence	services/tools.descartes.teastore.auth/src/main/java/tools/descartes/teastore/auth/rest/AuthUserActionsRest.java:96 sendEntityForCreation(Service.PERSISTENCE（auth 內 5 處）；目標由 registry 執行期解析			
+71	ecommerce	api-gateway	favourite-service	api-gateway/src/main/resources/application.yml routes			
+72	ecommerce	cloud-config	service-discovery	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+73	ecommerce	api-gateway	payment-service	api-gateway/src/main/resources/application.yml routes			
+74	ecommerce	product-service	user-service	（第二標註者沒給可用的出處；請自己到 repo 找）			
+75	teastore	teastore-image	teastore-persistence	services/tools.descartes.teastore.image/src/main/java/tools/descartes/teastore/image/setup/SetupController.java:158 loadBalanceRESTOperation(Service.PERSISTENCE（image 內 5 處）；目標由 registry 執行期解析			
+76	bank-of-anthos	frontend	balancereader	src/frontend/frontend.py:667			
+77	online-boutique	frontend	adservice	src/frontend/main.go:138 mustMapEnv(&svc.adSvcAddr, "AD_SERVICE_ADDR")；值在 kubernetes-manifests/frontend.yaml:82 value: "adservice:9555"			
+78	ecommerce	product-service	service-discovery	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+79	ecommerce	user-service	order-service	（第二標註者沒給可用的出處；請自己到 repo 找）			
+80	ecommerce	service-discovery	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+81	bank-of-anthos	istio-ingressgateway	frontend	extras/istio/frontend-ingress.yaml:42 VirtualService frontend-ingress（gateways: frontend-gateway；:16 Gateway selector istio: ingressgateway）route destination host: frontend			
+82	piggymetrics	monitoring	registry	config/src/main/resources/shared/application.yml eureka.client.serviceUrl.defaultZone（所有 config client）			
+83	ecommerce	proxy-client	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+84	online-boutique	cartservice	redis-cart	kubernetes-manifests/cartservice.yaml:50 REDIS_ADDR，值 "redis-cart:6379"			
+85	ecommerce	cloud-config	github.com	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+86	piggymetrics	gateway	config	gateway/src/main/resources/bootstrap.yml:6 spring.cloud.config.uri: http://config:8888			
+87	ecommerce	proxy-client	payment-service	proxy-client/src/main/java/com/selimhorri/app/business/payment/service/PaymentClientService.java:19			
+88	robot-shop	payment	paypal.com	payment/payment.py:26 PAYMENT_GATEWAY			
+89	piggymetrics	auth-service	registry	config/src/main/resources/shared/application.yml eureka.client.serviceUrl.defaultZone（所有 config client）			
+90	ecommerce	api-gateway	product-service	api-gateway/src/main/resources/application.yml routes			
+91	robot-shop	web	ratings	web/default.conf.template:81			
+92	ecommerce	product-service	product-service-database	（第二標註者沒給可用的出處；請自己到 repo 找）			
+93	piggymetrics	account-service	registry	config/src/main/resources/shared/application.yml eureka.client.serviceUrl.defaultZone（所有 config client）			
+94	ecommerce	user-service	user-service-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+95	online-boutique	checkoutservice	shippingservice	src/checkoutservice/main.go:111 SHIPPING_SERVICE_ADDR；kubernetes-manifests/checkoutservice.yaml:59			
+96	ecommerce	service-discovery	service-discovery-container	（第二標註者沒給可用的出處；請自己到 repo 找）			
+97	piggymetrics	gateway	account-service	config/src/main/resources/shared/gateway.yml zuul.routes.account-service			
+98	piggymetrics	statistics-service	api.exchangeratesapi.io	config/src/main/resources/shared/statistics-service.yml rates.url + ExchangeRatesClient.java:10			
+99	teastore	teastore-webui	teastore-registry	GET_STARTED「Services register at a separate simple registry」；REGISTRY_HOST env			
+100	ecommerce	product-service	order-service	（第二標註者沒給可用的出處；請自己到 repo 找）			
+101	ecommerce	payment-service	payment-service-database	（第二標註者沒給可用的出處；請自己到 repo 找）			
+102	ewolff-k8s	apache	microservice-kubernetes-demo-order	（第二標註者沒給可用的出處；請自己到 repo 找）			
+103	teastore	teastore-webui	teastore-recommender	services/tools.descartes.teastore.webui/src/main/java/tools/descartes/teastore/webui/servlet/DataBaseActionServlet.java:84 multicastRESTOperation(Service.RECOMMENDER（webui 內 4 處）；目標由 registry 執行期解析			
+104	ewolff-k8s	microservice-kubernetes-demo-order	microservice-kubernetes-demo-catalog	（第二標註者沒給可用的出處；請自己到 repo 找）			
+105	robot-shop	user	redis	user/server.js:258			
+106	online-boutique	checkoutservice	paymentservice	src/checkoutservice/main.go:116 PAYMENT_SERVICE_ADDR；kubernetes-manifests/checkoutservice.yaml:61			
+107	piggymetrics	turbine-stream-service	rabbitmq	turbine-stream-service/pom.xml spring-cloud-starter-stream-rabbit（consumer）			
+108	online-boutique	paymentservice	checkoutservice	（第二標註者沒給可用的出處；請自己到 repo 找）			
+109	ecommerce	user-service	payment-service	（第二標註者沒給可用的出處；請自己到 repo 找）			
+110	ecommerce	favourite-service	favourite-service-database	（第二標註者沒給可用的出處；請自己到 repo 找）			
+111	teastore	teastore-persistence	teastore-db	GET_STARTED「DB_HOST … only needed for persistence service」+ persistence/…/domain/*.java @Entity			
+112	ecommerce	shipping-service	cloud-config	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+113	ecommerce	order-service	service-discovery	cloud-config/src/main/resources/application.yml（spring.cloud.config.server.git.uri）			
+114	ewolff-k8s	apache	order	README「Apache HTTP is configured as a reverse proxy」+ microservice-kubernetes-demo/apache/000-default.conf:14			

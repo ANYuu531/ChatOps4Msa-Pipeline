@@ -1,0 +1,48 @@
+Microservices:
+
+{'name': 'product-service', 'type': 'service', 'stereotype_instances': ['load_balancer', 'internal', 'local_logging'], 'tagged_values': [('Port', 8500), ('Endpoints', "['/api/products/{productId}', '/api/categories/{categoryId}', '/api/categories', '/api/products']"), ('Load Balancer', 'Spring Cloud'), ('Logging Technology', 'Lombok')]}
+{'name': 'cloud-config', 'type': 'service', 'stereotype_instances': ['infrastructural', 'configuration_server'], 'tagged_values': [('Configuration Server', 'Spring Cloud Config'), ('Port', 9296)]}
+{'name': 'api-gateway', 'type': 'service', 'stereotype_instances': ['gateway', 'infrastructural'], 'tagged_values': [('Port', 8080), ('Gateway', 'Spring Cloud Gateway')]}
+{'name': 'shipping-service', 'type': 'service', 'stereotype_instances': ['load_balancer', 'internal', 'local_logging'], 'tagged_values': [('Port', 8600), ('Load Balancer', 'Spring Cloud'), ('Endpoints', "['/api/shippings/{orderId}/{productId}', '/api/shippings', '/api/shippings/find', '/api/shippings/delete']"), ('Logging Technology', 'Lombok')]}
+{'name': 'payment-service', 'type': 'service', 'stereotype_instances': ['load_balancer', 'internal', 'local_logging'], 'tagged_values': [('Endpoints', "['/api/payments/{paymentId}', '/api/payments']"), ('Port', 8400), ('Load Balancer', 'Spring Cloud'), ('Logging Technology', 'Lombok')]}
+{'name': 'favourite-service', 'type': 'service', 'stereotype_instances': ['load_balancer', 'internal', 'local_logging'], 'tagged_values': [('Load Balancer', 'Spring Cloud'), ('Port', 8800), ('Endpoints', "['/api/favourites/find', '/api/favourites', '/api/favourites/{userId}/{productId}/{likeDate}', '/api/favourites/delete']"), ('Logging Technology', 'Lombok')]}
+{'name': 'order-service', 'type': 'service', 'stereotype_instances': ['load_balancer', 'internal', 'local_logging'], 'tagged_values': [('Load Balancer', 'Spring Cloud'), ('Endpoints', "['/api/orders', '/api/carts', '/api/carts/{cartId}', '/api/orders/{orderId}']"), ('Port', 8300), ('Logging Technology', 'Lombok')]}
+{'name': 'service-discovery', 'type': 'service', 'stereotype_instances': ['service_discovery', 'infrastructural'], 'tagged_values': [('Port', 8761), ('Service Discovery', 'Eureka')]}
+{'name': 'user-service', 'type': 'service', 'stereotype_instances': ['load_balancer', 'internal', 'local_logging'], 'tagged_values': [('Endpoints', "['/api/credentials', '/api/users/{userId}', '/api/credentials/username/{username}', '/api/users/username/{username}', '/api/address/{addressId}', '/api/verificationTokens/{verificationTokenId}', '/api/users', '/api/credentials/{credentialId}', '/api/verificationTokens', '/api/address']"), ('Load Balancer', 'Spring Cloud'), ('Logging Technology', 'Lombok'), ('Port', 8700)]}
+{'name': 'proxy-client', 'type': 'service', 'stereotype_instances': ['load_balancer', 'internal', 'local_logging'], 'tagged_values': [('Endpoints', "['/api/shippings/{orderId}/{productId}', '/api/categories', '/api/users/{userId}', '/api/payments/{paymentId}', '/api/credentials/username/{username}', '/api/address/{addressId}', '/api/carts/{cartId}', '/api/users', '/api/credentials', '/api/orders', '/api/favourites/{userId}/{productId}/{likeDate}', '/api/carts', '/api/shippings', '/api/credentials/{credentialId}', '/api/verificationTokens', '/api/address', '/api/favourites/delete', '/api/favourites/find', '/api/authenticate', '/api/products', '/api/favourites', '/api/authenticate/jwt/{jwt}', '/api/orders/{orderId}', '/api/payments', '/api/products/{productId}', '/api/users/username/{username}', '/api/verificationTokens/{verificationTokenId}', '/api/shippings/delete', '/api/shippings/find', '/api/categories/{categoryId}']"), ('Port', 8900), ('Load Balancer', 'Spring Cloud'), ('Logging Technology', 'Lombok')]}
+{'name': 'zipkin-server', 'stereotype_instances': ['infrastructural', 'tracing_server'], 'tagged_values': [('Tracing Server', 'Zipkin')], 'type': 'service'}
+
+Information Flows:
+
+{'sender': 'github-repository', 'receiver': 'cloud-config', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'product-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'api-gateway', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'shipping-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'payment-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'favourite-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'order-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'user-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'cloud-config', 'receiver': 'proxy-client', 'stereotype_instances': ['restful_http']}
+{'sender': 'favourite-service', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http', 'load_balanced_link'], 'tagged_values': [('Load Balancer', 'Spring Cloud')]}
+{'sender': 'order-service', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http', 'load_balanced_link'], 'tagged_values': [('Load Balancer', 'Spring Cloud')]}
+{'sender': 'cloud-config', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http']}
+{'sender': 'product-service', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http', 'load_balanced_link'], 'tagged_values': [('Load Balancer', 'Spring Cloud')]}
+{'sender': 'shipping-service', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http', 'load_balanced_link'], 'tagged_values': [('Load Balancer', 'Spring Cloud')]}
+{'sender': 'proxy-client', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http', 'load_balanced_link'], 'tagged_values': [('Load Balancer', 'Spring Cloud')]}
+{'sender': 'service-discovery', 'receiver': 'api-gateway', 'stereotype_instances': ['restful_http']}
+{'sender': 'user-service', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http', 'load_balanced_link'], 'tagged_values': [('Load Balancer', 'Spring Cloud')]}
+{'sender': 'payment-service', 'receiver': 'service-discovery', 'stereotype_instances': ['restful_http', 'load_balanced_link'], 'tagged_values': [('Load Balancer', 'Spring Cloud')]}
+{'sender': 'user', 'receiver': 'api-gateway', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'user', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'product-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'favourite-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'order-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'proxy-client', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'payment-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'shipping-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'api-gateway', 'receiver': 'user-service', 'stereotype_instances': ['restful_http']}
+
+External Components:
+
+{'name': 'github-repository', 'type': 'external_component', 'stereotype_instances': ['github_repository', 'entrypoint'], 'tagged_values': [('URL', 'https://github.com/SelimHorri/cloud-config-server')]}
+{'name': 'user', 'type': 'external_component', 'stereotype_instances': ['exitpoint', 'entrypoint', 'user_stereotype']}

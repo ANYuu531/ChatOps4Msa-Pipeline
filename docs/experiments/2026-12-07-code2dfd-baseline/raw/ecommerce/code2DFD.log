@@ -1,0 +1,133 @@
+INFO 2026-12-07 20:51:43,464 - *** New execution ***
+DEBUG 2026-12-07 20:51:43,464 - Copying config file to tmp file
+DEBUG 2026-12-07 20:51:43,465 - sys.platform='darwin', git_executable='git'
+INFO 2026-12-07 20:51:43,467 - HEAD is a detached symbolic reference, setting main branch to empty string
+DEBUG 2026-12-07 20:51:43,468 - Popen(['git', 'cat-file', '--batch-check'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app, stdin=<valid stream>, shell=False, universal_newlines=False)
+DEBUG 2026-12-07 20:51:43,484 - Popen(['git', 'checkout', '-f', '695a6d4'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app, stdin=None, shell=False, universal_newlines=False)
+INFO 2026-12-07 20:51:43,634 - Microservices not set yet, start extraction
+INFO 2026-12-07 20:51:43,660 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,671 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,679 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,693 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,702 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,709 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,720 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,727 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/service-discovery/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,733 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/src/main/resources/application.yml
+INFO 2026-12-07 20:51:43,741 - Found properties file here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/src/main/resources/application.yml
+INFO 2026-12-07 20:51:44,645 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/pom.xml
+INFO 2026-12-07 20:51:44,784 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/service-discovery/pom.xml
+INFO 2026-12-07 20:51:45,351 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:45,553 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:45,555 - Information flows not set yet, start extraction
+INFO 2026-12-07 20:51:46,387 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:46,389 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:46,392 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+INFO 2026-12-07 20:51:46,394 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+INFO 2026-12-07 20:51:46,397 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/pom.xml
+INFO 2026-12-07 20:51:46,399 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:46,401 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:46,403 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:46,406 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:46,408 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:46,410 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:46,413 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,415 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,418 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,420 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,421 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,424 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,438 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,440 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,441 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,443 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,445 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,447 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:46,797 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+DEBUG 2026-12-07 20:51:47,029 - 		Something didn't work
+DEBUG 2026-12-07 20:51:47,253 - 		Something didn't work
+DEBUG 2026-12-07 20:51:47,450 - 		Something didn't work
+DEBUG 2026-12-07 20:51:47,644 - 		Something didn't work
+INFO 2026-12-07 20:51:47,647 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+DEBUG 2026-12-07 20:51:47,844 - 		Something didn't work
+DEBUG 2026-12-07 20:51:48,029 - 		Something didn't work
+INFO 2026-12-07 20:51:48,031 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+DEBUG 2026-12-07 20:51:48,209 - 		Something didn't work
+DEBUG 2026-12-07 20:51:48,399 - 		Something didn't work
+INFO 2026-12-07 20:51:48,400 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+DEBUG 2026-12-07 20:51:48,402 - 	Part of the string is return value of a function. Can not determine this statically.
+DEBUG 2026-12-07 20:51:48,402 - 		Something didn't work
+INFO 2026-12-07 20:51:48,506 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,613 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,617 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,620 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,622 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,625 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,628 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,631 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,634 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,638 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,641 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:48,645 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:49,011 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/service-discovery/pom.xml
+INFO 2026-12-07 20:51:49,588 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:49,591 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:49,593 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+INFO 2026-12-07 20:51:49,596 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+INFO 2026-12-07 20:51:49,598 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:49,600 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+INFO 2026-12-07 20:51:49,602 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/pom.xml
+INFO 2026-12-07 20:51:49,605 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/pom.xml
+INFO 2026-12-07 20:51:49,607 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/pom.xml
+INFO 2026-12-07 20:51:49,608 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:49,610 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:49,611 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/pom.xml
+INFO 2026-12-07 20:51:49,613 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/pom.xml
+INFO 2026-12-07 20:51:49,616 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:49,618 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:49,620 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/pom.xml
+INFO 2026-12-07 20:51:49,623 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+INFO 2026-12-07 20:51:49,625 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:50,317 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/pom.xml
+INFO 2026-12-07 20:51:51,424 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:51,425 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:51,426 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:51,428 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:51,429 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:51,430 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+INFO 2026-12-07 20:51:51,432 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+INFO 2026-12-07 20:51:51,433 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+INFO 2026-12-07 20:51:51,434 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+INFO 2026-12-07 20:51:51,436 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+INFO 2026-12-07 20:51:51,437 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+INFO 2026-12-07 20:51:51,438 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/pom.xml
+INFO 2026-12-07 20:51:51,440 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/pom.xml
+INFO 2026-12-07 20:51:51,441 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/pom.xml
+INFO 2026-12-07 20:51:51,442 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:51,443 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:51,445 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:51,446 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:51,447 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:51,448 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,450 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,451 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,453 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,454 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,455 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,457 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,458 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,460 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:51,461 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:51,462 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:51,464 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:51,466 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:51,468 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:51,470 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+INFO 2026-12-07 20:51:52,276 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/pom.xml
+INFO 2026-12-07 20:51:52,277 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/pom.xml
+INFO 2026-12-07 20:51:52,278 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/pom.xml
+INFO 2026-12-07 20:51:52,279 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/pom.xml
+INFO 2026-12-07 20:51:52,280 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/pom.xml
+INFO 2026-12-07 20:51:52,281 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/pom.xml
+INFO 2026-12-07 20:51:52,282 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/pom.xml
+DEBUG 2026-12-07 20:51:56,264 - Popen(['git', 'checkout', '-f', '695a6d4'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app, stdin=None, shell=False, universal_newlines=False)

@@ -1,0 +1,25 @@
+
+@startuml
+skinparam monochrome true
+skinparam ClassBackgroundColor White
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+
+digraph dfd2{
+    node[shape=record]
+        catalog [label = "{Service: catalog | --web_server--\n--infrastructural--\n'Endpoints': '[\'/"catalog\']'\n'Web Server': 'Apache httpd'\n'Port': 8080\n}" shape = Mrecord];
+        order [label = "{Service: order | --local_logging--\n--internal--\n'Endpoints': '[\'/"order\']'\n'Port': 8080\n}" shape = Mrecord];
+        customer [label = "{Service: customer | --internal--\n'Endpoints': ['/form.html'\n}" shape = Mrecord];
+        user [label = "{External Entity: user | --exitpoint--\n--user_stereotype--\n--entrypoint--\n}"];
+        order -> catalog [label = " --restful_http--\n"]
+        order -> customer [label = " --restful_http--\n"]
+        order -> order [label = " --restful_http--\n"]
+        catalog -> customer [label = " --restful_http--\n"]
+        catalog -> catalog [label = " --restful_http--\n"]
+        catalog -> order [label = " --restful_http--\n"]
+        user -> catalog [label = " --restful_http--\n"]
+        catalog -> user [label = " --restful_http--\n"]
+
+}
+@enduml

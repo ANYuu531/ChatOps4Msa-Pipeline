@@ -1,0 +1,11 @@
+
+Start extraction of DFD for microservices-demo on commit 38e7348 at 20:52:11
+Extracted services from build- and IaC-files
+Extracted information flows from API-calls, message brokers, and database connections
+Classifying all services
+Merging duplicate items
+Cleaning database connections
+
+Finished extraction
+No connection to the PlantUML server possible or malformed input to the server.
+Finished: 20:52:34

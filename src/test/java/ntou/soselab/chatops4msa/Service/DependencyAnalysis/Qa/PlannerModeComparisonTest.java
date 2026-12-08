@@ -88,7 +88,9 @@ public class PlannerModeComparisonTest {
 
         List<String[]> labelled = CalibrationSupport.readTsv("/qa/answer-labels.tsv", "project");
         List<HoldoutRow> holdout = CalibrationSupport.loadHoldout();
-        List<HoldoutRow> fresh = CalibrationSupport.loadHoldout(CalibrationSupport.FRESH_HOLDOUT_RESOURCE);
+        // -Dqa.planner-modes.fresh=false leaves the 2026-11-29 set out (when -Dqa.holdout=hard already picks another set).
+        List<HoldoutRow> fresh = "false".equals(System.getProperty("qa.planner-modes.fresh"))
+                ? List.of() : CalibrationSupport.loadHoldout(CalibrationSupport.FRESH_HOLDOUT_RESOURCE);
         int repeats = Math.max(1, Integer.parseInt(System.getProperty("qa.planner-modes.repeats", "1")));
 
         List<Row> rows = new ArrayList<>();
@@ -115,7 +117,8 @@ public class PlannerModeComparisonTest {
                 r.expected = Set.of(QuestionRefinerHoldoutTest.intentOfOp(c[2].trim()));
                 here.add(r);
             }
-            for (HoldoutRow h : holdout) if (repo.contains(h.project.toLowerCase(Locale.ROOT))) here.add(holdoutRow("holdout-0914", h));
+            String holdoutSet = "hard".equals(System.getProperty("qa.holdout")) ? "holdout-hard" : "fresh".equals(System.getProperty("qa.holdout")) ? "holdout-fresh" : "holdout-0914";
+            for (HoldoutRow h : holdout) if (repo.contains(h.project.toLowerCase(Locale.ROOT))) here.add(holdoutRow(holdoutSet, h));
             for (HoldoutRow h : fresh) if (repo.contains(h.project.toLowerCase(Locale.ROOT))) here.add(holdoutRow("holdout-fresh", h));
 
             for (Row r : here) {

@@ -1,0 +1,8 @@
+INFO 2026-12-07 20:52:01,883 - *** New execution ***
+DEBUG 2026-12-07 20:52:01,884 - Copying config file to tmp file
+DEBUG 2026-12-07 20:52:01,884 - sys.platform='darwin', git_executable='git'
+INFO 2026-12-07 20:52:01,886 - HEAD is a detached symbolic reference, setting main branch to empty string
+DEBUG 2026-12-07 20:52:01,887 - Popen(['git', 'cat-file', '--batch-check'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore, stdin=<valid stream>, shell=False, universal_newlines=False)
+DEBUG 2026-12-07 20:52:01,916 - Popen(['git', 'checkout', '-f', '34b37f7'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore, stdin=None, shell=False, universal_newlines=False)
+INFO 2026-12-07 20:52:02,234 - Microservices not set yet, start extraction
+INFO 2026-12-07 20:52:06,102 - Information flows not set yet, start extraction

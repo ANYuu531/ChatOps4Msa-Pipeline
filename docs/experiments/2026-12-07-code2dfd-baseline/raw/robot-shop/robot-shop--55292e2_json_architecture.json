@@ -1,0 +1,65 @@
+{
+    "microservices": [
+        {
+            "name": "shipping",
+            "type": "service",
+            "stereotype_instances": [
+                "internal",
+                "local_logging"
+            ],
+            "tagged_values": [
+                [
+                    "Port",
+                    8080
+                ]
+            ]
+        },
+        {
+            "name": "rabbitmq",
+            "type": "service",
+            "stereotype_instances": [
+                "message_broker",
+                "infrastructural"
+            ],
+            "tagged_values": [
+                [
+                    "Message Broker",
+                    "RabbitMQ"
+                ]
+            ]
+        },
+        {
+            "name": "mysql",
+            "type": "service",
+            "stereotype_instances": [
+                "internal"
+            ],
+            "tagged_values": []
+        },
+        {
+            "name": "mongodb",
+            "type": "service",
+            "stereotype_instances": [
+                "internal"
+            ],
+            "tagged_values": []
+        },
+        {
+            "name": "web-app",
+            "type": "service",
+            "docker_path": "../../runs/robot-shop/web",
+            "stereotype_instances": [
+                "web_application",
+                "infrastructural"
+            ],
+            "tagged_values": [
+                [
+                    "Web Application",
+                    "Nginx"
+                ]
+            ]
+        }
+    ],
+    "information_flows": [],
+    "external_components": []
+}

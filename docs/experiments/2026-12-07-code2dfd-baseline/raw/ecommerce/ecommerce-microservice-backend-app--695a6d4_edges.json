@@ -1,0 +1,112 @@
+{
+    "edges": [
+        {
+            "sender": "github-repository",
+            "receiver": "cloud-config"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "product-service"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "api-gateway"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "shipping-service"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "payment-service"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "favourite-service"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "order-service"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "user-service"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "proxy-client"
+        },
+        {
+            "sender": "favourite-service",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "order-service",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "cloud-config",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "product-service",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "shipping-service",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "proxy-client",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "service-discovery",
+            "receiver": "api-gateway"
+        },
+        {
+            "sender": "user-service",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "payment-service",
+            "receiver": "service-discovery"
+        },
+        {
+            "sender": "user",
+            "receiver": "api-gateway"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "user"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "product-service"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "favourite-service"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "order-service"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "proxy-client"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "payment-service"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "shipping-service"
+        },
+        {
+            "sender": "api-gateway",
+            "receiver": "user-service"
+        }
+    ]
+}

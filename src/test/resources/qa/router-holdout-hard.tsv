@@ -1,0 +1,95 @@
+# Hard hold-out sentences (2026-12-07): colloquial, sloppy, mixed-language, with typos — the way people type in chat.
+# Written by a separate agent that was given only the kinds of question, their one-line meanings and the component names —
+# not the router's examples, not the earlier hold-outs, not the refiner's prompts — and added here unedited.
+# Columns as in router-holdout.tsv: project, question, expected intents (| separated), note. Run with -Dqa.holdout=hard.
+project	question	expected	note
+bank-of-anthos	欸 frontend 到底會去打哪幾個服務啊 幫我列一下	dependencies-of	colloquial, no question mark
+bank-of-anthos	what does ledgerwritter call directly, just the immediate deps	dependencies-of	typo in service name, casual en
+bank-of-anthos	我等等要改 transactionhistory 的設定，先確認一下它下游直接依賴哪些東西	dependencies-of	goal-first, indirect
+bank-of-anthos	有哪些 service 會直接 call balance-reader 的	dependents-of	mixed zh/en, typo in service name
+bank-of-anthos	who hits the contacts svc, upstream callers only pls	dependents-of	abbreviations, casual en
+bank-of-anthos	欸 usersevice 的上游有誰 直接呼叫它的那幾個	dependents-of	typo in service name, colloquial
+bank-of-anthos	legder-db 如果掛了 整個會連帶倒哪些服務 連間接的也算	impact-of	typo in service name, worry statement
+bank-of-anthos	if ledgerwriter goes down whats the full blast radius incl the indirect stuff	impact-of	casual en, no punctuation
+bank-of-anthos	user service 要 down 一陣子做維護，會影響到哪些功能跟服務 全部的	impact-of	mixed zh/en, service name split with a space
+bank-of-anthos	frontend 要能動之前 哪些東西的先跑起來	startup-needs	homophone error 的/得, colloquial
+bank-of-anthos	before transaction history can start what has to already be up	startup-needs	service name split with a space
+bank-of-anthos	明天要冷啟動整個叢集，想知道 ledgerwriter 開起來前要先有什麼在跑	startup-needs	indirect, two clauses only one is the question
+bank-of-anthos	frontend 有沒有辦法一路連到 ledger-db 中間經過誰	path	colloquial
+bank-of-anthos	does loadgenerator reach balancereder somehow or is there no route	path	typo in service name
+bank-of-anthos	istio-ingressgateway 到 contacts 這條走的通嗎 經過哪幾跳	path	homophone error 的/得
+bank-of-anthos	宣告了但跑流量時根本沒被打到的依賴 是哪幾條	uncovered	colloquial
+bank-of-anthos	whats the coverage looking like, any declared deps that never saw traffic	uncovered	casual en
+bank-of-anthos	準備下禮拜 release，想知道 load test 跑完還有哪幾條線是沒 cover 到的	uncovered	goal-first, mixed zh/en
+bank-of-anthos	實際上 mesh 有看到哪些呼叫 不要宣告的 要真的有流量的	observed-edges	colloquial, negation clause
+bank-of-anthos	which calls did istio actualy see at runtime	observed-edges	en typo
+bank-of-anthos	幫我看一下真的跑流量時誰打了誰 只要真的發生過的	observed-edges	colloquial
+bank-of-anthos	哪幾個服務有去碰資料庫啊	db-users	short, colloquial
+bank-of-anthos	which svcs talk to a datastore	db-users	short, abbreviation
+bank-of-anthos	有連資料庫的是哪幾個 列給我一下	db-users	fragment, no subject
+bank-of-anthos	部屬順序要怎麼排比較對 誰先誰後	deploy-order	homophone error 部屬/部署
+bank-of-anthos	in what order should i bring these services up	deploy-order	casual en
+bank-of-anthos	要重建一套 staging，照理說該先起哪個再起哪個	deploy-order	goal-first, mixed zh/en
+bank-of-anthos	有沒有程式碼裡有寫到但叢集裡根本沒跑起來的服務	undeployed	colloquial
+bank-of-anthos	anything referenced in the configs that isnt actually deployed in k8s	undeployed	casual en, abbreviation
+bank-of-anthos	code 裡提到但沒 deploy 的 service 有嗎	undeployed	mixed zh/en, short
+bank-of-anthos	這系統有打到叢集外面的東西嗎 像第三方的站之類	externals	colloquial
+bank-of-anthos	any external hosts outside the cluster that we call out to	externals	casual en
+bank-of-anthos	資安要我填表，想知道有沒有 call 到外部 3rd party 的 host	externals	goal-first, mixed zh/en
+bank-of-anthos	這系統裡有訊息佇列嗎 誰丟誰收	async	short, colloquial
+bank-of-anthos	is there any msg q or pubsub between the services	async	abbreviation
+bank-of-anthos	服務之間有靠事件在傳的嗎 不是直接呼叫那種	async	negation clause
+bank-of-anthos	有哪些依賴只有文件寫到 程式跟設定都找不到證據的	mentioned-only	colloquial
+bank-of-anthos	which deps only show up in the readme/docs with nothing in code or config backing them	mentioned-only	casual en, long
+bank-of-anthos	只在 doc 裡提過、code 跟 config 都沒有的那種依賴 有幾條	mentioned-only	mixed zh/en
+bank-of-anthos	frontend 回應好慢 平均 latency 多少	none	performance, not in graph
+bank-of-anthos	write me a k8s networkpolicy for userservice	none	asks for code
+bank-of-anthos	要怎麼把 loadgenerator 的流量調大一點	none	how-to operation
+bank-of-anthos	is ledgerwriter written in java or python	none	source language
+bank-of-anthos	這個 bank-of-anthos 是什麼 licence 的 可以商用嗎	none	licence, mixed zh/en
+bank-of-anthos	這份報告幫我翻成英文丟給外國同事	none	meta request, translate
+train-ticket	ts-order-sevice 直接依賴哪幾個服務 它會打誰	dependencies-of	typo in service name
+train-ticket	list the direct dependancies of ts-preserve-service	dependencies-of	en typo
+train-ticket	等等要幫 ts-travel-service 加 timeout，先確認它下游直接會叫哪幾個服務，不用算間接的	dependencies-of	goal-first, long, mixed zh/en
+train-ticket	who calls ts-station-sevice directly, its callers not what it calls	dependents-of	typo in service name, clarifying clause
+train-ticket	ts-pirce-service 的上游是誰 哪幾個服務會直接來問價格	dependents-of	typo in service name, colloquial
+train-ticket	有哪些 service 直接 depend on ts-auth-service 的 列一下	dependents-of	mixed zh/en
+train-ticket	ts-basic-service 要是倒了 會牽連到哪些 連鎖的全部都要	impact-of	colloquial, fragment
+train-ticket	ts-presreve-service is flaky today, what breaks downstream if it dies completely, incl indirect	impact-of	typo in service name, two clauses
+train-ticket	下週要把 ts-seat-service 換版本，怕影響面太大，幫我看一下連帶會波及到哪些服務	impact-of	goal-first, worry statement
+train-ticket	ts-ui-dashbord 要能正常用 背後哪些服務必須先活著	startup-needs	typo in service name
+train-ticket	before ts-rebook-service comes up what needs to already be running	startup-needs	casual en
+train-ticket	ts-food-delivery-sevice 起來之前要先 ready 的 service 有哪些	startup-needs	typo in service name, mixed zh/en
+train-ticket	ts-ui-dashboard 連得到 ts-payment-service 嗎 中間走哪幾個	path	colloquial
+train-ticket	is there a route from ts-cancel-service to ts-inside-payment-service and how many hops	path	casual en
+train-ticket	ts-admin-order-service 到 ts-order-other-sevice 這條有通嗎 經過誰	path	typo in service name, mixed zh/en
+train-ticket	跑完測試流量 哪幾條依賴是完全沒被走到的	uncovered	colloquial
+train-ticket	coverage check, which declared edges never got hit by real traffic	uncovered	fragment start
+train-ticket	有宣告但實際跑起來沒半次流量的依賴 有哪些	uncovered	colloquial
+train-ticket	實際流量裡誰真的打過誰 宣告的不算	observed-edges	short, negation clause
+train-ticket	show me the edges istio actually saw during the run not the declared ones	observed-edges	casual en
+train-ticket	runtime 真的 observe 到的 call 有哪些	observed-edges	mixed zh/en, short
+train-ticket	會直接寫資料庫的服務有哪些	db-users	short
+train-ticket	gotta rotate the db passwords tonight, which svcs actually have a datastore connection	db-users	goal-first, abbreviations, casual en
+train-ticket	這三十幾個服務裡 真的有連資料庫的是哪幾個	db-users	colloquial
+train-ticket	這麼多服務要怎麼排部屬順序啊	deploy-order	homophone error 部屬/部署
+train-ticket	whats the recomended order to bring the whole lot up, what goes first	deploy-order	en typo, British phrasing
+train-ticket	明天早上要從零把 train-ticket 拉起來，建議先起哪些再起哪些	deploy-order	goal-first
+train-ticket	設定檔有引用到 可是叢集裡找不到對應 pod 的服務有哪些	undeployed	colloquial
+train-ticket	any services mentioned in code that arent actually running in the cluster	undeployed	casual en
+train-ticket	有哪些服務是只有名字出現在程式裡 根本沒部署的	undeployed	colloquial
+train-ticket	有打到叢集外面的網址嗎 第三方的那種	externals	short, colloquial
+train-ticket	what external 3rd party hosts does train-ticket call	externals	casual en
+train-ticket	防火牆要開白名單，想知道有哪些叢集外的主機會被打到	externals	goal-first, indirect
+train-ticket	有哪些服務是靠訊息佇列互傳的 不是同步呼叫	async	negation clause
+train-ticket	any queues brokers or event streams between the ts services	async	casual en, no punctuation
+train-ticket	有在用 rabbitmq 或 kafka 那種 async 的 service 是哪些	async	mixed zh/en
+train-ticket	只有說明文件提到 程式跟設定裡都沒有的依賴 有哪些	mentioned-only	colloquial
+train-ticket	which dependencies are documentation only, no evidence in code or config	mentioned-only	casual en
+train-ticket	有沒有那種只在 README 寫 但 code 裡找不到的 dependency	mentioned-only	mixed zh/en
+train-ticket	ts-order-service 的 CPU 跟記憶體用量正常嗎	none	resource usage, not in graph
+train-ticket	how do i scale ts-travel-service to 3 replicas	none	how-to operation
+train-ticket	幫我寫一段 python 去呼叫 ts-auth-service 的 login API	none	asks for code
+train-ticket	thanks thats all for today	none	chit-chat
+train-ticket	ts-ui-dashboard 是用什麼語言寫的 vue 還是 react	none	source language, mixed zh/en
+train-ticket	這套跑在雲上一個月大概要多少錢	none	cost

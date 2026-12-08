@@ -1,0 +1,6 @@
+Microservices:
+
+{'name': 'balancereader', 'type': 'service', 'stereotype_instances': ['internal'], 'tagged_values': []}
+{'name': 'ledgerwriter', 'type': 'service', 'stereotype_instances': ['internal'], 'tagged_values': []}
+{'name': 'transactionhistory', 'type': 'service', 'stereotype_instances': ['internal'], 'tagged_values': []}
+{'name': 'ledgermonolith', 'type': 'service', 'stereotype_instances': ['internal'], 'tagged_values': []}

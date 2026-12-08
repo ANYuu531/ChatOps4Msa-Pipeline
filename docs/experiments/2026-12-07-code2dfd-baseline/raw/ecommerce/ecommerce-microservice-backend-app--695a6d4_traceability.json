@@ -1,0 +1,378 @@
+{
+    "nodes": {
+        "PRODUCT-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:25)",
+            "sub_items": {
+                "local_logging": {
+                    "file": "product-service/src/main/java/com/selimhorri/app/exception/ApiExceptionHandler.java",
+                    "line": "19",
+                    "span": "(27, 32)"
+                },
+                "load_balancer": {
+                    "file": "product-service/src/main/java/com/selimhorri/app/config/client/ClientConfig.java",
+                    "line": "11",
+                    "span": "(1, 14)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "CLOUD-CONFIG": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/src/main/resources/application.yml",
+            "line": 9,
+            "span": "(10:22)",
+            "sub_items": {
+                "Port": {
+                    "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/src/main/resources/application.yml",
+                    "line": 3,
+                    "span": "(8, 12)"
+                },
+                "configuration_server": {
+                    "file": "cloud-config/src/main/java/com/selimhorri/app/CloudConfigApplication.java",
+                    "line": "10",
+                    "span": "(0, 19)"
+                },
+                "infrastructural": {
+                    "file": "heuristic, based on stereotype configuration_server",
+                    "line": "heuristic, based on stereotype configuration_server",
+                    "span": "heuristic, based on stereotype configuration_server"
+                }
+            }
+        },
+        "API-GATEWAY": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:21)",
+            "sub_items": {
+                "gateway": {
+                    "file": "api-gateway/pom.xml",
+                    "line": "38",
+                    "span": "(15, 43)"
+                },
+                "infrastructural": {
+                    "file": "heuristic, based on stereotype gateway",
+                    "line": "heuristic, based on stereotype gateway",
+                    "span": "heuristic, based on stereotype gateway"
+                }
+            }
+        },
+        "SHIPPING-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:26)",
+            "sub_items": {
+                "local_logging": {
+                    "file": "shipping-service/src/main/java/com/selimhorri/app/exception/ApiExceptionHandler.java",
+                    "line": "17",
+                    "span": "(27, 32)"
+                },
+                "load_balancer": {
+                    "file": "shipping-service/src/main/java/com/selimhorri/app/config/client/ClientConfig.java",
+                    "line": "11",
+                    "span": "(1, 14)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "PAYMENT-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:25)",
+            "sub_items": {
+                "local_logging": {
+                    "file": "payment-service/src/main/java/com/selimhorri/app/exception/ApiExceptionHandler.java",
+                    "line": "18",
+                    "span": "(27, 32)"
+                },
+                "load_balancer": {
+                    "file": "payment-service/src/main/java/com/selimhorri/app/config/client/ClientConfig.java",
+                    "line": "11",
+                    "span": "(1, 14)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "FAVOURITE-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:27)",
+            "sub_items": {
+                "local_logging": {
+                    "file": "favourite-service/src/main/java/com/selimhorri/app/exception/ApiExceptionHandler.java",
+                    "line": "18",
+                    "span": "(27, 32)"
+                },
+                "load_balancer": {
+                    "file": "favourite-service/src/main/java/com/selimhorri/app/config/client/ClientConfig.java",
+                    "line": "11",
+                    "span": "(1, 14)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "ORDER-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:23)",
+            "sub_items": {
+                "local_logging": {
+                    "file": "order-service/src/main/java/com/selimhorri/app/exception/ApiExceptionHandler.java",
+                    "line": "19",
+                    "span": "(27, 32)"
+                },
+                "load_balancer": {
+                    "file": "order-service/src/main/java/com/selimhorri/app/config/client/ClientConfig.java",
+                    "line": "11",
+                    "span": "(1, 14)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "SERVICE-DISCOVERY": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/service-discovery/src/main/resources/application.yml",
+            "line": 6,
+            "span": "(10:27)",
+            "sub_items": {
+                "service_discovery": {
+                    "file": "service-discovery/src/main/java/com/selimhorri/app/ServiceDiscoveryApplication.java",
+                    "line": "8",
+                    "span": "(0, 19)"
+                },
+                "infrastructural": {
+                    "file": "heuristic, based on stereotype service_discovery",
+                    "line": "heuristic, based on stereotype service_discovery",
+                    "span": "heuristic, based on stereotype service_discovery"
+                }
+            }
+        },
+        "USER-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:22)",
+            "sub_items": {
+                "local_logging": {
+                    "file": "user-service/src/main/java/com/selimhorri/app/exception/ApiExceptionHandler.java",
+                    "line": "21",
+                    "span": "(27, 32)"
+                },
+                "load_balancer": {
+                    "file": "user-service/src/main/java/com/selimhorri/app/config/client/ClientConfig.java",
+                    "line": "11",
+                    "span": "(1, 14)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "PROXY-CLIENT": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/src/main/resources/application.yml",
+            "line": 12,
+            "span": "(10:22)",
+            "sub_items": {
+                "local_logging": {
+                    "file": "proxy-client/src/main/java/com/selimhorri/app/exception/ApiExceptionHandler.java",
+                    "line": "24",
+                    "span": "(27, 32)"
+                },
+                "load_balancer": {
+                    "file": "proxy-client/src/main/java/com/selimhorri/app/config/template/TemplateConfig.java",
+                    "line": "11",
+                    "span": "(1, 14)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "github-repository": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/src/main/resources/application.yml",
+            "line": 14,
+            "span": "(16, 65)"
+        },
+        "user": {
+            "file": "implicit",
+            "line": "implicit",
+            "span": "implicit",
+            "sub_items": {
+                "user_stereotype": {
+                    "file": "implicit",
+                    "line": "implicit",
+                    "span": "implicit"
+                },
+                "entrypoint": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                },
+                "exitpoint": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        }
+    },
+    "edges": {
+        "github-repository -> CLOUD-CONFIG": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/cloud-config/src/main/resources/application.yml",
+            "line": 14,
+            "span": "(16, 65)"
+        },
+        "CLOUD-CONFIG -> PRODUCT-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/product-service/src/main/resources/application.yml",
+            "line": 10,
+            "span": "span"
+        },
+        "CLOUD-CONFIG -> API-GATEWAY": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 10,
+            "span": "span"
+        },
+        "CLOUD-CONFIG -> SHIPPING-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/shipping-service/src/main/resources/application.yml",
+            "line": 10,
+            "span": "(13, 80)"
+        },
+        "CLOUD-CONFIG -> PAYMENT-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/payment-service/src/main/resources/application.yml",
+            "line": 10,
+            "span": "(13, 80)"
+        },
+        "CLOUD-CONFIG -> FAVOURITE-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/favourite-service/src/main/resources/application.yml",
+            "line": 10,
+            "span": "span"
+        },
+        "CLOUD-CONFIG -> ORDER-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/order-service/src/main/resources/application.yml",
+            "line": 10,
+            "span": "(13, 80)"
+        },
+        "CLOUD-CONFIG -> USER-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/user-service/src/main/resources/application.yml",
+            "line": 10,
+            "span": "(13, 80)"
+        },
+        "CLOUD-CONFIG -> PROXY-CLIENT": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/proxy-client/src/main/resources/application.yml",
+            "line": 10,
+            "span": "(13, 80)"
+        },
+        "FAVOURITE-SERVICE -> SERVICE-DISCOVERY": {
+            "file": "favourite-service/pom.xml",
+            "line": "54",
+            "span": "(15, 57)"
+        },
+        "ORDER-SERVICE -> SERVICE-DISCOVERY": {
+            "file": "order-service/pom.xml",
+            "line": "54",
+            "span": "(15, 57)"
+        },
+        "CLOUD-CONFIG -> SERVICE-DISCOVERY": {
+            "file": "cloud-config/pom.xml",
+            "line": "26",
+            "span": "(15, 57)"
+        },
+        "PRODUCT-SERVICE -> SERVICE-DISCOVERY": {
+            "file": "product-service/pom.xml",
+            "line": "54",
+            "span": "(15, 57)"
+        },
+        "SHIPPING-SERVICE -> SERVICE-DISCOVERY": {
+            "file": "shipping-service/src/main/java/com/selimhorri/app/ShippingServiceApplication.java",
+            "line": "5",
+            "span": "(48, 66)"
+        },
+        "PROXY-CLIENT -> SERVICE-DISCOVERY": {
+            "file": "proxy-client/pom.xml",
+            "line": "46",
+            "span": "(15, 57)"
+        },
+        "USER-SERVICE -> SERVICE-DISCOVERY": {
+            "file": "user-service/src/main/java/com/selimhorri/app/UserServiceApplication.java",
+            "line": "5",
+            "span": "(48, 66)"
+        },
+        "PAYMENT-SERVICE -> SERVICE-DISCOVERY": {
+            "file": "payment-service/pom.xml",
+            "line": "54",
+            "span": "(15, 57)"
+        },
+        "SERVICE-DISCOVERY -> API-GATEWAY": {
+            "file": "api-gateway/pom.xml",
+            "line": "42",
+            "span": "(15, 57)"
+        },
+        "user -> API-GATEWAY": {
+            "file": "implicit",
+            "line": "implicit",
+            "span": "implicit"
+        },
+        "API-GATEWAY -> user": {
+            "file": "implicit",
+            "line": "implicit",
+            "span": "implicit"
+        },
+        "API-GATEWAY -> PRODUCT-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 36,
+            "span": "span"
+        },
+        "API-GATEWAY -> FAVOURITE-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 36,
+            "span": "span"
+        },
+        "API-GATEWAY -> ORDER-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 36,
+            "span": "span"
+        },
+        "API-GATEWAY -> PROXY-CLIENT": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 36,
+            "span": "span"
+        },
+        "API-GATEWAY -> PAYMENT-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 36,
+            "span": "span"
+        },
+        "API-GATEWAY -> SHIPPING-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 36,
+            "span": "span"
+        },
+        "API-GATEWAY -> USER-SERVICE": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/ecommerce-microservice-backend-app/api-gateway/src/main/resources/application.yml",
+            "line": 36,
+            "span": "span"
+        }
+    }
+}

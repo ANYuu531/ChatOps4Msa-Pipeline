@@ -1,0 +1,75 @@
+{
+    "nodes": {
+        "shipping": {
+            "file": "shipping/pom.xml",
+            "line": 11,
+            "span": "[13:21]",
+            "sub_items": {
+                "local_logging": {
+                    "file": "shipping/src/main/java/com/instana/robotshop/shipping/JpaConfig.java",
+                    "line": "4",
+                    "span": "(17, 30)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "rabbitmq": {
+            "file": "docker-compose.yaml",
+            "line": 20,
+            "span": "[2:10]",
+            "sub_items": {
+                "message_broker": {
+                    "file": "heuristic, based on image in Docker Compose",
+                    "line": "heuristic, based on image in Docker Compose",
+                    "span": "heuristic, based on image in Docker Compose"
+                },
+                "infrastructural": {
+                    "file": "heuristic, based on stereotype message_broker",
+                    "line": "heuristic, based on stereotype message_broker",
+                    "span": "heuristic, based on stereotype message_broker"
+                }
+            }
+        },
+        "mysql": {
+            "file": "docker-compose.yaml",
+            "line": 72,
+            "span": "[2:7]",
+            "sub_items": {
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "mongodb": {
+            "file": "docker-compose.yaml",
+            "line": 3,
+            "span": "[2:9]",
+            "sub_items": {
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "web-app": {
+            "file": "web/Dockerfile",
+            "line": "24",
+            "span": "(0, 11)",
+            "sub_items": {
+                "infrastructural": {
+                    "file": "heuristic, based on stereotype web_application",
+                    "line": "heuristic, based on stereotype web_application",
+                    "span": "heuristic, based on stereotype web_application"
+                }
+            }
+        }
+    },
+    "edges": {}
+}

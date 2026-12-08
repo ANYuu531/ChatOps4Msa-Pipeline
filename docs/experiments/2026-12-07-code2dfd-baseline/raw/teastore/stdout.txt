@@ -1,0 +1,23 @@
+
+Start extraction of DFD for TeaStore on commit 34b37f7 at 20:52:02
+Extracted services from build- and IaC-files
+Traceback (most recent call last):
+  File "/Users/lianyu/Documents/depweaver-eval/external-tools/code2DFD/code2DFD.py", line 118, in <module>
+    cli_invocation()
+  File "/Users/lianyu/Documents/depweaver-eval/external-tools/code2DFD/code2DFD.py", line 114, in cli_invocation
+    perform_analysis()
+  File "/Users/lianyu/Documents/depweaver-eval/external-tools/code2DFD/core/dfd_extraction.py", line 74, in perform_analysis
+    codeable_models, traceability_content = DFD_extraction()
+                                            ^^^^^^^^^^^^^^^^
+  File "/Users/lianyu/Documents/depweaver-eval/external-tools/code2DFD/core/dfd_extraction.py", line 111, in DFD_extraction
+    new_information_flows = tech_sw.get_information_flows(dfd)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lianyu/Documents/depweaver-eval/external-tools/code2DFD/core/technology_switch.py", line 43, in get_information_flows
+    eval(com_tech[1]).set_information_flows(dfd)
+  File "/Users/lianyu/Documents/depweaver-eval/external-tools/code2DFD/technology_specific_extractors/html/html_entry.py", line 20, in set_information_flows
+    results = fi.search_keywords("href")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lianyu/Documents/depweaver-eval/external-tools/code2DFD/core/file_interaction.py", line 77, in search_keywords
+    for line in stdout.decode().splitlines():
+                ^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf3 in position 1160156: invalid continuation byte

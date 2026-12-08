@@ -1,0 +1,11 @@
+
+Start extraction of DFD for robot-shop on commit 55292e2 at 20:52:34
+Extracted services from build- and IaC-files
+Extracted information flows from API-calls, message brokers, and database connections
+Classifying all services
+Merging duplicate items
+Cleaning database connections
+
+Finished extraction
+No connection to the PlantUML server possible or malformed input to the server.
+Finished: 20:53:07

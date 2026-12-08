@@ -1,0 +1,129 @@
+{
+    "nodes": {
+        "catalog": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/microservice-kubernetes/microservice-kubernetes-demo/microservice-kubernetes-demo-catalog/src/main/resources/application.properties",
+            "line": 4,
+            "span": "(24:31)",
+            "sub_items": {
+                "Port": {
+                    "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/microservice-kubernetes/microservice-kubernetes-demo/microservice-kubernetes-demo-catalog/src/main/resources/application.properties",
+                    "line": 4,
+                    "span": "(0, 11)"
+                },
+                "infrastructural": {
+                    "file": "heuristic, based on stereotype web_server",
+                    "line": "heuristic, based on stereotype web_server",
+                    "span": "heuristic, based on stereotype web_server"
+                }
+            }
+        },
+        "order": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/microservice-kubernetes/microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/resources/application.properties",
+            "line": 4,
+            "span": "(24:29)",
+            "sub_items": {
+                "Port": {
+                    "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/microservice-kubernetes/microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/resources/application.properties",
+                    "line": 4,
+                    "span": "(0, 11)"
+                },
+                "local_logging": {
+                    "file": "microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java",
+                    "line": "8",
+                    "span": "(17, 30)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "customer": {
+            "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/microservice-kubernetes/microservice-kubernetes-demo/microservice-kubernetes-demo-customer/src/main/resources/application.properties",
+            "line": 4,
+            "span": "(24:32)",
+            "sub_items": {
+                "Port": {
+                    "file": "/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/microservice-kubernetes/microservice-kubernetes-demo/microservice-kubernetes-demo-customer/src/main/resources/application.properties",
+                    "line": 4,
+                    "span": "(0, 11)"
+                },
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "web_server": {
+            "file": "microservice-kubernetes-demo/apache/Dockerfile",
+            "line": 16,
+            "span": "(4, 14)"
+        },
+        "user": {
+            "file": "implicit",
+            "line": "implicit",
+            "span": "implicit",
+            "sub_items": {
+                "user_stereotype": {
+                    "file": "implicit",
+                    "line": "implicit",
+                    "span": "implicit"
+                },
+                "entrypoint": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                },
+                "exitpoint": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        }
+    },
+    "edges": {
+        "order -> catalog": {
+            "file": "microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/java/com/ewolff/microservice/order/clients/CatalogClient.java",
+            "line": "61",
+            "span": "(36, 61)"
+        },
+        "order -> customer": {
+            "file": "microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/java/com/ewolff/microservice/order/clients/CustomerClient.java",
+            "line": "85",
+            "span": "(9, 34)"
+        },
+        "order -> order": {
+            "file": "microservice-kubernetes-demo/microservice-kubernetes-demo-order/src/main/resources/templates/orderlist.html",
+            "line": "25",
+            "span": "(12, 16)"
+        },
+        "catalog -> customer": {
+            "file": "microservice-kubernetes-demo/apache/000-default.conf",
+            "line": 19,
+            "span": "span"
+        },
+        "catalog -> catalog": {
+            "file": "microservice-kubernetes-demo/apache/000-default.conf",
+            "line": 16,
+            "span": "span"
+        },
+        "catalog -> order": {
+            "file": "microservice-kubernetes-demo/apache/000-default.conf",
+            "line": 13,
+            "span": "span"
+        },
+        "user -> catalog": {
+            "file": "implicit",
+            "line": "implicit",
+            "span": "implicit"
+        },
+        "catalog -> user": {
+            "file": "implicit",
+            "line": "implicit",
+            "span": "implicit"
+        }
+    }
+}

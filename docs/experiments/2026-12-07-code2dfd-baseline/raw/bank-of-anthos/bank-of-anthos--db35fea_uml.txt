@@ -1,0 +1,17 @@
+
+@startuml
+skinparam monochrome true
+skinparam ClassBackgroundColor White
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+
+digraph dfd2{
+    node[shape=record]
+        balancereader [label = "{Service: balancereader | --internal--\n}" shape = Mrecord];
+        ledgerwriter [label = "{Service: ledgerwriter | --internal--\n}" shape = Mrecord];
+        transactionhistory [label = "{Service: transactionhistory | --internal--\n}" shape = Mrecord];
+        ledgermonolith [label = "{Service: ledgermonolith | --internal--\n}" shape = Mrecord];
+
+}
+@enduml

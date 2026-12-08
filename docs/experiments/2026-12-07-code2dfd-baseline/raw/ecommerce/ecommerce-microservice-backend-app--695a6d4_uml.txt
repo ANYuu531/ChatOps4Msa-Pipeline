@@ -1,0 +1,53 @@
+
+@startuml
+skinparam monochrome true
+skinparam ClassBackgroundColor White
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+
+digraph dfd2{
+    node[shape=record]
+        product_service [label = "{Service: product_service | --load_balancer--\n--internal--\n--local_logging--\n'Port': 8500\n'Endpoints': ['/api/products/\n}" shape = Mrecord];
+        cloud_config [label = "{Service: cloud_config | --configuration_server--\n--infrastructural--\n'Configuration Server': 'Spring Cloud Config'\n'Port': 9296\n}" shape = Mrecord];
+        api_gateway [label = "{Service: api_gateway | --gateway--\n--infrastructural--\n'Port': 8080\n'Gateway': 'Spring Cloud Gateway'\n}" shape = Mrecord];
+        shipping_service [label = "{Service: shipping_service | --load_balancer--\n--internal--\n--local_logging--\n'Port': 8600\n'Load Balancer': 'Spring Cloud'\n'Endpoints': ['/api/shippings/\n}" shape = Mrecord];
+        payment_service [label = "{Service: payment_service | --load_balancer--\n--internal--\n--local_logging--\n'Endpoints': ['/api/payments/\n}" shape = Mrecord];
+        favourite_service [label = "{Service: favourite_service | --load_balancer--\n--internal--\n--local_logging--\n'Load Balancer': 'Spring Cloud'\n'Port': 8800\n'Endpoints': ['/api/favourites/find'\n}" shape = Mrecord];
+        order_service [label = "{Service: order_service | --load_balancer--\n--internal--\n--local_logging--\n'Load Balancer': 'Spring Cloud'\n'Endpoints': ['/api/orders'\n}" shape = Mrecord];
+        service_discovery [label = "{Service: service_discovery | --service_discovery--\n--infrastructural--\n'Port': 8761\n'Service Discovery': 'Eureka'\n}" shape = Mrecord];
+        user_service [label = "{Service: user_service | --load_balancer--\n--internal--\n--local_logging--\n'Endpoints': ['/api/credentials'\n}" shape = Mrecord];
+        proxy_client [label = "{Service: proxy_client | --load_balancer--\n--internal--\n--local_logging--\n'Endpoints': ['/api/shippings/\n}" shape = Mrecord];
+        zipkin_server [label = "{Service: zipkin_server | --tracing_server--\n--infrastructural--\n'Tracing Server': 'Zipkin'\n}" shape = Mrecord];
+        github_repository [label = "{External Entity: github_repository | --github_repository--\n--entrypoint--\n'URL': 'https\n}"];
+        user [label = "{External Entity: user | --user_stereotype--\n--exitpoint--\n--entrypoint--\n}"];
+        github_repository -> cloud_config [label = " --restful_http--\n"]
+        cloud_config -> product_service [label = " --restful_http--\n"]
+        cloud_config -> api_gateway [label = " --restful_http--\n"]
+        cloud_config -> shipping_service [label = " --restful_http--\n"]
+        cloud_config -> payment_service [label = " --restful_http--\n"]
+        cloud_config -> favourite_service [label = " --restful_http--\n"]
+        cloud_config -> order_service [label = " --restful_http--\n"]
+        cloud_config -> user_service [label = " --restful_http--\n"]
+        cloud_config -> proxy_client [label = " --restful_http--\n"]
+        favourite_service -> service_discovery [label = " --restful_http--\n--load_balanced_link--\n'Load Balancer': 'Spring Cloud'\n"]
+        order_service -> service_discovery [label = " --restful_http--\n--load_balanced_link--\n'Load Balancer': 'Spring Cloud'\n"]
+        cloud_config -> service_discovery [label = " --restful_http--\n"]
+        product_service -> service_discovery [label = " --restful_http--\n--load_balanced_link--\n'Load Balancer': 'Spring Cloud'\n"]
+        shipping_service -> service_discovery [label = " --restful_http--\n--load_balanced_link--\n'Load Balancer': 'Spring Cloud'\n"]
+        proxy_client -> service_discovery [label = " --restful_http--\n--load_balanced_link--\n'Load Balancer': 'Spring Cloud'\n"]
+        service_discovery -> api_gateway [label = " --restful_http--\n"]
+        user_service -> service_discovery [label = " --restful_http--\n--load_balanced_link--\n'Load Balancer': 'Spring Cloud'\n"]
+        payment_service -> service_discovery [label = " --restful_http--\n--load_balanced_link--\n'Load Balancer': 'Spring Cloud'\n"]
+        user -> api_gateway [label = " --restful_http--\n"]
+        api_gateway -> user [label = " --restful_http--\n"]
+        api_gateway -> product_service [label = " --restful_http--\n"]
+        api_gateway -> favourite_service [label = " --restful_http--\n"]
+        api_gateway -> order_service [label = " --restful_http--\n"]
+        api_gateway -> proxy_client [label = " --restful_http--\n"]
+        api_gateway -> payment_service [label = " --restful_http--\n"]
+        api_gateway -> shipping_service [label = " --restful_http--\n"]
+        api_gateway -> user_service [label = " --restful_http--\n"]
+
+}
+@enduml

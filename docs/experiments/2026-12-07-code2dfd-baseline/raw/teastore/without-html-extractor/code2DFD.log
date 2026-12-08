@@ -1,0 +1,37 @@
+INFO 2026-12-07 20:54:28,629 - *** New execution ***
+DEBUG 2026-12-07 20:54:28,629 - Copying config file to tmp file
+DEBUG 2026-12-07 20:54:28,630 - sys.platform='darwin', git_executable='git'
+INFO 2026-12-07 20:54:28,632 - HEAD is a detached symbolic reference, setting main branch to empty string
+DEBUG 2026-12-07 20:54:28,632 - Popen(['git', 'cat-file', '--batch-check'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore, stdin=<valid stream>, shell=False, universal_newlines=False)
+DEBUG 2026-12-07 20:54:28,645 - Popen(['git', 'checkout', '-f', '34b37f7'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore, stdin=None, shell=False, universal_newlines=False)
+INFO 2026-12-07 20:54:28,664 - Microservices not set yet, start extraction
+INFO 2026-12-07 20:54:36,366 - Information flows not set yet, start extraction
+INFO 2026-12-07 20:54:49,841 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.kieker.probes/pom.xml
+INFO 2026-12-07 20:54:49,841 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.registryclient/pom.xml
+INFO 2026-12-07 20:54:49,842 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.registryclient/pom.xml
+INFO 2026-12-07 20:54:49,842 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.registryclient/pom.xml
+INFO 2026-12-07 20:54:49,843 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.registryclient/pom.xml
+INFO 2026-12-07 20:54:49,843 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.registryclient/pom.xml
+INFO 2026-12-07 20:54:49,844 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.registryclient/pom.xml
+INFO 2026-12-07 20:54:49,844 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/utilities/tools.descartes.teastore.registryclient/pom.xml
+INFO 2026-12-07 20:54:49,845 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.webui/pom.xml
+INFO 2026-12-07 20:54:49,845 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.recommender/pom.xml
+INFO 2026-12-07 20:54:49,846 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.recommender/pom.xml
+INFO 2026-12-07 20:54:49,846 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.recommender/pom.xml
+INFO 2026-12-07 20:54:49,847 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.recommender/pom.xml
+INFO 2026-12-07 20:54:49,847 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.persistence/pom.xml
+INFO 2026-12-07 20:54:49,848 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.persistence/pom.xml
+INFO 2026-12-07 20:54:49,850 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.persistence/pom.xml
+INFO 2026-12-07 20:54:49,851 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.registry/pom.xml
+INFO 2026-12-07 20:54:49,851 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.registry/pom.xml
+INFO 2026-12-07 20:54:49,852 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,852 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,853 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,853 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,854 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,854 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,855 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,856 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,856 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+INFO 2026-12-07 20:54:49,857 - Found pom.xml here: /Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore/services/tools.descartes.teastore.image/pom.xml
+DEBUG 2026-12-07 20:55:09,294 - Popen(['git', 'checkout', '-f', '34b37f7'], cwd=/Users/lianyu/Documents/depweaver-eval/external-tools/analysed_repositories/TeaStore, stdin=None, shell=False, universal_newlines=False)

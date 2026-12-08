@@ -1,0 +1,9 @@
+name	repo_dir	repo_commit	seconds	exit
+bank-of-anthos	bank-of-anthos	db35fea9fd090150e2398106aadb475576f80d94	12	0
+ewolff-k8s	microservice-kubernetes	db3af1b3c933c48871fab74d45b466f2dfedb6a3	3	0
+ecommerce	ecommerce-microservice-backend-app	695a6d49a8fb5559b025e22017df1ec657104309	14	0
+piggymetrics	piggymetrics	6bb2cf9ddbca980b664d3edbb6ff775d75369278	5	0
+teastore	TeaStore	34b37f7e7be433ce72d5f9455e66922a13116749	9	1
+online-boutique	microservices-demo	38e7348eb289eb5b87c0c6e8cb19ced0449dc389	24	0
+robot-shop	robot-shop	55292e2199f2fb00a165b1f7d3045fe7f8922038	33	0
+teastore-nohtml	TeaStore	34b37f7e7be433ce72d5f9455e66922a13116749	41	0

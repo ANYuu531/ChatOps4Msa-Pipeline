@@ -1,0 +1,142 @@
+{
+    "microservices": [
+        {
+            "name": "catalog",
+            "type": "service",
+            "stereotype_instances": [
+                "web_server",
+                "infrastructural"
+            ],
+            "tagged_values": [
+                [
+                    "Endpoints",
+                    "['/searchByName.html', '/list.html', '/form.html', '/{id}.html', '/searchForm.html']"
+                ],
+                [
+                    "Endpoints",
+                    "['/\"catalog']"
+                ],
+                [
+                    "Web Server",
+                    "Apache httpd"
+                ],
+                [
+                    "Port",
+                    8080
+                ]
+            ]
+        },
+        {
+            "name": "order",
+            "type": "service",
+            "stereotype_instances": [
+                "local_logging",
+                "internal"
+            ],
+            "tagged_values": [
+                [
+                    "Endpoints",
+                    "['/form.html', '/', '/line', '/{id}']"
+                ],
+                [
+                    "Endpoints",
+                    "['/\"order']"
+                ],
+                [
+                    "Port",
+                    8080
+                ]
+            ]
+        },
+        {
+            "name": "customer",
+            "type": "service",
+            "stereotype_instances": [
+                "internal"
+            ],
+            "tagged_values": [
+                [
+                    "Endpoints",
+                    "['/\"customer']"
+                ],
+                [
+                    "Endpoints",
+                    "['/form.html', '/{id}.html', '/list.html']"
+                ],
+                [
+                    "Port",
+                    8080
+                ]
+            ]
+        }
+    ],
+    "information_flows": [
+        {
+            "sender": "order",
+            "receiver": "catalog",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        },
+        {
+            "sender": "order",
+            "receiver": "customer",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        },
+        {
+            "sender": "order",
+            "receiver": "order",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        },
+        {
+            "sender": "catalog",
+            "receiver": "customer",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        },
+        {
+            "sender": "catalog",
+            "receiver": "catalog",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        },
+        {
+            "sender": "catalog",
+            "receiver": "order",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        },
+        {
+            "sender": "user",
+            "receiver": "catalog",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        },
+        {
+            "sender": "catalog",
+            "receiver": "user",
+            "stereotype_instances": [
+                "restful_http"
+            ]
+        }
+    ],
+    "external_components": [
+        {
+            "name": "user",
+            "type": "external_component",
+            "stereotype_instances": [
+                "exitpoint",
+                "user_stereotype",
+                "entrypoint"
+            ]
+        }
+    ]
+}

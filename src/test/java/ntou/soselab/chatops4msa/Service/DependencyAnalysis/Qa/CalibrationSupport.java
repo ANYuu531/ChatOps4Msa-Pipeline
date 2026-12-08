@@ -99,9 +99,19 @@ final class CalibrationSupport {
     /** Sentences never used to design or tune anything (2026-11-29); run an experiment on them with -Dqa.holdout=fresh. */
     static final String FRESH_HOLDOUT_RESOURCE = "/qa/router-holdout-fresh.tsv";
 
-    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh the unused one. */
+    /**
+     * Sentences written on 2026-12-07 to be hard on purpose — colloquial, mixed-language, misspelled service
+     * names, goal-first phrasing — by an agent that saw neither the examples nor the earlier hold-outs. Run an
+     * experiment on them with -Dqa.holdout=hard.
+     */
+    static final String HARD_HOLDOUT_RESOURCE = "/qa/router-holdout-hard.tsv";
+
+    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard one of the others. */
     static String holdoutResource() {
-        return "fresh".equals(System.getProperty("qa.holdout")) ? FRESH_HOLDOUT_RESOURCE : HOLDOUT_RESOURCE;
+        String which = System.getProperty("qa.holdout", "");
+        if ("fresh".equals(which)) return FRESH_HOLDOUT_RESOURCE;
+        if ("hard".equals(which)) return HARD_HOLDOUT_RESOURCE;
+        return HOLDOUT_RESOURCE;
     }
 
     static List<HoldoutRow> loadHoldout() throws Exception {

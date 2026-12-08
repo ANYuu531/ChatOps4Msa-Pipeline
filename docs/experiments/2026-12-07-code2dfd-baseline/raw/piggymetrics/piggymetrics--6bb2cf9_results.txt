@@ -1,0 +1,59 @@
+Microservices:
+
+{'name': 'statistics-service', 'type': 'service', 'stereotype_instances': ['internal', 'pre_authorized_endpoints', 'local_logging', 'resource_server'], 'tagged_values': [('Endpoints', "['/current', '/latest', '/{accountName}']"), ('Pre-authorized Endpoints', "['/{accountName}']"), ('Port', 7000)]}
+{'name': 'account-service', 'type': 'service', 'stereotype_instances': ['circuit_breaker', 'internal', 'resource_server', 'pre_authorized_endpoints', 'local_logging'], 'tagged_values': [('Endpoints', "['/statistics/{accountName}', '/', '/{name}', '/current', '/uaa/users']"), ('Port', 6000), ('Circuit Breaker', 'Hystrix'), ('Pre-authorized Endpoints', "['/{name}']")]}
+{'name': 'notification-service', 'type': 'service', 'stereotype_instances': ['internal', 'local_logging', 'resource_server'], 'tagged_values': [('Endpoints', "['/accounts/{accountName}', '/recipients', '/recipients/current']"), ('Port', 8000)]}
+{'name': 'config', 'type': 'service', 'stereotype_instances': ['plaintext_credentials', 'csrf_disabled', 'basic_authentication', 'configuration_server', 'infrastructural'], 'tagged_values': [('Port', 8888), ('Configuration Server', 'Spring Cloud Config'), ('Username', 'user'), ('Password', 'password\n')]}
+{'name': 'turbine-stream-service', 'type': 'service', 'stereotype_instances': ['infrastructural', 'monitoring_server'], 'tagged_values': [('Monitoring Server', 'Turbine'), ('Port', 8989)]}
+{'name': 'registry', 'type': 'service', 'stereotype_instances': ['infrastructural', 'service_discovery'], 'tagged_values': [('Port', 8761), ('Service Discovery', 'Eureka')]}
+{'name': 'monitoring', 'type': 'service', 'stereotype_instances': ['infrastructural', 'monitoring_dashboard'], 'tagged_values': [('Port', 8080), ('Monitoring Dashboard', 'Hystrix')]}
+{'name': 'auth-service', 'type': 'service', 'stereotype_instances': ['authorization_server', 'authentication_scope_all_requests', 'csrf_disabled', 'resource_server', 'pre_authorized_endpoints', 'local_logging', 'infrastructural', 'encryption', 'token_server'], 'tagged_values': [('Endpoints', "['/users/current', '/users']"), ('Authorization Server', 'Spring OAuth2'), ('Port', 5000)]}
+{'name': 'gateway', 'type': 'service', 'stereotype_instances': ['load_balancer', 'gateway', 'infrastructural'], 'tagged_values': [('Port', 4000), ('Gateway', 'Zuul'), ('Load Balancer', 'Ribbon')]}
+{'name': 'auth-mongodb', 'type': 'database_component', 'stereotype_instances': ['plaintext_credentials', 'database'], 'tagged_values': [('Username', 'user'), ('Password', 'password\n'), ('Password', 'password')]}
+{'name': 'account-mongodb', 'type': 'database_component', 'stereotype_instances': ['plaintext_credentials', 'database'], 'tagged_values': [('Username', 'user'), ('Password', 'password\n'), ('Password', 'password')]}
+{'name': 'statistics-mongodb', 'type': 'database_component', 'stereotype_instances': ['plaintext_credentials', 'database'], 'tagged_values': [('Username', 'user'), ('Password', 'password\n'), ('Password', 'password')]}
+{'name': 'rabbitmq', 'type': 'service', 'stereotype_instances': ['infrastructural', 'message_broker'], 'tagged_values': [('Port', 15672), ('Message Broker', 'RabbitMQ')]}
+{'name': 'notification-mongodb', 'type': 'database_component', 'stereotype_instances': ['plaintext_credentials', 'database'], 'tagged_values': [('Username', 'user'), ('Password', 'password\n'), ('Password', 'password')]}
+
+Information Flows:
+
+{'sender': 'config', 'receiver': 'statistics-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'config', 'receiver': 'account-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'config', 'receiver': 'notification-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'config', 'receiver': 'turbine-stream-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'config', 'receiver': 'registry', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'config', 'receiver': 'monitoring', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'config', 'receiver': 'auth-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'config', 'receiver': 'gateway', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+{'sender': 'statistics-mongodb', 'receiver': 'statistics-service', 'stereotype_instances': ['plaintext_credentials_link', 'jdbc'], 'tagged_values': [('Username', 'user'), ('Password', 'password')]}
+{'sender': 'account-mongodb', 'receiver': 'account-service', 'stereotype_instances': ['plaintext_credentials_link', 'jdbc'], 'tagged_values': [('Username', 'user'), ('Password', 'password')]}
+{'sender': 'notification-mongodb', 'receiver': 'notification-service', 'stereotype_instances': ['plaintext_credentials_link', 'jdbc'], 'tagged_values': [('Username', 'user'), ('Password', 'password')]}
+{'sender': 'auth-mongodb', 'receiver': 'auth-service', 'stereotype_instances': ['plaintext_credentials_link', 'jdbc'], 'tagged_values': [('Username', 'user'), ('Password', 'password')]}
+{'sender': 'notification-service', 'receiver': 'registry', 'stereotype_instances': ['restful_http']}
+{'sender': 'statistics-service', 'receiver': 'registry', 'stereotype_instances': ['restful_http']}
+{'sender': 'account-service', 'receiver': 'registry', 'stereotype_instances': ['restful_http', 'circuit_breaker_link'], 'tagged_values': [('Circuit Breaker', 'Hystrix')]}
+{'sender': 'turbine-stream-service', 'receiver': 'registry', 'stereotype_instances': ['restful_http']}
+{'sender': 'registry', 'receiver': 'gateway', 'stereotype_instances': ['restful_http']}
+{'sender': 'auth-service', 'receiver': 'registry', 'stereotype_instances': ['restful_http']}
+{'sender': 'user', 'receiver': 'gateway', 'stereotype_instances': ['restful_http']}
+{'sender': 'gateway', 'receiver': 'user', 'stereotype_instances': ['restful_http']}
+{'sender': 'gateway', 'receiver': 'statistics-service', 'stereotype_instances': ['restful_http', 'load_balanced_link', 'circuit_breaker_link'], 'tagged_values': [('Load Balancer', 'Ribbon'), ('Circuit Breaker', 'Hystrix')]}
+{'sender': 'gateway', 'receiver': 'notification-service', 'stereotype_instances': ['restful_http', 'load_balanced_link', 'circuit_breaker_link'], 'tagged_values': [('Load Balancer', 'Ribbon'), ('Circuit Breaker', 'Hystrix')]}
+{'sender': 'gateway', 'receiver': 'auth-service', 'stereotype_instances': ['restful_http', 'load_balanced_link', 'circuit_breaker_link'], 'tagged_values': [('Load Balancer', 'Ribbon'), ('Circuit Breaker', 'Hystrix')]}
+{'sender': 'gateway', 'receiver': 'account-service', 'stereotype_instances': ['restful_http', 'load_balanced_link', 'circuit_breaker_link'], 'tagged_values': [('Load Balancer', 'Ribbon'), ('Circuit Breaker', 'Hystrix')]}
+{'sender': 'auth-service', 'receiver': 'statistics-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link', 'authentication_with_plaintext_credentials', 'auth_provider'], 'tagged_values': [('Password', 'password\n')]}
+{'sender': 'auth-service', 'receiver': 'account-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link', 'authentication_with_plaintext_credentials', 'auth_provider'], 'tagged_values': [('Password', 'password\n')]}
+{'sender': 'auth-service', 'receiver': 'notification-service', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link', 'authentication_with_plaintext_credentials', 'auth_provider'], 'tagged_values': [('Password', 'password\n')]}
+{'sender': 'turbine-stream-service', 'receiver': 'monitoring', 'stereotype_instances': ['restful_http']}
+{'sender': 'rabbitmq', 'receiver': 'turbine-stream-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'statistics-service', 'receiver': 'rabbitmq', 'stereotype_instances': ['restful_http']}
+{'sender': 'account-service', 'receiver': 'rabbitmq', 'stereotype_instances': ['restful_http', 'circuit_breaker_link'], 'tagged_values': [('Circuit Breaker', 'Hystrix')]}
+{'sender': 'notification-service', 'receiver': 'rabbitmq', 'stereotype_instances': ['restful_http']}
+{'sender': 'external-website', 'receiver': 'statistics-service', 'stereotype_instances': ['restful_http']}
+{'sender': 'notification-service', 'receiver': 'mail-server', 'stereotype_instances': ['restful_http', 'plaintext_credentials_link']}
+
+External Components:
+
+{'name': 'user', 'type': 'external_component', 'stereotype_instances': ['entrypoint', 'user_stereotype', 'exitpoint']}
+{'name': 'external-website', 'stereotype_instances': ['entrypoint', 'exitpoint', 'external_website'], 'tagged_values': [('URL', 'https://api.exchangeratesapi.io')]}
+{'name': 'mail-server', 'stereotype_instances': ['entrypoint', 'plaintext_credentials', 'mail_server', 'exitpoint'], 'tagged_values': [('Username', 'dev-user'), ('Host', 'smtp.gmail.com'), ('Password', 'dev-password')]}

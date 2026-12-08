@@ -1,0 +1,28 @@
+# GoogleCloudPlatform/bank-of-anthos (runtime), 12 edges
+doc provenance on 9 edges; doc-only 0; doc overlapping code/runtime 9
+doc-only by confidence: {}
+truth edges 13; doc layer names 9 of them (9/13)
+doc-only: in truth 0, variant 0, not in truth 0
+
+
+# GoogleCloudPlatform/bank-of-anthos (greenfield), 19 edges
+doc provenance on 13 edges; doc-only 8; doc overlapping code/runtime 5
+doc-only by confidence: {'documented': 8}
+truth edges 13; doc layer names 6 of them (6/13)
+doc-only: in truth 1, variant 0, not in truth 7
+
+
+# GoogleCloudPlatform/bank-of-anthos (greenfield), 17 edges
+doc provenance on 16 edges; doc-only 11; doc overlapping code/runtime 5
+doc-only by confidence: {'documented': 11}
+truth edges 13; doc layer names 11 of them (11/13)
+doc-only: in truth 6, variant 0, not in truth 5
+
+
+# GoogleCloudPlatform/bank-of-anthos (runtime), 21 edges
+doc provenance on 19 edges; doc-only 9; doc overlapping code/runtime 10
+doc-only by confidence: {'documented': 7, 'inferred': 2}
+truth edges 13; doc layer names 10 of them (10/13)
+doc-only: in truth 0, variant 0, not in truth 9
+
+

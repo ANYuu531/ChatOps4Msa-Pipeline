@@ -1,0 +1,18 @@
+
+@startuml
+skinparam monochrome true
+skinparam ClassBackgroundColor White
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+
+digraph dfd2{
+    node[shape=record]
+        shipping [label = "{Service: shipping | --internal--\n--local_logging--\n'Port': 8080\n}" shape = Mrecord];
+        rabbitmq [label = "{Service: rabbitmq | --message_broker--\n--infrastructural--\n'Message Broker': 'RabbitMQ'\n}" shape = Mrecord];
+        mysql [label = "{Service: mysql | --internal--\n}" shape = Mrecord];
+        mongodb [label = "{Service: mongodb | --internal--\n}" shape = Mrecord];
+        web_app [label = "{Service: web_app | --web_application--\n--infrastructural--\n'Web Application': 'Nginx'\n}" shape = Mrecord];
+
+}
+@enduml

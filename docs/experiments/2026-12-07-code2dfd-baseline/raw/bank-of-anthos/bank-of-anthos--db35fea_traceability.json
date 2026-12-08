@@ -1,0 +1,53 @@
+{
+    "nodes": {
+        "balancereader": {
+            "file": "src/ledger/balancereader/pom.xml",
+            "line": 21,
+            "span": "[16:29]",
+            "sub_items": {
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "ledgerwriter": {
+            "file": "src/ledger/ledgerwriter/pom.xml",
+            "line": 21,
+            "span": "[16:28]",
+            "sub_items": {
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "transactionhistory": {
+            "file": "src/ledger/transactionhistory/pom.xml",
+            "line": 21,
+            "span": "[16:34]",
+            "sub_items": {
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        },
+        "ledgermonolith": {
+            "file": "src/ledgermonolith/pom.xml",
+            "line": 21,
+            "span": "[16:30]",
+            "sub_items": {
+                "internal": {
+                    "file": "heuristic",
+                    "line": "heuristic",
+                    "span": "heuristic"
+                }
+            }
+        }
+    },
+    "edges": {}
+}

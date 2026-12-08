@@ -1,0 +1,11 @@
+
+Start extraction of DFD for piggymetrics on commit 6bb2cf9 at 20:51:57
+Extracted services from build- and IaC-files
+Extracted information flows from API-calls, message brokers, and database connections
+Classifying all services
+Merging duplicate items
+Cleaning database connections
+
+Finished extraction
+No connection to the PlantUML server possible or malformed input to the server.
+Finished: 20:52:01
