@@ -4,8 +4,6 @@
 project	question	expected	note
 bank-of-anthos	balancereader 被哪些服務直接依賴	dependents-of	cap=direction;test=DIR;group=ba-d001-1;tpl=f001;lang=zh
 bank-of-anthos	balancereader 直接依賴了哪些服務	dependencies-of	cap=direction;test=DIR;group=ba-d001-1;tpl=f002;lang=zh
-bank-of-anthos	balancereader 被哪些服務直接依賴	dependents-of	cap=direction;test=DIR;group=ba-d001-2;tpl=f001;lang=zh
-bank-of-anthos	balancereader 直接依賴了哪些服務	dependencies-of	cap=direction;test=DIR;group=ba-d001-2;tpl=f002;lang=zh
 bank-of-anthos	直接依賴 transactionhistory 的服務有哪幾個	dependents-of	cap=direction;test=DIR;group=ba-d002-1;tpl=f003;lang=zh
 bank-of-anthos	transactionhistory 直接依賴的服務有哪幾個	dependencies-of	cap=direction;test=DIR;group=ba-d002-1;tpl=f004;lang=zh
 bank-of-anthos	直接依賴 ledgerwriter 的服務有哪幾個	dependents-of	cap=direction;test=DIR;group=ba-d002-2;tpl=f003;lang=zh
@@ -36,12 +34,8 @@ bank-of-anthos	userservice 往外連到哪幾個服務	dependencies-of	cap=direc
 bank-of-anthos	哪幾個服務往 userservice 連過來	dependents-of	cap=direction;test=DIR;group=ba-d008-2;tpl=f016;lang=zh
 bank-of-anthos	who is contacts calling?	dependencies-of	cap=direction;test=DIR;group=ba-d009-1;tpl=f017;lang=en
 bank-of-anthos	who is calling contacts?	dependents-of	cap=direction;test=DIR;group=ba-d009-1;tpl=f018;lang=en
-bank-of-anthos	who is contacts calling?	dependencies-of	cap=direction;test=DIR;group=ba-d009-2;tpl=f017;lang=en
-bank-of-anthos	who is calling contacts?	dependents-of	cap=direction;test=DIR;group=ba-d009-2;tpl=f018;lang=en
 bank-of-anthos	list the direct callers of ledger-db	dependents-of	cap=direction;test=DIR;group=ba-d010-1;tpl=f019;lang=en
 bank-of-anthos	list the direct callees of ledger-db	dependencies-of	cap=direction;test=DIR;group=ba-d010-1;tpl=f020;lang=en
-bank-of-anthos	list the direct callers of ledger-db	dependents-of	cap=direction;test=DIR;group=ba-d010-2;tpl=f019;lang=en
-bank-of-anthos	list the direct callees of ledger-db	dependencies-of	cap=direction;test=DIR;group=ba-d010-2;tpl=f020;lang=en
 bank-of-anthos	what does balancereader talk to directly	dependencies-of	cap=direction;test=DIR;group=ba-d011-1;tpl=f021;lang=en
 bank-of-anthos	what talks to balancereader directly	dependents-of	cap=direction;test=DIR;group=ba-d011-1;tpl=f022;lang=en
 bank-of-anthos	what does contacts talk to directly	dependencies-of	cap=direction;test=DIR;group=ba-d011-2;tpl=f021;lang=en
@@ -52,8 +46,6 @@ bank-of-anthos	show accounts-db's outbound dependencies, one hop only	dependenci
 bank-of-anthos	show accounts-db's inbound dependencies, one hop only	dependents-of	cap=direction;test=DIR;group=ba-d012-2;tpl=f024;lang=en
 bank-of-anthos	which services does transactionhistory rely on directly	dependencies-of	cap=direction;test=DIR;group=ba-d013-1;tpl=f025;lang=en
 bank-of-anthos	which services rely on transactionhistory directly	dependents-of	cap=direction;test=DIR;group=ba-d013-1;tpl=f026;lang=en
-bank-of-anthos	which services does transactionhistory rely on directly	dependencies-of	cap=direction;test=DIR;group=ba-d013-2;tpl=f025;lang=en
-bank-of-anthos	which services rely on transactionhistory directly	dependents-of	cap=direction;test=DIR;group=ba-d013-2;tpl=f026;lang=en
 bank-of-anthos	ledger-db 的 fan-out 是哪些 svc	dependencies-of	cap=direction;test=DIR;group=ba-d014-1;tpl=f027;lang=mixed
 bank-of-anthos	ledger-db 的 fan-in 是哪些 svc	dependents-of	cap=direction;test=DIR;group=ba-d014-1;tpl=f028;lang=mixed
 bank-of-anthos	accounts-db 的 fan-out 是哪些 svc	dependencies-of	cap=direction;test=DIR;group=ba-d014-2;tpl=f027;lang=mixed
@@ -147,10 +139,8 @@ bank-of-anthos	ledger-db 一路 call 下去，會 hit 到哪些 svc	startup-need
 bank-of-anthos	frontend 一跳 call 出去，會 hit 到哪些 svc	dependencies-of	cap=scope;test=DIR;group=ba-d036-2;tpl=f071;lang=mixed
 bank-of-anthos	frontend 一路 call 下去，會 hit 到哪些 svc	startup-needs	cap=scope;test=DIR;group=ba-d036-2;tpl=f072;lang=mixed
 bank-of-anthos	balancereader 打出去的那些，只要第一層，不要算間接的	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f073;lang=zh
-bank-of-anthos	balancereader 打出去的那些，只要第一層，不要算間接的	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f073;lang=zh
 bank-of-anthos	不是問誰找 balancereader，是 balancereader 自己會去找誰？直接的就好	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f074;lang=zh
 bank-of-anthos	不是問誰找 contacts，是 contacts 自己會去找誰？直接的就好	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f074;lang=zh
-bank-of-anthos	skip the indirect ones: what does frontend hit directly, not who hits it	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f075;lang=en
 bank-of-anthos	skip the indirect ones: what does frontend hit directly, not who hits it	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f075;lang=en
 bank-of-anthos	transactionhistory 自己 call 的 svc 就好，被 call 的不用，也不用展開	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f076;lang=mixed
 bank-of-anthos	balancereader 自己 call 的 svc 就好，被 call 的不用，也不用展開	dependencies-of	cap=direction-scope;test=MFT;group=-;tpl=f076;lang=mixed
@@ -182,7 +172,6 @@ bank-of-anthos	balancereader 的 blast radius，間接的 caller 也要算進去
 bank-of-anthos	accounts-db 的 blast radius，間接的 caller 也要算進去	impact-of	cap=direction-scope;test=MFT;group=-;tpl=f089;lang=mixed
 bank-of-anthos	要下線 transactionhistory 的話，哪些服務會直接或間接受到牽連	impact-of	cap=direction-scope;test=MFT;group=-;tpl=f090;lang=zh
 bank-of-anthos	要下線 ledger-db 的話，哪些服務會直接或間接受到牽連	impact-of	cap=direction-scope;test=MFT;group=-;tpl=f090;lang=zh
-bank-of-anthos	ledger-db 要起得來，底下全部要先有誰？間接的也算，不是問誰用它	startup-needs	cap=direction-scope;test=MFT;group=-;tpl=f091;lang=zh
 bank-of-anthos	ledger-db 要起得來，底下全部要先有誰？間接的也算，不是問誰用它	startup-needs	cap=direction-scope;test=MFT;group=-;tpl=f091;lang=zh
 bank-of-anthos	不要只給我直接依賴，transactionhistory 整串依賴下去都列出來	startup-needs	cap=direction-scope;test=MFT;group=-;tpl=f092;lang=zh
 bank-of-anthos	不要只給我直接依賴，frontend 整串依賴下去都列出來	startup-needs	cap=direction-scope;test=MFT;group=-;tpl=f092;lang=zh
@@ -227,8 +216,6 @@ bank-of-anthos	把 transactionhistory 的 caller 跟 callee 畫成一張 graph	s
 bank-of-anthos	把 accounts-db 的 caller 跟 callee 畫成一張 graph	subgraph	cap=near-miss;test=MFT;group=-;tpl=f116;lang=mixed
 train-ticket	ts-cancel-service 被哪些服務直接依賴	dependents-of	cap=direction;test=DIR;group=tr-d001-1;tpl=f001;lang=zh
 train-ticket	ts-cancel-service 直接依賴了哪些服務	dependencies-of	cap=direction;test=DIR;group=tr-d001-1;tpl=f002;lang=zh
-train-ticket	ts-cancel-service 被哪些服務直接依賴	dependents-of	cap=direction;test=DIR;group=tr-d001-2;tpl=f001;lang=zh
-train-ticket	ts-cancel-service 直接依賴了哪些服務	dependencies-of	cap=direction;test=DIR;group=tr-d001-2;tpl=f002;lang=zh
 train-ticket	直接依賴 ts-basic-service 的服務有哪幾個	dependents-of	cap=direction;test=DIR;group=tr-d002-1;tpl=f003;lang=zh
 train-ticket	ts-basic-service 直接依賴的服務有哪幾個	dependencies-of	cap=direction;test=DIR;group=tr-d002-1;tpl=f004;lang=zh
 train-ticket	直接依賴 ts-payment-service 的服務有哪幾個	dependents-of	cap=direction;test=DIR;group=tr-d002-2;tpl=f003;lang=zh
@@ -251,8 +238,6 @@ train-ticket	ts-station-service 直接靠哪幾個服務	dependencies-of	cap=dir
 train-ticket	哪幾個服務直接靠 ts-station-service	dependents-of	cap=direction;test=DIR;group=tr-d006-2;tpl=f012;lang=zh
 train-ticket	被 ts-config-service 用到的服務有哪些	dependencies-of	cap=direction;test=DIR;group=tr-d007-1;tpl=f013;lang=zh
 train-ticket	用到 ts-config-service 的服務有哪些	dependents-of	cap=direction;test=DIR;group=tr-d007-1;tpl=f014;lang=zh
-train-ticket	被 ts-config-service 用到的服務有哪些	dependencies-of	cap=direction;test=DIR;group=tr-d007-2;tpl=f013;lang=zh
-train-ticket	用到 ts-config-service 的服務有哪些	dependents-of	cap=direction;test=DIR;group=tr-d007-2;tpl=f014;lang=zh
 train-ticket	ts-config-service 往外連到哪幾個服務	dependencies-of	cap=direction;test=DIR;group=tr-d008-1;tpl=f015;lang=zh
 train-ticket	哪幾個服務往 ts-config-service 連過來	dependents-of	cap=direction;test=DIR;group=tr-d008-1;tpl=f016;lang=zh
 train-ticket	ts-order-service 往外連到哪幾個服務	dependencies-of	cap=direction;test=DIR;group=tr-d008-2;tpl=f015;lang=zh
@@ -343,28 +328,20 @@ train-ticket	ts-preserve-service 底下用到的服務，只看一層	dependenci
 train-ticket	ts-preserve-service 底下用到的服務，一路展開到底	startup-needs	cap=scope;test=DIR;group=tr-d029-2;tpl=f058;lang=zh
 train-ticket	ts-notification-service 會呼叫的服務，不用展開	dependencies-of	cap=scope;test=DIR;group=tr-d030-1;tpl=f059;lang=zh
 train-ticket	ts-notification-service 會呼叫的服務，連它們再呼叫的也要算	startup-needs	cap=scope;test=DIR;group=tr-d030-1;tpl=f060;lang=zh
-train-ticket	ts-notification-service 會呼叫的服務，不用展開	dependencies-of	cap=scope;test=DIR;group=tr-d030-2;tpl=f059;lang=zh
-train-ticket	ts-notification-service 會呼叫的服務，連它們再呼叫的也要算	startup-needs	cap=scope;test=DIR;group=tr-d030-2;tpl=f060;lang=zh
 train-ticket	ts-cancel-service 靠的是誰？只算它自己直接靠的	dependencies-of	cap=scope;test=DIR;group=tr-d031-1;tpl=f061;lang=zh
 train-ticket	ts-cancel-service 靠的是誰？它靠的服務再靠的也要算	startup-needs	cap=scope;test=DIR;group=tr-d031-1;tpl=f062;lang=zh
-train-ticket	ts-cancel-service 靠的是誰？只算它自己直接靠的	dependencies-of	cap=scope;test=DIR;group=tr-d031-2;tpl=f061;lang=zh
-train-ticket	ts-cancel-service 靠的是誰？它靠的服務再靠的也要算	startup-needs	cap=scope;test=DIR;group=tr-d031-2;tpl=f062;lang=zh
 train-ticket	what does ts-travel-service call directly?	dependencies-of	cap=scope;test=DIR;group=tr-d032-1;tpl=f063;lang=en
 train-ticket	what does ts-travel-service end up calling, directly or through other services?	startup-needs	cap=scope;test=DIR;group=tr-d032-1;tpl=f064;lang=en
 train-ticket	what does ts-config-service call directly?	dependencies-of	cap=scope;test=DIR;group=tr-d032-2;tpl=f063;lang=en
 train-ticket	what does ts-config-service end up calling, directly or through other services?	startup-needs	cap=scope;test=DIR;group=tr-d032-2;tpl=f064;lang=en
 train-ticket	list ts-gateway-service's immediate dependencies	dependencies-of	cap=scope;test=DIR;group=tr-d033-1;tpl=f065;lang=en
 train-ticket	list ts-gateway-service's full dependency tree	startup-needs	cap=scope;test=DIR;group=tr-d033-1;tpl=f066;lang=en
-train-ticket	list ts-gateway-service's immediate dependencies	dependencies-of	cap=scope;test=DIR;group=tr-d033-2;tpl=f065;lang=en
-train-ticket	list ts-gateway-service's full dependency tree	startup-needs	cap=scope;test=DIR;group=tr-d033-2;tpl=f066;lang=en
 train-ticket	which services must be up for ts-user-service to work, just its own direct ones	dependencies-of	cap=scope;test=DIR;group=tr-d034-1;tpl=f067;lang=en
 train-ticket	which services must be up for ts-user-service to work, including what those services need	startup-needs	cap=scope;test=DIR;group=tr-d034-1;tpl=f068;lang=en
 train-ticket	which services must be up for ts-inside-payment-service to work, just its own direct ones	dependencies-of	cap=scope;test=DIR;group=tr-d034-2;tpl=f067;lang=en
 train-ticket	which services must be up for ts-inside-payment-service to work, including what those services need	startup-needs	cap=scope;test=DIR;group=tr-d034-2;tpl=f068;lang=en
 train-ticket	ts-basic-service 的 direct deps 有哪些	dependencies-of	cap=scope;test=DIR;group=tr-d035-1;tpl=f069;lang=mixed
 train-ticket	ts-basic-service 的 transitive deps 全部有哪些	startup-needs	cap=scope;test=DIR;group=tr-d035-1;tpl=f070;lang=mixed
-train-ticket	ts-basic-service 的 direct deps 有哪些	dependencies-of	cap=scope;test=DIR;group=tr-d035-2;tpl=f069;lang=mixed
-train-ticket	ts-basic-service 的 transitive deps 全部有哪些	startup-needs	cap=scope;test=DIR;group=tr-d035-2;tpl=f070;lang=mixed
 train-ticket	ts-basic-service 一跳 call 出去，會 hit 到哪些 svc	dependencies-of	cap=scope;test=DIR;group=tr-d036-1;tpl=f071;lang=mixed
 train-ticket	ts-basic-service 一路 call 下去，會 hit 到哪些 svc	startup-needs	cap=scope;test=DIR;group=tr-d036-1;tpl=f072;lang=mixed
 train-ticket	ts-station-service 一跳 call 出去，會 hit 到哪些 svc	dependencies-of	cap=scope;test=DIR;group=tr-d036-2;tpl=f071;lang=mixed
@@ -389,7 +366,6 @@ train-ticket	who's directly hitting ts-order-service? I don't need what ts-order
 train-ticket	who's directly hitting ts-cancel-service? I don't need what ts-cancel-service calls	dependents-of	cap=direction-scope;test=MFT;group=-;tpl=f081;lang=en
 train-ticket	inbound only, one hop：哪些 svc 會打到 ts-notification-service	dependents-of	cap=direction-scope;test=MFT;group=-;tpl=f082;lang=mixed
 train-ticket	inbound only, one hop：哪些 svc 會打到 ts-food-service	dependents-of	cap=direction-scope;test=MFT;group=-;tpl=f082;lang=mixed
-train-ticket	ts-order-service 的 caller 有誰，不用往上展開	dependents-of	cap=direction-scope;test=MFT;group=-;tpl=f083;lang=mixed
 train-ticket	ts-order-service 的 caller 有誰，不用往上展開	dependents-of	cap=direction-scope;test=MFT;group=-;tpl=f083;lang=mixed
 train-ticket	被 ts-travel-service 呼叫的不用列，我要的是直接呼叫 ts-travel-service 的	dependents-of	cap=direction-scope;test=MFT;group=-;tpl=f084;lang=zh
 train-ticket	被 ts-user-service 呼叫的不用列，我要的是直接呼叫 ts-user-service 的	dependents-of	cap=direction-scope;test=MFT;group=-;tpl=f084;lang=zh

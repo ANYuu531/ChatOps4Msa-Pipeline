@@ -94,6 +94,23 @@ public class DirectionScopeTest {
         reads("if i change X, what's the full blast radius including indirect callers", "impact-of");
     }
 
+    /**
+     * The failures of the frozen rules on the fresh blind templates (machine B, 2026-12-09). Fixed after
+     * the test was scored, so these sentences are development from here on.
+     */
+    @Test
+    void theFreshTestFailures() {
+        reads("哪幾個服務往 X 連過來", "dependents-of");
+        reads("有哪些 svc 把 X 當 deps", "dependents-of");
+        reads("X 會呼叫的服務，連它們再呼叫的也要算", "startup-needs");
+        reads("X 靠的是誰？它靠的服務再靠的也要算", "startup-needs");
+        reads("list X's full dependency tree", "startup-needs");
+        reads("what does X end up calling, directly or through other services?", "startup-needs");
+        // Unchanged by the fix.
+        reads("X 往外連到哪幾個服務", "dependencies-of");
+        reads("X 的 deps 全展開，transitive 的也要", "startup-needs");
+    }
+
     @Test
     void silentWhenTheWordsDoNotDecide() {
         assertTrue(DirectionScope.readMasked("直接告訴我 X 的狀況").silent(), DirectionScope.readMasked("直接告訴我 X 的狀況").toString());

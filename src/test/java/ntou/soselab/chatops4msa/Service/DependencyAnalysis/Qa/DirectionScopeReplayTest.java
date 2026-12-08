@@ -160,9 +160,12 @@ public class DirectionScopeReplayTest {
                 String oldPlanOutcome = r.getOrDefault("planner_outcome", "");
                 boolean planOldOk = oldPlanOutcome.startsWith("correct");
                 boolean planNewOk = planOldOk;
+                // A run made with the reading already on recorded the planner's own plan as well: turn that one.
+                String rawPlan = r.getOrDefault("planner_raw_intents", "");
+                String basePlan = rawPlan.isBlank() ? oldPlan : rawPlan;
                 if (!oldPlan.isBlank()) {
                     Set<String> turned = new LinkedHashSet<>();
-                    for (String p : oldPlan.split("\\|")) turned.add(m.isEmpty() ? p : DirectionScope.orient(p, reading));
+                    for (String p : basePlan.split("\\|")) turned.add(m.isEmpty() ? p : DirectionScope.orient(p, reading));
                     planNewOk = false;
                     for (String p : turned) if (routable && expected.contains(p)) planNewOk = true;
                     if (!turned.equals(new LinkedHashSet<>(Arrays.asList(oldPlan.split("\\|")))))

@@ -113,6 +113,10 @@ public final class DirectionScope {
     private static final Pattern PARTICIPLE = Pattern.compile("(ed|hit|sent)$");
     /** "by §" / "被 § 呼叫": the service is the agent — it does the calling. */
     private static final Pattern AGENT = Pattern.compile("\\bby\\s+" + SELF + "|被\\s*" + SELF);
+    /** "往 § 連過來", "向 § 發請求": the service is where the call goes, whatever verb follows (fresh test, 2026-12-09). */
+    private static final Pattern TOWARD = Pattern.compile("(往|向|朝)\\s*$");
+    /** "把 § 當 deps", "把 § 當成依賴": others treat the service as their dependency (fresh test, 2026-12-09). */
+    private static final Pattern TREATED_AS_DEPENDENCY = Pattern.compile("把\\s*" + SELF + "\\s*當(成|作)?\\s*(deps?\\b|dependenc(y|ies)|依賴|相依)");
     /** "對 § 的依賴", "dependencies on §": others' dependence on the service. */
     private static final Pattern DEPENDENCE_ON = Pattern.compile("對\\s*" + SELF + "\\s*的?\\s*(依賴|相依)|dependenc(y|ies|e)\\s+on\\s+" + SELF);
 
@@ -127,7 +131,7 @@ public final class DirectionScope {
             "上下游|上下層|上下兩?邊|進出|雙向|兩個方向|\\bup(stream)?\\s*(and|&|/)\\s*down(stream)?\\b|\\bin\\s*(and|&|/)\\s*out\\b|\\bboth (directions|ways|sides)\\b"
             + "|\\bcallers? and callees?\\b|\\bincoming and outgoing\\b|\\binbound and outbound\\b");
     /** "§ 的依賴" / "§'s dependencies": what the service depends on. */
-    private static final Pattern OWN_DEPENDENCIES = Pattern.compile(SELF + "\\s*(的|'s)\\s*(直接|direct|全部|所有|all)?\\s*(依賴|相依|dependencies|deps)");
+    private static final Pattern OWN_DEPENDENCIES = Pattern.compile(SELF + "\\s*(的|'s)\\s*(直接|direct|全部|所有|all|full|whole|entire|complete)?\\s*(依賴|相依|dependencies|dependency|deps)");
     /** Failure or change of the service: the ones hurt are its callers. */
     private static final Pattern IMPACT = Pattern.compile(
             "掛了|掛掉|掛點|壞掉|壞了|倒了|倒掉|牽連|故障|出問題|出事|停掉|停機|當機|下線|改了|改動|修改|升級|波及|受影響|影響|拖垮|連鎖"
@@ -151,6 +155,7 @@ public final class DirectionScope {
     private static final Pattern TRANSITIVE = Pattern.compile(
             "間接|一路|整條|整串|整個鏈|整個依賴鏈|全部的?(上游|下游|依賴|相依)|所有的?(上游|下游|層)|連鎖|連帶|遞移|層層|遞迴|一層一層|所有層|完整的?(鏈|依賴)"
             + "|\\btransitive(ly)?\\b|\\bindirect(ly)?\\b|\\ball the way\\b|\\bwhole chain\\b|\\bentire chain\\b|\\bfull (chain|closure|tree|blast radius|set)\\b"
+            + "|再(呼叫|叫|靠|依賴|用|打|連|call|hit)|\\bdependency tree\\b|\\bthrough (other|intermediate|another)\\b"
             + "|\\brecursive(ly)?\\b|\\bcascad|blast radius|\\bend[- ]to[- ]end\\b|\\bevery (layer|level|hop)\\b|\\ball (layers|levels|hops)\\b|拖垮|波及");
 
     private DirectionScope() {
@@ -183,8 +188,8 @@ public final class DirectionScope {
             // "if I change X, which services call it" — an "it" after the service is the service.
             // Replaced per clause, after splitting: "直接打它 它自己往外呼叫的" splits between the two 它.
             int first = named ? -1 : clause.indexOf(SELF);
-            if (named) clause = clause.replaceAll("\\bit\\b|它", SELF);
-            else if (first >= 0) clause = clause.substring(0, first + 1) + clause.substring(first + 1).replaceAll("\\bit\\b|它", SELF);
+            if (named) clause = clause.replaceAll("\\bit\\b|它(?!們)", SELF);
+            else if (first >= 0) clause = clause.substring(0, first + 1) + clause.substring(first + 1).replaceAll("\\bit\\b|它(?!們)", SELF);
             if (clause.contains(SELF)) named = true;
             // "不只直接的", "not just the direct callers": the whole chain; what follows the marker is
             // the scope being exceeded, so it counts for direction only.
@@ -224,7 +229,8 @@ public final class DirectionScope {
         if (clause.isBlank()) return;
         if (BOTH_WORDS.matcher(clause).find()) { out.add(Direction.UP); out.add(Direction.DOWN); why.add("both sides"); return; }
         if (UP_WORDS.matcher(clause).find()) { out.add(Direction.UP); why.add("up word"); }
-        if (DEPENDENCE_ON.matcher(clause).find()) { out.add(Direction.UP); why.add("dependence on"); }
+        if (TREATED_AS_DEPENDENCY.matcher(clause).find()) { out.add(Direction.UP); why.add("treated as a dependency"); }
+        else if (DEPENDENCE_ON.matcher(clause).find()) { out.add(Direction.UP); why.add("dependence on"); }
         else if (OWN_DEPENDENCIES.matcher(clause).find()) { out.add(Direction.DOWN); why.add("its dependencies"); }
         else if (DOWN_WORDS.matcher(clause).find()) { out.add(Direction.DOWN); why.add("down word"); }
         if (IMPACT.matcher(clause).find()) { out.add(Direction.UP); why.add("failure/change"); }
@@ -241,6 +247,7 @@ public final class DirectionScope {
             if (OBJECT_AFTER.matcher(after).find()) { object = true; continue; }
             int self = clause.lastIndexOf(SELF, v.start());
             if (self < 0) continue;
+            if (TOWARD.matcher(clause.substring(0, self)).find()) { object = true; continue; }
             String between = clause.substring(self + 1, v.start());
             boolean passive = between.contains("被") || (PASSIVE_AUX.matcher(between).find() && PARTICIPLE.matcher(v.group()).find());
             if (passive) object = true; else subject = true;
