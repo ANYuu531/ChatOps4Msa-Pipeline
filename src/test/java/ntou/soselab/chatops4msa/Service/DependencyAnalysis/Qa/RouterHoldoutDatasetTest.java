@@ -124,6 +124,14 @@ public class RouterHoldoutDatasetTest {
                 List.of(CalibrationSupport.HOLDOUT_RESOURCE, CalibrationSupport.FRESH_HOLDOUT_RESOURCE, CalibrationSupport.HARD_HOLDOUT_RESOURCE));
     }
 
+    /** The third hard batch (2026-12-08, evening), written blind after the negation rule was narrowed on the second. */
+    @Test
+    void theThirdHardHoldoutIsWellFormedAndRepeatsNothing() throws Exception {
+        checkHardSet(CalibrationSupport.HARD3_HOLDOUT_RESOURCE,
+                List.of(CalibrationSupport.HOLDOUT_RESOURCE, CalibrationSupport.FRESH_HOLDOUT_RESOURCE,
+                        CalibrationSupport.HARD_HOLDOUT_RESOURCE, CalibrationSupport.HARD2_HOLDOUT_RESOURCE));
+    }
+
     private static void checkHardSet(String resource, List<String> earlierResources) throws Exception {
         List<String> known = new ArrayList<>();
         for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);

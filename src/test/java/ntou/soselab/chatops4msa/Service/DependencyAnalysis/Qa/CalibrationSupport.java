@@ -114,12 +114,20 @@ final class CalibrationSupport {
      */
     static final String HARD2_HOLDOUT_RESOURCE = "/qa/router-holdout-hard2.tsv";
 
-    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard|hard2 one of the others. */
+    /**
+     * The third hard batch (2026-12-08, evening), written blind after the negation rule was narrowed on the
+     * second batch's one confident-wrong route (NEGATED_OBSERVATION); contrast questions with varied negation
+     * words, and `none` requests that name real services. Run with -Dqa.holdout=hard3.
+     */
+    static final String HARD3_HOLDOUT_RESOURCE = "/qa/router-holdout-hard3.tsv";
+
+    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard|hard2|hard3 one of the others. */
     static String holdoutResource() {
         String which = System.getProperty("qa.holdout", "");
         if ("fresh".equals(which)) return FRESH_HOLDOUT_RESOURCE;
         if ("hard".equals(which)) return HARD_HOLDOUT_RESOURCE;
         if ("hard2".equals(which)) return HARD2_HOLDOUT_RESOURCE;
+        if ("hard3".equals(which)) return HARD3_HOLDOUT_RESOURCE;
         return HOLDOUT_RESOURCE;
     }
 

@@ -118,7 +118,7 @@ public class PlannerModeComparisonTest {
                 here.add(r);
             }
             String which = System.getProperty("qa.holdout", "");
-            String holdoutSet = "hard2".equals(which) ? "holdout-hard2" : "hard".equals(which) ? "holdout-hard" : "fresh".equals(which) ? "holdout-fresh" : "holdout-0914";
+            String holdoutSet = "hard3".equals(which) ? "holdout-hard3" : "hard2".equals(which) ? "holdout-hard2" : "hard".equals(which) ? "holdout-hard" : "fresh".equals(which) ? "holdout-fresh" : "holdout-0914";
             for (HoldoutRow h : holdout) if (repo.contains(h.project.toLowerCase(Locale.ROOT))) here.add(holdoutRow(holdoutSet, h));
             for (HoldoutRow h : fresh) if (repo.contains(h.project.toLowerCase(Locale.ROOT))) here.add(holdoutRow("holdout-fresh", h));
 
@@ -169,7 +169,7 @@ public class PlannerModeComparisonTest {
                 .append("`none` = empty plan where one was expected (or where `none` was expected: counted as correct); `wrong` = an operator of another intent.\n\n");
 
         md.append("## Summary\n\n| set | n | arm | exact/correct | intent | none | wrong | same plan as the other arm | mean s | failed calls |\n|---|---|---|---|---|---|---|---|---|---|\n");
-        for (String set : List.of("labelled", "holdout-0914", "holdout-fresh", "holdout-hard", "holdout-hard2", "all")) {
+        for (String set : List.of("labelled", "holdout-0914", "holdout-fresh", "holdout-hard", "holdout-hard2", "holdout-hard3", "all")) {
             List<Row> in = rows.stream().filter(r -> "all".equals(set) || set.equals(r.set)).toList();
             if (in.isEmpty()) continue;
             long same = in.stream().filter(Row::same).count();
