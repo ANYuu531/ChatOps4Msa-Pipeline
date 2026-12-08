@@ -72,6 +72,8 @@ public class DirectionScopeTest {
         reads("X 直接依賴誰就好，不用展開整條啟動鏈", "dependencies-of");
         reads("who depends on X, direct callers only, skip the indirect chain", "dependents-of");
         reads("who depends on X across the whole chain, not just the direct callers", "impact-of");
+        // Chat Chinese without punctuation: a space between Chinese characters ends a clause (hard3, 2026-12-08).
+        reads("要改 X 的介面 想知道有哪些服務直接打它 它自己往外呼叫的那些不算", "dependents-of");
     }
 
     @Test

@@ -139,6 +139,23 @@ public class QuestionRefinerTest {
     }
 
     @Test
+    void rejectedWhenTheRewordingChangesDirectionOrScope() {
+        // 2026-12-08 capability tests: the judge said "same" while "直接間接依賴 X…一路往上" became the
+        // one-hop "哪些服務會用到 X？". The question's own words say the whole chain; the gate drops it
+        // before the judge is asked.
+        String q = "直接間接依賴 userservice 的服務 一路往上全部列出來";
+        QuestionRefiner.Result r = refine(strictRouter(),
+                says("{\"intent\": \"dependents-of\", \"rewrite\": \"哪些服務會用到 userservice？\"}"), q);
+        assertFalse(r.accepted, r.toString());
+        assertEquals("rewrite changes direction or scope", r.reason);
+        assertNull(r.same);
+        // The same rewording for a one-hop question passes.
+        QuestionRefiner.Result ok = refine(strictRouter(),
+                says("{\"intent\": \"dependents-of\", \"rewrite\": \"哪些服務會用到 userservice？\"}"), "直接 用到 userservice 的 有哪幾個");
+        assertTrue(ok.accepted, ok.toString());
+    }
+
+    @Test
     void rejectedWhenTheRewordingChangesLanguage() {
         // 11/19: "can you translate the report into Japanese?" came back as a Chinese about-report question.
         assertTrue(QuestionRefiner.sameLanguage("orders 會呼叫誰？", "orders 的下游有哪些？"));

@@ -80,7 +80,12 @@ public final class DirectionScope {
 
     // ---- clauses and negation -------------------------------------------------------------
 
-    private static final Pattern CLAUSE_BREAK = Pattern.compile("[，,。;；!！?？、\n]|\\s+but\\s+|但是|但|而是");
+    /**
+     * Punctuation, "but", and — since chat Chinese often has no punctuation — a space between two
+     * Chinese characters ("想知道有哪些服務直接打它 它自己往外呼叫的那些不算"; found on hard3, 2026-12-08).
+     * Not a space next to the masked service or a Latin word ("直接依賴 X 的服務").
+     */
+    private static final Pattern CLAUSE_BREAK = Pattern.compile("[，,。;；!！?？、\n]|\\s+but\\s+|但是|但|而是|(?<=\\p{IsHan})\\s+(?=\\p{IsHan})");
     /** "不只 / not just": not a negation — it widens the scope. Taken out before negations are looked for. */
     private static final Pattern NOT_ONLY = Pattern.compile("不是只(有|看)?|不只有?是?|不僅|不單|不光是?|\\bnot (just|only|merely)\\b");
     private static final Pattern NEGATION = Pattern.compile(
@@ -168,16 +173,19 @@ public final class DirectionScope {
         if (!s.contains(SELF)) return SILENT;
         // A misspelled name is sometimes masked only in part ("ts-§-serivce"): the whole token is the service.
         s = s.replaceAll("[a-z0-9_.-]*" + SELF + "[a-z0-9_.-]*", SELF);
-        // "if I change X, which services call it" — a later "it" is the service.
-        int first = s.indexOf(SELF);
-        s = s.substring(0, first + 1) + s.substring(first + 1).replaceAll("\\bit\\b|它", SELF);
-
         Set<Direction> dirs = new LinkedHashSet<>();
         Set<Scope> scopes = new LinkedHashSet<>();
         List<String> why = new ArrayList<>();
 
+        boolean named = false;
         for (String clause : CLAUSE_BREAK.split(s)) {
             if (clause.isBlank()) continue;
+            // "if I change X, which services call it" — an "it" after the service is the service.
+            // Replaced per clause, after splitting: "直接打它 它自己往外呼叫的" splits between the two 它.
+            int first = named ? -1 : clause.indexOf(SELF);
+            if (named) clause = clause.replaceAll("\\bit\\b|它", SELF);
+            else if (first >= 0) clause = clause.substring(0, first + 1) + clause.substring(first + 1).replaceAll("\\bit\\b|它", SELF);
+            if (clause.contains(SELF)) named = true;
             // "不只直接的", "not just the direct callers": the whole chain; what follows the marker is
             // the scope being exceeded, so it counts for direction only.
             Matcher only = NOT_ONLY.matcher(clause);

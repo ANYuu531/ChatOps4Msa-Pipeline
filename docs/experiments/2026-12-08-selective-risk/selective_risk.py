@@ -99,10 +99,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--rstar', type=float, default=0.05)
     ap.add_argument('--delta', type=float, default=0.05)
+    ap.add_argument('--results', default=None,
+                    help='a directory with recheck-{0914,fresh,hard,hard2,hard3}-per-question.csv (a later re-run, e.g. '
+                         'docs/experiments/2026-12-08-direction-scope/results) to use instead of the 12/8 files')
     ap.add_argument('--calibration', choices=['clean', 'all'], default='clean',
                     help='clean = 2026-09-14 + 2026-11-29 (neither was used to write the 12/8 examples or rules); '
                          'all = also the two hard batches whose errors the 12/8 fixes were made on')
     a = ap.parse_args()
+    if a.results:
+        keys = ['0914', 'fresh', 'hard', 'hard2', 'hard3']
+        for i, (name, path, role) in enumerate(BATCHES):
+            BATCHES[i] = (name, os.path.join(a.results, f'recheck-{keys[i]}-per-question.csv'), role)
     data = {name: load(path) for name, path, _ in BATCHES}
     if a.calibration == 'clean':
         for i, (name, path, role) in enumerate(BATCHES):

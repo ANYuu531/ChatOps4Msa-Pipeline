@@ -139,11 +139,21 @@ public class RouterHoldoutDatasetTest {
      */
     @Test
     void theCapabilityTestsAreWellFormed() throws Exception {
+        checkTemplateSet(CalibrationSupport.CAPABILITY_RESOURCE);
+    }
+
+    /** The fresh direction / scope tests (2026-12-08): the same checks as the capability tests. */
+    @Test
+    void theFreshDirectionTestsAreWellFormed() throws Exception {
+        checkTemplateSet(CalibrationSupport.DIRECTION_RESOURCE);
+    }
+
+    private static void checkTemplateSet(String resource) throws Exception {
         List<String> known = new ArrayList<>();
         for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
         known.addAll(SemanticRouter.EDIT_EXAMPLES);
         known.addAll(SemanticRouter.OFF_TOPIC_EXAMPLES);
-        List<HoldoutRow> rows = CalibrationSupport.loadHoldout(CalibrationSupport.CAPABILITY_RESOURCE);
+        List<HoldoutRow> rows = CalibrationSupport.loadHoldout(resource);
         assertTrue(rows.size() >= 400, "rows: " + rows.size());
         List<String> problems = new ArrayList<>();
         Map<String, Set<String>> groups = new TreeMap<>();
