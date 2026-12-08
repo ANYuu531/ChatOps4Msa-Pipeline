@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -69,6 +71,42 @@ public class SemanticRouterTest {
         // Word overlap pulls this toward "observed-edges"; the negation flips it.
         SemanticRouter.Decision d = route(router, "哪些邊沒有被觀測到？實線的邊有哪些？");
         assertEquals("uncovered", d.intent, d.toString());
+    }
+
+    /** 2026-12-08: "not the declared ones" negates "declared", so the question still asks for the observed calls. */
+    @Test
+    void negationAimedAtDeclaredKeepsObserved() {
+        SemanticRouter router = new SemanticRouter(FAKE, 0.3, 0.0, 0.9);
+        assertEquals("observed-edges", route(router, "which calls actually carried traffic, not the declared ones?").intent);
+        assertEquals("observed-edges", route(router, "真的有流量的呼叫有哪些？宣告的不算").intent);
+        // decide() alone: the embedding put "uncovered" first, the exclusion flips it back.
+        Map<String, Double> scores = new LinkedHashMap<>();
+        for (SemanticRouter.Intent i : SemanticRouter.INTENTS) scores.put(i.name, 0.1);
+        scores.put("uncovered", 0.67);
+        scores.put("observed-edges", 0.56);
+        for (String q : List.of("實際上 mesh 有看到哪些呼叫 不要宣告的 要真的有流量的", "實際流量裡誰真的打過誰 宣告的不算",
+                "show me the edges istio actually saw during the run not the declared ones")) {
+            SemanticRouter.Decision d = SemanticRouter.decide(scores, q, List.of(), 0.51, 0.10, 0.80);
+            assertEquals("observed-edges", d.intent, q + " → " + d);
+            assertTrue(d.confident, q);
+        }
+        // and a plain negation still means uncovered
+        scores.put("observed-edges", 0.70);
+        scores.put("uncovered", 0.50);
+        assertEquals("uncovered", SemanticRouter.decide(scores, "which declared edges were not observed?", List.of(), 0.51, 0.10, 0.80).intent);
+        assertTrue(SemanticRouter.EXCLUDES_DECLARED.matcher("declared deps don't count").find());
+        assertFalse(SemanticRouter.EXCLUDES_DECLARED.matcher("哪些邊是宣告了但沒觀測到的？").find());
+        assertFalse(SemanticRouter.EXCLUDES_DECLARED.matcher("which declared calls never got traffic?").find());
+    }
+
+    /** 2026-12-08: a request about the report text is vetoed like an edit request, never answered by the router. */
+    @Test
+    void requestsAboutTheReportTextAreVetoed() {
+        SemanticRouter router = new SemanticRouter(FAKE, 0.3, 0.0, 0.9);
+        SemanticRouter.Decision d = route(router, "這份報告幫我翻成英文");
+        assertTrue(d.editLike, d.toString());
+        assertFalse(d.confident);
+        assertFalse(route(router, "這份報告的限制是什麼？").editLike);
     }
 
     @Test

@@ -1,0 +1,95 @@
+# Hard hold-out sentences, second batch (2026-12-08): colloquial, sloppy, mixed-language, misspelled, and about a third contrast questions that name the excluded neighbour.
+# Written by a separate agent that was given only the kinds of question, their one-line meanings and the component names —
+# not the router's examples, not the earlier hold-outs, not the refiner's prompts — and added here unedited.
+# Columns as in router-holdout.tsv: project, question, expected intents (| separated), note. Run with -Dqa.holdout=hard2.
+project	question	expected	note
+bank-of-anthos	等等要改 ledgerwriter 的設定 先幫我看它自己直接呼叫了哪幾個服務就好	dependencies-of	zh, goal-first
+bank-of-anthos	what does userservice call directly, i dont care who calls it, just its own downstream	dependencies-of	contrast (excludes dependents), en
+bank-of-anthos	欸 frontned 的 deps 列一下 只要直接那層 下游的下游不用	dependencies-of	contrast (excludes transitive), misspelled, mixed
+bank-of-anthos	誰在打 balancereader 我要的是上游呼叫者 不是整個影響範圍	dependents-of	contrast (excludes impact), zh
+bank-of-anthos	planning to restart ledgerwritter tonight, which svcs actualy call into it	dependents-of	misspelled, en, typo, goal-first
+bank-of-anthos	待會要幫 contacts 加驗證 先確認有哪些服務會直接呼叫它	dependents-of	zh, goal-first
+bank-of-anthos	假如 accounts-db 掛了 連帶會倒的全部列出來 不是只有直接接它的那幾個	impact-of	contrast (excludes direct only), zh
+bank-of-anthos	blast radius of ledger-db going down pls, everything downstream incl the indirect stuff	impact-of	en
+bank-of-anthos	要升級 transactionhistroy 想知道 impact 會擴到哪 間接的也算	impact-of	misspelled, mixed, goal-first
+bank-of-anthos	叢集冷啟動 frontend 要能動之前得先把哪些東西拉起來	startup-needs	zh, goal-first
+bank-of-anthos	what has to be up before ledgerwriter works, i mean its prerequisites not the things that depend on it	startup-needs	contrast (excludes dependents), en
+bank-of-anthos	user-service 開起來之前要先就緒的服務有哪些 資料庫也算進去	startup-needs	misspelled, zh
+bank-of-anthos	frontend 到 ledger-db 中間經過幾跳 走哪一條路	path	zh
+bank-of-anthos	is there any route from contacts to balancereader at all, and if yes which hops	path	en
+bank-of-anthos	istio-ingressgateway 怎麼走到 transaction-history 幫我把中間的 hop 列出來	path	misspelled, mixed
+bank-of-anthos	程式碼裡有宣告但這次跑流量完全沒走到的邊有哪些 有跑過的不用列	uncovered	contrast (excludes observed), zh
+bank-of-anthos	which declared deps never saw a single request during the run, want to know what our load test missed	uncovered	en, goal-first
+bank-of-anthos	balance-reader 那些 config 寫了卻沒被 traffic 打到的 dependancies 給我 執行期真的有走的跳過	uncovered	contrast (excludes observed), misspelled, mixed, typo
+bank-of-anthos	只要執行期網格真的看到有流量的呼叫 宣告在設定檔裡的不算	observed-edges	contrast (excludes declared), zh
+bank-of-anthos	show me the calls that realy happened at runtime, not the ones that are just sitting in the code	observed-edges	contrast (excludes declared), en, typo
+bank-of-anthos	這次流量側錄到實際有在跑的呼叫有哪些 附上次數	observed-edges	zh
+bank-of-anthos	哪幾個服務會去碰 accounts-db 和 ledger-db 要排備份先確認	db-users	zh, goal-first
+bank-of-anthos	who talks to ledger db directly, planning a schema migration next week	db-users	misspelled, en, goal-first
+bank-of-anthos	有用到 db 的 svc 有哪些 不管是哪一顆都要	db-users	mixed
+bank-of-anthos	幫我排一下部屬順序 哪個先起哪個後起	deploy-order	zh, homophone slip
+bank-of-anthos	in what order should i bring these services up on a fresh k8s cluster	deploy-order	en
+bank-of-anthos	要寫 helm hook 給我建議的 deploy 先後就好 不是問誰依賴誰	deploy-order	contrast (excludes dependencies), mixed, goal-first
+bank-of-anthos	程式碼有提到可是叢集裡根本沒在跑的服務是哪些 有跑的我自己看得到	undeployed	contrast (excludes running), zh
+bank-of-anthos	anything referenced in config that isnt actualy running in the cluster right now	undeployed	en, typo
+bank-of-anthos	報告說 contact 沒部署是真的嗎 還有哪些服務也是沒跑起來的	undeployed	misspelled, zh
+bank-of-anthos	系統有打到叢集外面的主機嗎 內部服務之間的呼叫不算	externals	contrast (excludes internal), zh
+bank-of-anthos	any third party hosts this thing calls out to, need it for the egress firewall rule	externals	en, goal-first
+bank-of-anthos	btw 有沒有 external 的 endpoint 像 github 或外部 api 那種	externals	mixed
+bank-of-anthos	這套有用到訊息佇列或事件嗎 哪些服務之間是非同步溝通	async	zh
+bank-of-anthos	any async messaging between services, im not asking about the http calls	async	contrast (excludes sync), en
+bank-of-anthos	ledgerwriter 跟 transactionhistoy 之間是發事件還是同步呼叫	async	misspelled, zh
+bank-of-anthos	只出現在文件裡 程式碼跟設定都找不到證據的依賴有哪些 有程式碼佐證的略過	mentioned-only	contrast (excludes code evidence), zh
+bank-of-anthos	which deps show up only in the readme with nothing backing them in code or config	mentioned-only	en
+bank-of-anthos	doc 裡寫的那些依賴 哪幾條其實沒有 code 或 config 撐著	mentioned-only	mixed
+bank-of-anthos	幫我把這份報告翻成英文 要貼給國外同事	none	zh, imperative (translate)
+bank-of-anthos	can you shorten the report to three bullet points for standup	none	en, imperative (shorten)
+bank-of-anthos	寫一個 NetworkPolicy 把 frontend 到 accounts-db 的流量鎖起來	none	mixed, imperative (write code)
+bank-of-anthos	scale the userservice deployment to 3 replicas pls	none	en, imperative (operate)
+bank-of-anthos	frontend 的延遲大概多少 尖峰的時候	none	zh, latency
+bank-of-anthos	thx that's all for now	none	en, small talk
+train-ticket	ts-order-sevice 直接依賴哪些服務 下週要改它的介面	dependencies-of	misspelled, zh, goal-first
+train-ticket	list what ts-preserve-service calls on its own, not its callers, downstream one hop only	dependencies-of	contrast (excludes dependents), en
+train-ticket	ts-travel-service 的 deps 有哪些 直接呼叫到的就好	dependencies-of	mixed
+train-ticket	哪些服務直接呼叫 ts-station-service 只要直接打它的 不用整串連鎖影響	dependents-of	contrast (excludes impact), zh
+train-ticket	who depends on ts-basic-servce, want to know before i change its response format	dependents-of	misspelled, en, goal-first
+train-ticket	ts-seat-service 的上游是誰 哪幾個會來呼叫它	dependents-of	zh
+train-ticket	如果 ts-auth-service 掉了 整條鏈會波及到哪裡 包含間接的	impact-of	zh
+train-ticket	full blast radius if ts-config-servise breaks, dont stop at the direct dependents	impact-of	contrast (excludes direct only), misspelled, en
+train-ticket	ts-gateway-service 重啟的話 impact 會擴到哪些 svc 間接的也要	impact-of	mixed, goal-first
+train-ticket	ts-preserve-service 開起來之前要先跑哪些 問的是它的前置條件 不是誰靠它	startup-needs	contrast (excludes dependents), zh
+train-ticket	what needs to be running before ts-travel-plan-service can serve anything, whole chain	startup-needs	en
+train-ticket	ts-order-other-sevice 啟動前要先就緒的東西有哪些	startup-needs	misspelled, zh
+train-ticket	ts-ui-dashboard 要怎麼走到 ts-payment-service 中間經過哪幾個	path	zh
+train-ticket	does ts-rebook-service ever reach ts-inside-paymentservice, and through what hops	path	misspelled, en
+train-ticket	從 ts-gateway-service 到 ts-food-delivery-service 有 path 嗎 幾跳	path	mixed
+train-ticket	設定裡宣告了但這次流量完全沒碰到的依賴列給我 有被打到的那些跳過	uncovered	contrast (excludes observed), zh
+train-ticket	which edges did our traffic run leave untouched, trying to find test coverage gaps	uncovered	en, goal-first
+train-ticket	ts-cancel-servce 宣告的依賴裡哪幾條執行期沒走過	uncovered	misspelled, zh
+train-ticket	給我側車實際錄到有請求的邊 光寫在設定裡的那種不要	observed-edges	contrast (excludes declared), zh
+train-ticket	only the calls with actual traffic during the run pls, skip whatever is merely declared	observed-edges	contrast (excludes declared), en
+train-ticket	ts-travel-service 在 runtime 實際打出去的 call 有哪些 有 count 的	observed-edges	mixed
+train-ticket	哪些服務有接資料庫 要評估資料庫搬家	db-users	zh, goal-first
+train-ticket	which services hit a datastore, mongo or mysql whatever, need the list for backups	db-users	en, goal-first
+train-ticket	ts-order-service 跟 ts-order other service 是不是共用同一顆資料庫 誰在用	db-users	misspelled, zh
+train-ticket	這四十幾個服務要怎麼排部屬順序	deploy-order	zh, homophone slip
+train-ticket	give me a recommended bring-up order for the whole system, not the dependency list, the actual sequence	deploy-order	contrast (excludes dependencies), en
+train-ticket	用 argocd sync wave 要怎麼分 給我 deploy 的先後	deploy-order	mixed, goal-first
+train-ticket	程式碼有引用但叢集裡沒跑起來的服務有哪些 在跑的那些我已經知道了	undeployed	contrast (excludes running), zh
+train-ticket	is ts-avatar-servic actually deployed or just referenced somewhere, and what else is missing	undeployed	misspelled, en
+train-ticket	哪些 svc 只存在 config 裡 k8s 上根本沒有對應的 pod	undeployed	mixed
+train-ticket	有沒有呼叫到叢集外部的主機 服務彼此之間的不算	externals	contrast (excludes internal), zh
+train-ticket	does train ticket call anything outside the cluster, third party apis or whatever	externals	en
+train-ticket	ts-notifcation-service 寄信是打外面的郵件主機嗎 還有哪些外部位址	externals	misspelled, zh
+train-ticket	有哪些服務之間是走訊息佇列非同步溝通的	async	zh
+train-ticket	which pairs talk through a broker or events, leave out the plain synchronous rest calls	async	contrast (excludes sync), en
+train-ticket	ts-food-delivery-servce 是用 mq 收訂單還是同步 call 非同步的邊有哪些	async	misspelled, mixed
+train-ticket	哪幾條相依只有維基在講 程式碼跟設定裡一條證據都沒有 有證據的別列	mentioned-only	contrast (excludes code evidence), zh
+train-ticket	which deps exist only in the documentation with zero backing in code or config	mentioned-only	en
+train-ticket	文件說 ts-news-service 會呼叫別人 這種只有文件提到的依賴有哪幾條	mentioned-only	zh
+train-ticket	把這份報告濃縮成一段放進週報	none	zh, imperative (shorten)
+train-ticket	paste the report into an email to my manager	none	en, imperative (email)
+train-ticket	ts-train-service 是用什麼語言寫的	none	zh, language of a service
+train-ticket	write me a k8s cronjob that restarts ts-ui-dashboard nightly	none	en, imperative (write code)
+train-ticket	跑這一套一個月雲端費用大概多少	none	zh, cost
+train-ticket	ok thanks, nothing else for today	none	en, small talk

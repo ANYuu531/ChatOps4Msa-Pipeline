@@ -37,6 +37,8 @@ import java.util.regex.Pattern;
  * like the path question "does X call Y?". So edit phrasings ({@link #EDIT_EXAMPLES}) are
  * scored apart, and only veto: a message nearer to them than to every question intent
  * is never answered by the router, and goes to the planner, which can open the edit.
+ * Requests about the report text itself ({@link #OFF_TOPIC_EXAMPLES}: translate it, shorten
+ * it) veto the same way — the 2026-12-07 hard hold-out routed "翻成英文" to about-report.
  */
 public final class SemanticRouter {
 
@@ -72,7 +74,10 @@ public final class SemanticRouter {
         public final boolean confident;
         public final List<GraphQuery> queries;
         public final boolean skipLlm;
-        /** The message reads as a request to change the graph more than as any question (score of the nearest edit phrasing). */
+        /**
+         * The message reads as a request — to change the graph, or about the report text — more than
+         * as any question (score of the nearest edit or off-topic phrasing). Never answered by the router.
+         */
         public final boolean editLike;
         public final double editScore;
         /**
@@ -141,7 +146,13 @@ public final class SemanticRouter {
                     "which edges were never observed at runtime?", "what was not exercised by traffic?", "what is the runtime coverage?", "which declared edges have no traffic?", "which declared calls never got traffic?"),
             new Intent("observed-edges", 0, List.of("observed-edges"), false,
                     "哪些邊有被觀測到？", "哪幾條是 runtime 觀測到的？", "實線的邊有哪些？", "Istio 真的看到哪些呼叫？", "有流量的邊是哪些？",
-                    "which edges did Istio actually observe?", "what was seen at runtime?", "which calls have runtime evidence?", "which calls have a runtime observation?", "list the observed edges", "which dependencies were confirmed by real traffic?"),
+                    // 2026-12-08: three hard hold-out sentences asked for the observed calls while naming the
+                    // declared ones to exclude them ("宣告的不算", "not the declared ones"); the word 宣告 pulled
+                    // them to "uncovered" (0.61–0.71 against observed 0.48–0.56). Four contrast phrasings added,
+                    // and EXCLUDES_DECLARED below keeps the negation rule from reading "not declared" as "not observed".
+                    "真的有流量的呼叫有哪些？宣告的不算", "實際跑起來看到誰打了誰？只要真的發生過的",
+                    "which edges did Istio actually observe?", "what was seen at runtime?", "which calls have runtime evidence?", "which calls have a runtime observation?", "list the observed edges", "which dependencies were confirmed by real traffic?",
+                    "which calls actually carried traffic, not just the declared ones?", "what did the mesh really see during the run, declared edges aside?"),
             new Intent("db-users", 0, List.of("db-users"), false,
                     "哪些服務有用到資料庫？", "誰會連資料庫？", "資料庫的依賴有哪些？", "哪些服務會寫入 DB？", "資料層的邊有哪些？",
                     "which services use a database?", "who talks to the db?", "what are the datastore dependencies?", "which services persist data?"),
@@ -186,9 +197,30 @@ public final class SemanticRouter {
             "把 X 到 Y 的線拿掉", "圖上 X → Y 那條線是錯的，刪掉", "X 其實沒有呼叫 Y，把那條線刪掉",
             "remove the edge from X to Y", "X does not call Y, delete that edge", "the line X -> Y is wrong, take it off the graph");
 
+    /**
+     * Requests about the report text that no graph query answers (translate it, shorten it, turn it
+     * into an email). Not an intent either: like {@link #EDIT_EXAMPLES} they only veto, so the
+     * message goes to the planner, which returns an empty plan for them. Added 2026-12-08 after the
+     * hard hold-out's "這份報告幫我翻成英文丟給外國同事" routed to about-report at 0.55.
+     */
+    public static final List<String> OFF_TOPIC_EXAMPLES = List.of(
+            "這份報告幫我翻成英文", "把報告翻譯成英文", "幫我把報告縮短成三行", "把這份報告整理成 email 寄給主管", "報告幫我改寫成白話一點",
+            "translate the report into English", "shorten this report for me", "turn the report into an email", "rewrite the report in plain English", "summarize the report in three lines");
+
     /** "沒觀測到" sits next to "觀測到"; the one word decides which intent is meant. */
     private static final Pattern NEGATION = Pattern.compile(
             "沒|未|不曾|從未|never|not\\b|n't|without|no traffic|no runtime", Pattern.CASE_INSENSITIVE);
+    /**
+     * The negation lands on "declared", not on "observed": "宣告的不算", "not the declared ones".
+     * Such a question asks for the observed calls and names the declared ones only to exclude them.
+     */
+    static final Pattern EXCLUDES_DECLARED = Pattern.compile(
+            "(不要|不算|不是|不含|不包括|不計|扣掉|排除|跳過)\\s*(只是|只有|那些)?\\s*(宣告|寫在|設定檔)"
+            + "|宣告(的|過的|了的)?\\s*(不算|不要|不用|除外|不計|跳過|先不管)"
+            + "|not (just |only |merely )?(the |those )?declared"
+            + "|declared (ones |edges |deps |dependencies |calls )?(do(es)?n'?t|do not) count"
+            + "|(excluding|minus|ignore|ignoring|skip|without|aside from|rather than|instead of) (just |only )?(the |those )?declared"
+            + "|declared (edges |ones )?aside", Pattern.CASE_INSENSITIVE);
 
     /** "who calls X", "誰依賴 X": the named node is the target. */
     private static final Pattern UPSTREAM = Pattern.compile(
@@ -240,6 +272,7 @@ public final class SemanticRouter {
         if (exampleVectors != null) return true;
         List<String> texts = new ArrayList<>(exampleText);
         texts.addAll(EDIT_EXAMPLES);
+        texts.addAll(OFF_TOPIC_EXAMPLES);
         List<double[]> vectors = embedder == null ? null : embedder.embed(texts);
         if (vectors == null || vectors.size() != texts.size()) return false;
         editVectors = new ArrayList<>(vectors.subList(exampleText.size(), texts.size()));
@@ -350,7 +383,7 @@ public final class SemanticRouter {
         return out;
     }
 
-    /** The best cosine to an edit phrasing; negative infinity when nothing is indexed. */
+    /** The best cosine to an edit or off-topic phrasing; negative infinity when nothing is indexed. */
     double editScore(double[] questionVector) {
         if (questionVector == null || !ensureIndexed()) return Double.NEGATIVE_INFINITY;
         double best = Double.NEGATIVE_INFINITY;
@@ -385,9 +418,15 @@ public final class SemanticRouter {
         }
 
         // Two rules for the function words embeddings underweight.
-        // 1. A negated "observed" is "not observed".
-        if ("observed-edges".equals(best) && question != null && NEGATION.matcher(question).find()) {
-            best = "uncovered";
+        // 1. A negated "observed" is "not observed" — unless the negation is aimed at "declared"
+        //    ("not the declared ones"), which asks for the observed calls and excludes the rest.
+        if (question != null) {
+            boolean excludesDeclared = EXCLUDES_DECLARED.matcher(question).find();
+            if ("observed-edges".equals(best) && !excludesDeclared && NEGATION.matcher(question).find()) {
+                best = "uncovered";
+            } else if ("uncovered".equals(best) && excludesDeclared) {
+                best = "observed-edges";
+            }
         }
         // 2. Direction: "誰依賴 X" and "X 依賴誰" differ only in word order, and the
         //    vectors do not reliably tell them apart. The question form does.

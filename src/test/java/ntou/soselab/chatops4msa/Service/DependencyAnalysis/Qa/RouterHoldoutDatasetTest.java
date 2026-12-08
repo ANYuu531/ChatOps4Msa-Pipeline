@@ -110,12 +110,29 @@ public class RouterHoldoutDatasetTest {
      */
     @Test
     void theHardHoldoutIsWellFormedAndRepeatsNothing() throws Exception {
+        checkHardSet(CalibrationSupport.HARD_HOLDOUT_RESOURCE,
+                List.of(CalibrationSupport.HOLDOUT_RESOURCE, CalibrationSupport.FRESH_HOLDOUT_RESOURCE));
+    }
+
+    /**
+     * The second hard batch (2026-12-08), written by another agent under the same brief after the
+     * router was fixed on the first batch's four confident-wrong routes; must also not repeat the first.
+     */
+    @Test
+    void theSecondHardHoldoutIsWellFormedAndRepeatsNothing() throws Exception {
+        checkHardSet(CalibrationSupport.HARD2_HOLDOUT_RESOURCE,
+                List.of(CalibrationSupport.HOLDOUT_RESOURCE, CalibrationSupport.FRESH_HOLDOUT_RESOURCE, CalibrationSupport.HARD_HOLDOUT_RESOURCE));
+    }
+
+    private static void checkHardSet(String resource, List<String> earlierResources) throws Exception {
         List<String> known = new ArrayList<>();
         for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
+        known.addAll(SemanticRouter.EDIT_EXAMPLES);
+        known.addAll(SemanticRouter.OFF_TOPIC_EXAMPLES);
         known.addAll(earlierCalibrationSentences());
-        List<HoldoutRow> old = CalibrationSupport.loadHoldout(CalibrationSupport.HOLDOUT_RESOURCE);
-        old.addAll(CalibrationSupport.loadHoldout(CalibrationSupport.FRESH_HOLDOUT_RESOURCE));
-        List<HoldoutRow> hard = CalibrationSupport.loadHoldout(CalibrationSupport.HARD_HOLDOUT_RESOURCE);
+        List<HoldoutRow> old = new ArrayList<>();
+        for (String r : earlierResources) old.addAll(CalibrationSupport.loadHoldout(r));
+        List<HoldoutRow> hard = CalibrationSupport.loadHoldout(resource);
         assertEquals(90, hard.size());
         List<String> problems = new ArrayList<>();
         Set<String> seen = new HashSet<>();

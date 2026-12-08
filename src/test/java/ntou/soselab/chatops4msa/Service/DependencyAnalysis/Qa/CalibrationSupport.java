@@ -106,11 +106,20 @@ final class CalibrationSupport {
      */
     static final String HARD_HOLDOUT_RESOURCE = "/qa/router-holdout-hard.tsv";
 
-    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard one of the others. */
+    /**
+     * The second hard batch (2026-12-08), written the same way by another agent after the router's
+     * observed-edges examples, the negation rule and the off-topic veto were fixed on the first batch's
+     * four confident-wrong routes; about a third are contrast questions that name the excluded
+     * neighbour. Run an experiment on them with -Dqa.holdout=hard2.
+     */
+    static final String HARD2_HOLDOUT_RESOURCE = "/qa/router-holdout-hard2.tsv";
+
+    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard|hard2 one of the others. */
     static String holdoutResource() {
         String which = System.getProperty("qa.holdout", "");
         if ("fresh".equals(which)) return FRESH_HOLDOUT_RESOURCE;
         if ("hard".equals(which)) return HARD_HOLDOUT_RESOURCE;
+        if ("hard2".equals(which)) return HARD2_HOLDOUT_RESOURCE;
         return HOLDOUT_RESOURCE;
     }
 
