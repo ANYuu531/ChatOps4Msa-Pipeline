@@ -134,11 +134,24 @@ public class GraphQueryPlanner {
                 queries = GraphQuery.parse(llmService.callAPIFromOutside(messages), graph);
             }
             if (queries.size() > MAX_QUERIES) queries = new ArrayList<>(queries.subList(0, MAX_QUERIES));
+            queries = orient(queries, graph, question);
             return queries; // the caller logs the plan together with its source (rules|llm)
         } catch (Exception e) {
             System.out.println("[WARNING] graph query planning skipped: " + e.getMessage());
             return List.of();
         }
+    }
+
+    /**
+     * The plan with its one-service queries turned to the direction and scope the question's words
+     * give ({@link DirectionScope}, 2026-12-08: the planner chose dependents-of for "who transitively
+     * depends on X, all the way up" and for "X 直接連到的下一層服務").
+     */
+    public static List<GraphQuery> orient(List<GraphQuery> queries, DependencyGraph graph, String question) {
+        List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
+        List<GraphQuery> out = DirectionScope.orient(queries, DirectionScope.read(question, mentioned), mentioned);
+        if (!out.equals(queries)) System.out.println("[DEBUG] planner plan oriented: " + queries + " -> " + out);
+        return out;
     }
 
     /** The template with the catalogue and this graph's node ids filled in. */

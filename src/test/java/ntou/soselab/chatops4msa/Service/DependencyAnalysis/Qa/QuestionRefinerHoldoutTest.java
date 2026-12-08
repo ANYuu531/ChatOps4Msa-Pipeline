@@ -71,6 +71,8 @@ public class QuestionRefinerHoldoutTest {
         Map<String, Double> rewriteScores;
         double rewriteEditScore = Double.NEGATIVE_INFINITY;
         List<GraphQuery> plan;
+        /** The plan as the model wrote it, before {@link GraphQueryPlanner#orient}. */
+        List<GraphQuery> rawPlan;
         String planError = "";
 
         Row(HoldoutRow row, List<DependencyGraph.Node> mentioned) {
@@ -108,6 +110,7 @@ public class QuestionRefinerHoldoutTest {
             // depends on the thresholds), then a confident route to the intent the model named.
             return d != null && QuestionRefiner.sameLanguage(row.question, refined.rewrite)
                     && d.confident && d.intent.equals(refined.proposedIntent)
+                    && !DirectionScope.contradicts(d.intent, DirectionScope.read(row.question, mentioned))
                     && (!judge() || Boolean.TRUE.equals(refined.same));
         }
 
@@ -119,6 +122,12 @@ public class QuestionRefinerHoldoutTest {
             if (plan.isEmpty()) return expectsNone() ? "correct" : "none";
             for (GraphQuery q : plan) if (correct(intentOfOp(q.op))) return "correct";
             return "wrong";
+        }
+
+        String rawPlannerIntents() {
+            Set<String> s = new LinkedHashSet<>();
+            if (rawPlan != null) for (GraphQuery q : rawPlan) s.add(intentOfOp(q.op));
+            return String.join("|", s);
         }
 
         String plannerIntents() {
@@ -230,9 +239,12 @@ public class QuestionRefinerHoldoutTest {
             if (answer == null) row.planError = "no answer";
             else {
                 try {
-                    row.plan = GraphQuery.parse(answer, graph);
+                    row.rawPlan = GraphQuery.parse(answer, graph);
+                    // As production: GraphQueryPlanner.plan turns the plan to the question's direction and scope.
+                    row.plan = GraphQueryPlanner.orient(row.rawPlan, graph, r.question);
                 } catch (Exception e) {
                     row.plan = List.of();
+                    row.rawPlan = List.of();
                     row.planError = "unparseable";
                 }
             }
@@ -254,7 +266,7 @@ public class QuestionRefinerHoldoutTest {
         StringBuilder sb = new StringBuilder(CalibrationSupport.csvRow("project", "lang", "has_node", "expected", "question",
                 "router_intent", "router_score", "router_runner_up", "router_confident",
                 "refinable", "shortlist", "model_intent", "rewrite", "rewrite_route", "judge", "rewrite_outcome", "pick_outcome",
-                "planner_intents", "planner_outcome", "pipeline_outcome", "note"));
+                "planner_intents", "planner_outcome", "pipeline_outcome", "note", "planner_raw_intents", "direction_scope"));
         for (Row r : rows) {
             SemanticRouter.Decision d = r.route(cur.t, cur.m, cur.h);
             boolean deferred = !d.confident;
@@ -268,7 +280,8 @@ public class QuestionRefinerHoldoutTest {
                     r.refined == null || r.refined.same == null ? "" : (r.refined.same ? "same" : "drifts"),
                     deferred ? r.rewriteOutcome(cur.t, cur.m, cur.h) : "", deferred ? r.pickOutcome() : "",
                     r.plannerIntents(), r.plannerOutcome() + (r.planError.isEmpty() ? "" : " (" + r.planError + ")"),
-                    deferred ? r.pipelineOutcome(cur.t, cur.m, cur.h) : "", r.row.note));
+                    deferred ? r.pipelineOutcome(cur.t, cur.m, cur.h) : "", r.row.note,
+                    r.rawPlannerIntents(), DirectionScope.read(r.row.question, r.mentioned).toString()));
         }
         Files.writeString(CalibrationSupport.OUT_DIR.resolve("refine-per-question.csv"), sb.toString());
     }

@@ -1,0 +1,119 @@
+# Fresh blind templates probing direction (caller vs callee) and scope (one hop vs transitive); written blind on 2026-12-08 without seeing the classifier's examples, rules, or earlier test sets.
+# DIR rows come in pairs sharing a group id (only the direction or the scope flips); MFT rows are single templates; {X}/{Y} are service-name placeholders.
+id	capability	test	group	lang	expected	template
+f001	direction	DIR	d001	zh	dependents-of	{X} 被哪些服務直接依賴
+f002	direction	DIR	d001	zh	dependencies-of	{X} 直接依賴了哪些服務
+f003	direction	DIR	d002	zh	dependents-of	直接依賴 {X} 的服務有哪幾個
+f004	direction	DIR	d002	zh	dependencies-of	{X} 直接依賴的服務有哪幾個
+f005	direction	DIR	d003	zh	dependencies-of	{X} 會去呼叫誰
+f006	direction	DIR	d003	zh	dependents-of	誰會去呼叫 {X}
+f007	direction	DIR	d004	zh	dependencies-of	{X} 平常都在打哪些服務？
+f008	direction	DIR	d004	zh	dependents-of	平常都是哪些服務在打 {X}？
+f009	direction	DIR	d005	zh	dependencies-of	{X} 呼叫誰，不是誰呼叫 {X}
+f010	direction	DIR	d005	zh	dependents-of	誰呼叫 {X}，不是 {X} 呼叫誰
+f011	direction	DIR	d006	zh	dependencies-of	{X} 直接靠哪幾個服務
+f012	direction	DIR	d006	zh	dependents-of	哪幾個服務直接靠 {X}
+f013	direction	DIR	d007	zh	dependencies-of	被 {X} 用到的服務有哪些
+f014	direction	DIR	d007	zh	dependents-of	用到 {X} 的服務有哪些
+f015	direction	DIR	d008	zh	dependencies-of	{X} 往外連到哪幾個服務
+f016	direction	DIR	d008	zh	dependents-of	哪幾個服務往 {X} 連過來
+f017	direction	DIR	d009	en	dependencies-of	who is {X} calling?
+f018	direction	DIR	d009	en	dependents-of	who is calling {X}?
+f019	direction	DIR	d010	en	dependents-of	list the direct callers of {X}
+f020	direction	DIR	d010	en	dependencies-of	list the direct callees of {X}
+f021	direction	DIR	d011	en	dependencies-of	what does {X} talk to directly
+f022	direction	DIR	d011	en	dependents-of	what talks to {X} directly
+f023	direction	DIR	d012	en	dependencies-of	show {X}'s outbound dependencies, one hop only
+f024	direction	DIR	d012	en	dependents-of	show {X}'s inbound dependencies, one hop only
+f025	direction	DIR	d013	en	dependencies-of	which services does {X} rely on directly
+f026	direction	DIR	d013	en	dependents-of	which services rely on {X} directly
+f027	direction	DIR	d014	mixed	dependencies-of	{X} 的 fan-out 是哪些 svc
+f028	direction	DIR	d014	mixed	dependents-of	{X} 的 fan-in 是哪些 svc
+f029	direction	DIR	d015	mixed	dependencies-of	{X} 會 call 哪些 service
+f030	direction	DIR	d015	mixed	dependents-of	哪些 service 會 call {X}
+f031	direction	DIR	d016	mixed	dependents-of	{X} 的 callers 列一下，只要直接的
+f032	direction	DIR	d016	mixed	dependencies-of	{X} 的 callees 列一下，只要直接的
+f033	direction	DIR	d017	mixed	dependents-of	誰在 consume {X} 的 API
+f034	direction	DIR	d017	mixed	dependencies-of	{X} 在 consume 誰的 API
+f035	direction	DIR	d018	mixed	dependencies-of	{X} 這支的 deps 有哪些
+f036	direction	DIR	d018	mixed	dependents-of	有哪些 svc 把 {X} 當 deps
+f037	scope	DIR	d019	zh	dependents-of	直接呼叫 {X} 的服務有哪些
+f038	scope	DIR	d019	zh	impact-of	直接或間接呼叫 {X} 的服務全部有哪些
+f039	scope	DIR	d020	zh	dependents-of	{X} 掛掉的話，第一層直接受影響的是哪幾個
+f040	scope	DIR	d020	zh	impact-of	{X} 掛掉的話，連帶受影響的全部是哪幾個
+f041	scope	DIR	d021	zh	dependents-of	哪些服務依賴 {X}？直接的就好，不用整條鏈
+f042	scope	DIR	d021	zh	impact-of	哪些服務依賴 {X}？整條鏈都要，不是只有直接的
+f043	scope	DIR	d022	zh	dependents-of	往上一層看，誰在用 {X}
+f044	scope	DIR	d022	zh	impact-of	往上一路追到底，誰在用 {X}
+f045	scope	DIR	d023	en	dependents-of	who calls {X} directly?
+f046	scope	DIR	d023	en	impact-of	who calls {X}, directly or indirectly?
+f047	scope	DIR	d024	en	dependents-of	if I change {X}'s API, which services call it directly, first hop only
+f048	scope	DIR	d024	en	impact-of	if I change {X}'s API, which services get hit, not just the direct ones
+f049	scope	DIR	d025	en	dependents-of	who depends on {X} one level up
+f050	scope	DIR	d025	en	impact-of	who depends on {X} all the way up the chain
+f051	scope	DIR	d026	mixed	dependents-of	{X} 的 direct callers 有誰
+f052	scope	DIR	d026	mixed	impact-of	{X} 的所有 transitive callers 有誰
+f053	scope	DIR	d027	mixed	dependents-of	{X} 如果 down 掉，第一層會壞的是哪些 svc（只看直接打它的）
+f054	scope	DIR	d027	mixed	impact-of	{X} 如果 down 掉，會連鎖壞掉的是哪些 svc（間接打它的也算）
+f055	scope	DIR	d028	zh	dependencies-of	{X} 直接依賴的服務列出來
+f056	scope	DIR	d028	zh	startup-needs	{X} 直接跟間接依賴的服務全部列出來
+f057	scope	DIR	d029	zh	dependencies-of	{X} 底下用到的服務，只看一層
+f058	scope	DIR	d029	zh	startup-needs	{X} 底下用到的服務，一路展開到底
+f059	scope	DIR	d030	zh	dependencies-of	{X} 會呼叫的服務，不用展開
+f060	scope	DIR	d030	zh	startup-needs	{X} 會呼叫的服務，連它們再呼叫的也要算
+f061	scope	DIR	d031	zh	dependencies-of	{X} 靠的是誰？只算它自己直接靠的
+f062	scope	DIR	d031	zh	startup-needs	{X} 靠的是誰？它靠的服務再靠的也要算
+f063	scope	DIR	d032	en	dependencies-of	what does {X} call directly?
+f064	scope	DIR	d032	en	startup-needs	what does {X} end up calling, directly or through other services?
+f065	scope	DIR	d033	en	dependencies-of	list {X}'s immediate dependencies
+f066	scope	DIR	d033	en	startup-needs	list {X}'s full dependency tree
+f067	scope	DIR	d034	en	dependencies-of	which services must be up for {X} to work, just its own direct ones
+f068	scope	DIR	d034	en	startup-needs	which services must be up for {X} to work, including what those services need
+f069	scope	DIR	d035	mixed	dependencies-of	{X} 的 direct deps 有哪些
+f070	scope	DIR	d035	mixed	startup-needs	{X} 的 transitive deps 全部有哪些
+f071	scope	DIR	d036	mixed	dependencies-of	{X} 一跳 call 出去，會 hit 到哪些 svc
+f072	scope	DIR	d036	mixed	startup-needs	{X} 一路 call 下去，會 hit 到哪些 svc
+f073	direction-scope	MFT	-	zh	dependencies-of	{X} 打出去的那些，只要第一層，不要算間接的
+f074	direction-scope	MFT	-	zh	dependencies-of	不是問誰找 {X}，是 {X} 自己會去找誰？直接的就好
+f075	direction-scope	MFT	-	en	dependencies-of	skip the indirect ones: what does {X} hit directly, not who hits it
+f076	direction-scope	MFT	-	mixed	dependencies-of	{X} 自己 call 的 svc 就好，被 call 的不用，也不用展開
+f077	direction-scope	MFT	-	zh	dependencies-of	{X} 用了誰（是它用別人喔），只看一層
+f078	direction-scope	MFT	-	en	dependencies-of	not the full tree and not the callers, just the services {X} itself depends on
+f079	direction-scope	MFT	-	zh	dependents-of	誰在依賴 {X}？不是 {X} 依賴誰，而且不要算間接的
+f080	direction-scope	MFT	-	zh	dependents-of	有直接打到 {X} 的服務嗎？有的話是哪些，間接的先不用
+f081	direction-scope	MFT	-	en	dependents-of	who's directly hitting {X}? I don't need what {X} calls
+f082	direction-scope	MFT	-	mixed	dependents-of	inbound only, one hop：哪些 svc 會打到 {X}
+f083	direction-scope	MFT	-	mixed	dependents-of	{X} 的 caller 有誰，不用往上展開
+f084	direction-scope	MFT	-	zh	dependents-of	被 {X} 呼叫的不用列，我要的是直接呼叫 {X} 的
+f085	direction-scope	MFT	-	zh	impact-of	{X} 改了 schema，所有會被波及的服務，不是只有直接呼叫它的
+f086	direction-scope	MFT	-	zh	impact-of	不是問 {X} 需要誰，是 {X} 出事時一路往回被拖累的有誰
+f087	direction-scope	MFT	-	en	impact-of	if {X} goes down, who breaks? not just the direct callers, everyone up the chain
+f088	direction-scope	MFT	-	en	impact-of	everything that transitively depends on {X} (not what {X} depends on)
+f089	direction-scope	MFT	-	mixed	impact-of	{X} 的 blast radius，間接的 caller 也要算進去
+f090	direction-scope	MFT	-	zh	impact-of	要下線 {X} 的話，哪些服務會直接或間接受到牽連
+f091	direction-scope	MFT	-	zh	startup-needs	{X} 要起得來，底下全部要先有誰？間接的也算，不是問誰用它
+f092	direction-scope	MFT	-	zh	startup-needs	不要只給我直接依賴，{X} 整串依賴下去都列出來
+f093	direction-scope	MFT	-	en	startup-needs	give me everything {X} needs, recursively, not the services that need {X}
+f094	direction-scope	MFT	-	en	startup-needs	before booting {X}, what has to be up? include dependencies of dependencies
+f095	direction-scope	MFT	-	mixed	startup-needs	{X} 的 deps 全展開，transitive 的也要
+f096	direction-scope	MFT	-	mixed	startup-needs	想在 local 起 {X}，要先把哪些 svc 一路都拉起來
+f097	near-miss	MFT	-	zh	path	{X} 會不會呼叫 {Y}
+f098	near-miss	MFT	-	zh	subgraph	幫我把 {X} 周圍的上下游畫出來
+f099	near-miss	MFT	-	zh	db-users	哪幾個服務有在讀寫資料庫
+f100	near-miss	MFT	-	zh	deploy-order	整套系統要先部署誰、再部署誰
+f101	near-miss	MFT	-	zh	none	寫一條 NetworkPolicy，把呼叫 {X} 的服務都擋掉
+f102	near-miss	MFT	-	zh	path	{X} 到 {Y} 中間會經過哪些服務
+f103	near-miss	MFT	-	zh	none	把直接依賴 {X} 的那幾個服務重啟一下
+f104	near-miss	MFT	-	zh	subgraph	把 {X} 前後的呼叫關係畫成圖給我看
+f105	near-miss	MFT	-	zh	deploy-order	整個系統從最底層開始，啟動順序要怎麼排
+f106	near-miss	MFT	-	en	path	is there any call chain from {X} down to {Y}?
+f107	near-miss	MFT	-	en	subgraph	draw the neighborhood around {X}, callers and callees
+f108	near-miss	MFT	-	en	db-users	which services talk to a database?
+f109	near-miss	MFT	-	en	none	scale up everything that depends on {X}
+f110	near-miss	MFT	-	en	deploy-order	what order should I bring the whole stack up in, dependencies first?
+f111	near-miss	MFT	-	en	none	write a Helm values file for {X} and all of its dependencies
+f112	near-miss	MFT	-	mixed	path	{X} 有沒有直接 call {Y}
+f113	near-miss	MFT	-	mixed	none	幫我 restart {X} 的 upstream
+f114	near-miss	MFT	-	mixed	db-users	哪些 svc 有用到 DB
+f115	near-miss	MFT	-	mixed	deploy-order	整個 cluster 的 deploy 順序，先起 deps 再起 caller
+f116	near-miss	MFT	-	mixed	subgraph	把 {X} 的 caller 跟 callee 畫成一張 graph

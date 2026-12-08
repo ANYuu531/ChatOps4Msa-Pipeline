@@ -205,6 +205,10 @@ public final class QuestionRefiner {
         SemanticRouter.Decision d = router.routeQuestion(p.rewrite, v.get(0), mentioned);
         if (!d.confident) return new Result(shortlist, p.intent, p.rewrite, d, false, "rewrite routes unsure");
         if (!d.intent.equals(p.intent)) return new Result(shortlist, p.intent, p.rewrite, d, false, "rewrite routes to another intent");
+        // The direction and scope the question's own words give (2026-12-08): the same-meaning judge let
+        // "直接間接依賴 X…一路往上" become one hop and "X 底下接了哪些" turn around.
+        if (DirectionScope.contradicts(d.intent, DirectionScope.read(question, mentioned)))
+            return new Result(shortlist, p.intent, p.rewrite, d, false, "rewrite changes direction or scope");
         if (!judge) return new Result(shortlist, p.intent, p.rewrite, d, true, "");
         // Routing cleanly to the intent the model named only says the rewording is a good example of
         // that intent — not that it is still the user's question (11/19: "what is missing from the

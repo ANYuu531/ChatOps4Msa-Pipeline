@@ -1,0 +1,120 @@
+package ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa;
+
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The direction-and-scope reading ({@link DirectionScope}). The cases are the router's own examples
+ * (which must never be turned away from their intent) and the 2026-12-08 capability-test failures,
+ * the development set the rules were written on. The fresh templates written blind afterwards
+ * (docs/experiments/2026-12-08-direction-scope) are the test, run on machine B — not here.
+ */
+public class DirectionScopeTest {
+
+    private static String orientMasked(String intent, String masked) {
+        return DirectionScope.orient(intent, DirectionScope.readMasked(masked));
+    }
+
+    /** No example of the four one-service intents reads as another of them. */
+    @Test
+    void theRoutersOwnExamplesKeepTheirIntent() {
+        List<String> turned = new ArrayList<>();
+        for (SemanticRouter.Intent intent : SemanticRouter.INTENTS) {
+            if (!DirectionScope.FAMILY.contains(intent.name)) continue;
+            for (String example : intent.examples) {
+                String got = orientMasked(intent.name, example);
+                if (!got.equals(intent.name)) turned.add(intent.name + " -> " + got + " | " + example + " | " + DirectionScope.readMasked(example));
+            }
+        }
+        assertTrue(turned.isEmpty(), String.join("\n", turned));
+    }
+
+    private static void reads(String masked, String expected) {
+        // From each wrong neighbour the reading must lead to the expected intent.
+        for (String from : DirectionScope.FAMILY) {
+            String got = orientMasked(from, masked);
+            if (DirectionScope.scopeOf(from) == DirectionScope.scopeOf(expected) || DirectionScope.readMasked(masked).scope != DirectionScope.Scope.UNKNOWN)
+                assertEquals(expected, got, from + " | " + masked + " | " + DirectionScope.readMasked(masked));
+        }
+    }
+
+    @Test
+    void directionFromWhereTheServiceStands() {
+        reads("X 被哪些服務直接依賴", "dependents-of");
+        reads("who is X calling", "dependencies-of");
+        reads("who is calling X", "dependents-of");
+        reads("直接依賴 X 的服務有哪些", "dependents-of");
+        reads("X 平常是被誰呼叫的", "dependents-of");
+        reads("which svcs is X being called by", "dependents-of");
+        reads("欸 X 底下接了哪些 service", "dependencies-of");
+        reads("哪些 service 會 call 到 X", "dependents-of");
+        reads("X talks to which services directly", "dependencies-of");
+        reads("哪些服務是直接靠 X 在跑的", "dependents-of");
+        reads("X 直接會去打誰", "dependencies-of");
+        reads("誰直接會來打 X", "dependents-of");
+        reads("what does X reach out to", "dependencies-of");
+        reads("what reaches out to X", "dependents-of");
+        reads("X 的 downstream 有哪些 svc", "dependencies-of");
+        reads("X 的 upstream 有哪些 svc", "dependents-of");
+        reads("被 X 呼叫的服務有哪些", "dependencies-of");
+    }
+
+    @Test
+    void theExcludedSideDoesNotCount() {
+        reads("who does X call, not who calls X", "dependencies-of");
+        reads("who calls X, not who X calls", "dependents-of");
+        reads("X 直接依賴誰就好，不用展開整條啟動鏈", "dependencies-of");
+        reads("who depends on X, direct callers only, skip the indirect chain", "dependents-of");
+        reads("who depends on X across the whole chain, not just the direct callers", "impact-of");
+    }
+
+    @Test
+    void scopeOneHopOrTheWholeChain() {
+        reads("直接間接依賴 X 的服務，一路往上全部列出來", "impact-of");
+        reads("who transitively depends on X, all the way up", "impact-of");
+        reads("X 直接連到的下一層服務", "dependencies-of");
+        reads("X 一路往下、整條鏈要先起來的服務", "startup-needs");
+        reads("what does X need running first, transitively, all the way down", "startup-needs");
+        reads("X 掛掉的話第一層 caller 是誰", "dependents-of");
+        reads("X 掛掉的話連鎖會拖垮哪些 service", "impact-of");
+        reads("list X's one-hop deps", "dependencies-of");
+        reads("list every dep X needs before it can boot, indirect ones too", "startup-needs");
+        reads("只看一跳，誰依賴 X", "dependents-of");
+        reads("整條鏈看下來，X 壞掉會波及誰", "impact-of");
+        reads("X 的 direct deps 就好", "dependencies-of");
+        reads("if i change X, which services call it directly", "dependents-of");
+        reads("if i change X, what's the full blast radius including indirect callers", "impact-of");
+    }
+
+    @Test
+    void silentWhenTheWordsDoNotDecide() {
+        assertTrue(DirectionScope.readMasked("直接告訴我 X 的狀況").silent(), DirectionScope.readMasked("直接告訴我 X 的狀況").toString());
+        assertEquals(DirectionScope.Direction.UNKNOWN, DirectionScope.readMasked("X 的上下游有哪些").direction);
+        assertEquals(DirectionScope.Direction.UNKNOWN, DirectionScope.readMasked("誰呼叫 X、X 又呼叫誰").direction);
+        // Two services named: not one service's neighbours.
+        DependencyGraph g = new DependencyGraph("ns");
+        g.addNode("frontend", DependencyGraph.KIND_SERVICE);
+        g.addNode("userservice", DependencyGraph.KIND_SERVICE);
+        String q = "frontend 會不會呼叫 userservice";
+        assertTrue(DirectionScope.read(q, GraphGrounding.mentionedNodes(q, g)).silent());
+        // Outside the four intents nothing moves.
+        assertEquals("path", DirectionScope.orient("path", DirectionScope.readMasked("X 被誰呼叫")));
+    }
+
+    @Test
+    void aPlanIsTurnedOnlyOnTheNamedService() {
+        DependencyGraph g = new DependencyGraph("ns");
+        g.addNode("frontend", DependencyGraph.KIND_SERVICE);
+        g.addNode("userservice", DependencyGraph.KIND_SERVICE);
+        String q = "who transitively depends on userservice, all the way up";
+        List<GraphQuery> plan = List.of(new GraphQuery("dependents-of", List.of("userservice")), new GraphQuery("uncovered", List.of()));
+        List<GraphQuery> out = GraphQueryPlanner.orient(plan, g, q);
+        assertEquals("[impact-of(userservice), uncovered()]", out.toString());
+    }
+}

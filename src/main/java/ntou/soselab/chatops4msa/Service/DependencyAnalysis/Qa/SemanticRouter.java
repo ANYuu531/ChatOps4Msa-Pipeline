@@ -445,6 +445,13 @@ public final class SemanticRouter {
             if (UPSTREAM.matcher(q).find()) best = "dependents-of";
             else if (DOWNSTREAM.matcher(q).find()) best = "dependencies-of";
         }
+        // 3. Direction and scope read from the words (2026-12-08, after the capability tests): within
+        //    the four one-service intents, each axis the question decides overrides the vector's choice
+        //    ("X 被哪些服務直接依賴", "who is X calling", "直接間接依賴 X…一路往上"). Rule 2 stays as the
+        //    fallback for the direction when the reading is silent on it.
+        if (question != null && DirectionScope.FAMILY.contains(best)) {
+            best = DirectionScope.orient(best, DirectionScope.read(question, mentioned));
+        }
 
         boolean confident = bestScore >= high || (bestScore >= threshold && bestScore - secondScore >= margin);
         Intent intent = byName(best);
