@@ -35,6 +35,33 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  */
 public class DirectionScopeReplayTest {
 
+    /**
+     * {@code -Dqa.direction.readings=parallel} (2026-12-10): the reading of every sentence of a hold-out, one TSV
+     * row each, for scoring outside (docs/experiments/2026-12-10-language/score_readings.py). Reading only, no
+     * rule changes: on a test set this is the measurement, run once the rules are frozen.
+     */
+    @Test
+    void readings() throws Exception {
+        String which = System.getProperty("qa.direction.readings", "");
+        assumeTrue(!which.isBlank(), "set -Dqa.direction.readings=parallel");
+        Map<String, String> res = Map.of("parallel", CalibrationSupport.PARALLEL_RESOURCE, "direction", CalibrationSupport.DIRECTION_RESOURCE,
+                "capability", CalibrationSupport.CAPABILITY_RESOURCE);
+        String resource = res.get(which.trim());
+        if (resource == null) throw new IllegalArgumentException("unknown set: " + which);
+        StringBuilder sb = new StringBuilder("project\texpected\tmentions\tdirection\tscope\twhy\tquestion\tnote\n");
+        for (CalibrationSupport.HoldoutRow r : CalibrationSupport.loadHoldout(resource)) {
+            DependencyGraph g = CalibrationSupport.projectGraph(r.project);
+            List<DependencyGraph.Node> m = GraphGrounding.mentionedNodes(r.question, g);
+            DirectionScope.Reading reading = DirectionScope.read(r.question, m);
+            sb.append(String.join("\t", r.project, String.join("|", r.expected), String.valueOf(m.size()),
+                    reading.direction.name(), reading.scope.name(), reading.why, r.question, r.note)).append('\n');
+        }
+        Files.createDirectories(CalibrationSupport.OUT_DIR);
+        Path out = CalibrationSupport.OUT_DIR.resolve("direction-readings-" + which.trim() + ".tsv");
+        Files.writeString(out, sb.toString());
+        System.out.println("wrote " + out);
+    }
+
     @Test
     void diagnose() throws Exception {
         String which = System.getProperty("qa.direction.diagnose", "");

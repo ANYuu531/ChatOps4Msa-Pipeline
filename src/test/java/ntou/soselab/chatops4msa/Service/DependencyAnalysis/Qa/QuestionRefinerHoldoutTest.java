@@ -207,7 +207,9 @@ public class QuestionRefinerHoldoutTest {
         GraphQueryPlanner plannerPrompt = new GraphQueryPlanner(null);
 
         List<Row> rows = new ArrayList<>();
-        for (HoldoutRow r : CalibrationSupport.loadHoldout()) {
+        String translateTo = System.getProperty("qa.translate", "");
+        for (HoldoutRow source : CalibrationSupport.loadHoldout()) {
+            HoldoutRow r = translated(source, translateTo, chat);
             DependencyGraph graph = CalibrationSupport.projectGraph(r.project);
             Row row = new Row(r, GraphGrounding.mentionedNodes(r.question, graph));
             List<double[]> raw = embeddings.embed(List.of(r.question));
@@ -298,6 +300,30 @@ public class QuestionRefinerHoldoutTest {
     }
 
     /** -Dqa.refiner.shortlist: how many nearest intents carry the full examples (production: QuestionRefiner.INTENTS). */
+    /**
+     * -Dqa.translate=en|fr (2026-12-10): the question is first translated by the model (cached), then routed,
+     * reworded, planned and read for direction and scope as usual — "ask in Chinese, let the system translate".
+     * A question already in the target language is kept (en: one with no Chinese characters). The original goes
+     * into the note as {@code orig=…}, so the per-question CSV pairs the two.
+     */
+    static HoldoutRow translated(HoldoutRow r, String to, QuestionRefiner.Chat chat) {
+        if (to == null || to.isBlank()) return r;
+        if ("en".equals(to) && "en".equals(CalibrationSupport.language(r.question))) return r;
+        String answer = chat.complete(translationPrompt(to), r.question);
+        assertNotNull(answer, "could not translate: " + r.question);
+        String t = answer.strip().replaceAll("^[\"“「]|[\"”」]$", "").replaceAll("\\s*\\n\\s*", " ");
+        return new HoldoutRow(r.project, t, r.expected, r.note + ";translate=" + to + ";orig=" + r.question.replace(';', ','));
+    }
+
+    static String translationPrompt(String to) {
+        String language = "fr".equals(to) ? "French" : "English";
+        return "Translate the user's message into " + language + ". The message is a question or a request to a chat bot "
+                + "about a microservice dependency graph. Keep every service name, database name and other identifier exactly "
+                + "as written (do not translate, reorder or re-spell them). Keep the meaning exactly: who calls or depends on "
+                + "whom, whether only direct neighbours or the whole chain is meant, and every negation or exclusion. "
+                + "Output only the translation, one line, nothing else.";
+    }
+
     static int shortlistWidth() {
         return Integer.parseInt(System.getProperty("qa.refiner.shortlist", String.valueOf(QuestionRefiner.INTENTS)));
     }

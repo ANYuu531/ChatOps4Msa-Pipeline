@@ -1,0 +1,729 @@
+project	expected	mentions	direction	scope	why	question	note
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	balancereader 會呼叫哪些服務？	cap=direction;item=p001;group=g01;lang=zh;inst=ba-g01-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does balancereader call?	cap=direction;item=p001;group=g01;lang=en;inst=ba-g01-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	哪些服務會呼叫 balancereader？	cap=direction;item=p002;group=g01;lang=zh;inst=ba-g01-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	which services call balancereader?	cap=direction;item=p002;group=g01;lang=en;inst=ba-g01-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ledger-db 會呼叫哪些服務？	cap=direction;item=p001;group=g01;lang=zh;inst=ba-g01-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ledger-db call?	cap=direction;item=p001;group=g01;lang=en;inst=ba-g01-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	哪些服務會呼叫 ledger-db？	cap=direction;item=p002;group=g01;lang=zh;inst=ba-g01-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	which services call ledger-db?	cap=direction;item=p002;group=g01;lang=en;inst=ba-g01-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	agent	被 contacts 呼叫的服務有哪些？	cap=direction;item=p003;group=g02;lang=zh;inst=ba-g02-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	agent	what services are called by contacts?	cap=direction;item=p003;group=g02;lang=en;inst=ba-g02-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	contacts 被哪些服務呼叫？	cap=direction;item=p004;group=g02;lang=zh;inst=ba-g02-1
+bank-of-anthos	dependents-of	1	DOWN	UNKNOWN	service is the subject	what services is contacts called by?	cap=direction;item=p004;group=g02;lang=en;inst=ba-g02-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	agent	被 balancereader 呼叫的服務有哪些？	cap=direction;item=p003;group=g02;lang=zh;inst=ba-g02-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	agent	what services are called by balancereader?	cap=direction;item=p003;group=g02;lang=en;inst=ba-g02-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	balancereader 被哪些服務呼叫？	cap=direction;item=p004;group=g02;lang=zh;inst=ba-g02-2
+bank-of-anthos	dependents-of	1	DOWN	UNKNOWN	service is the subject	what services is balancereader called by?	cap=direction;item=p004;group=g02;lang=en;inst=ba-g02-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	userservice 的呼叫者有哪些？	cap=direction;item=p005;group=g03;lang=zh;inst=ba-g03-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	who are userservice's callers?	cap=direction;item=p005;group=g03;lang=en;inst=ba-g03-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	userservice 呼叫的對象有哪些？	cap=direction;item=p006;group=g03;lang=zh;inst=ba-g03-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	down word	who are userservice's callees?	cap=direction;item=p006;group=g03;lang=en;inst=ba-g03-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	transactionhistory 的呼叫者有哪些？	cap=direction;item=p005;group=g03;lang=zh;inst=ba-g03-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	who are transactionhistory's callers?	cap=direction;item=p005;group=g03;lang=en;inst=ba-g03-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	transactionhistory 呼叫的對象有哪些？	cap=direction;item=p006;group=g03;lang=zh;inst=ba-g03-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	down word	who are transactionhistory's callees?	cap=direction;item=p006;group=g03;lang=en;inst=ba-g03-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	contacts 有去連哪些服務	cap=direction;item=p007;group=g04;lang=zh;inst=ba-g04-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	what services does contacts connect to	cap=direction;item=p007;group=g04;lang=en;inst=ba-g04-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	有哪些服務會連到 contacts	cap=direction;item=p008;group=g04;lang=zh;inst=ba-g04-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	what services connect to contacts	cap=direction;item=p008;group=g04;lang=en;inst=ba-g04-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我要的是 frontend 去呼叫誰，不是誰呼叫 frontend	cap=direction;item=p009;group=g05;lang=zh;inst=ba-g05-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	i want who frontend calls, not who calls frontend	cap=direction;item=p009;group=g05;lang=en;inst=ba-g05-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	我要的是誰呼叫 frontend，不是 frontend 去呼叫誰	cap=direction;item=p010;group=g05;lang=zh;inst=ba-g05-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	i want who calls frontend, not who frontend calls	cap=direction;item=p010;group=g05;lang=en;inst=ba-g05-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我要的是 userservice 去呼叫誰，不是誰呼叫 userservice	cap=direction;item=p009;group=g05;lang=zh;inst=ba-g05-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	i want who userservice calls, not who calls userservice	cap=direction;item=p009;group=g05;lang=en;inst=ba-g05-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	我要的是誰呼叫 userservice，不是 userservice 去呼叫誰	cap=direction;item=p010;group=g05;lang=zh;inst=ba-g05-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	i want who calls userservice, not who userservice calls	cap=direction;item=p010;group=g05;lang=en;inst=ba-g05-2
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		ledger-db 會送請求給哪些服務？	cap=direction;item=p012;group=-;lang=zh;inst=ba-p012-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ledger-db send requests to?	cap=direction;item=p012;group=-;lang=en;inst=ba-p012-1
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		accounts-db 會送請求給哪些服務？	cap=direction;item=p012;group=-;lang=zh;inst=ba-p012-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does accounts-db send requests to?	cap=direction;item=p012;group=-;lang=en;inst=ba-p012-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	accounts-db 用到了哪些其他服務？	cap=direction;item=p013;group=-;lang=zh;inst=ba-p013-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	what other services does accounts-db use?	cap=direction;item=p013;group=-;lang=en;inst=ba-p013-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	accounts-db 對外會打哪幾個服務	cap=direction;item=p014;group=-;lang=zh;inst=ba-p014-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does accounts-db hit	cap=direction;item=p014;group=-;lang=en;inst=ba-p014-1
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		transactionhistory 是哪些服務的客戶端？	cap=direction;item=p015;group=-;lang=zh;inst=ba-p015-1
+bank-of-anthos	dependencies-of	1	UP	UNKNOWN	up word	transactionhistory is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=ba-p015-1
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		accounts-db 是哪些服務的客戶端？	cap=direction;item=p015;group=-;lang=zh;inst=ba-p015-2
+bank-of-anthos	dependencies-of	1	UP	UNKNOWN	up word	accounts-db is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=ba-p015-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	agent	哪些服務是被 ledgerwriter 依賴的？	cap=direction;item=p016;group=-;lang=zh;inst=ba-p016-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	agent	which services are depended on by ledgerwriter?	cap=direction;item=p016;group=-;lang=en;inst=ba-p016-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	列出 ledger-db 會去呼叫的服務	cap=direction;item=p017;group=-;lang=zh;inst=ba-p017-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	list the services ledger-db calls	cap=direction;item=p017;group=-;lang=en;inst=ba-p017-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	列出 transactionhistory 會去呼叫的服務	cap=direction;item=p017;group=-;lang=zh;inst=ba-p017-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	list the services transactionhistory calls	cap=direction;item=p017;group=-;lang=en;inst=ba-p017-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	balancereader 使用哪些服務提供的介面？	cap=direction;item=p018;group=-;lang=zh;inst=ba-p018-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	whose APIs does balancereader consume?	cap=direction;item=p018;group=-;lang=en;inst=ba-p018-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ledger-db 使用哪些服務提供的介面？	cap=direction;item=p018;group=-;lang=zh;inst=ba-p018-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	whose APIs does ledger-db consume?	cap=direction;item=p018;group=-;lang=en;inst=ba-p018-2
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		accounts-db 會主動去找哪些服務？	cap=direction;item=p019;group=-;lang=zh;inst=ba-p019-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does accounts-db reach out to?	cap=direction;item=p019;group=-;lang=en;inst=ba-p019-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我在讀 ledger-db 的程式，想知道它會呼叫哪些服務	cap=direction;item=p020;group=-;lang=zh;inst=ba-p020-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	reading ledger-db's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=ba-p020-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我在讀 contacts 的程式，想知道它會呼叫哪些服務	cap=direction;item=p020;group=-;lang=zh;inst=ba-p020-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	reading contacts's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=ba-p020-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	誰在呼叫 contacts？	cap=direction;item=p021;group=-;lang=zh;inst=ba-p021-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	who's calling contacts?	cap=direction;item=p021;group=-;lang=en;inst=ba-p021-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	balancereader 被誰依賴？	cap=direction;item=p022;group=-;lang=zh;inst=ba-p022-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	what depends on balancereader?	cap=direction;item=p022;group=-;lang=en;inst=ba-p022-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	ledger-db 被誰依賴？	cap=direction;item=p022;group=-;lang=zh;inst=ba-p022-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	what depends on ledger-db?	cap=direction;item=p022;group=-;lang=en;inst=ba-p022-2
+bank-of-anthos	dependents-of	1	DOWN	UNKNOWN	service is the subject	有哪些服務是 transactionhistory 的使用者	cap=direction;item=p023;group=-;lang=zh;inst=ba-p023-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	which services are consumers of transactionhistory	cap=direction;item=p023;group=-;lang=en;inst=ba-p023-1
+bank-of-anthos	dependents-of	1	DOWN	UNKNOWN	service is the subject	有哪些服務是 ledger-db 的使用者	cap=direction;item=p023;group=-;lang=zh;inst=ba-p023-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	which services are consumers of ledger-db	cap=direction;item=p023;group=-;lang=en;inst=ba-p023-2
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		userservice 的客戶端有哪些？	cap=direction;item=p024;group=-;lang=zh;inst=ba-p024-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	what are the clients of userservice?	cap=direction;item=p024;group=-;lang=en;inst=ba-p024-1
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		ledgerwriter 的客戶端有哪些？	cap=direction;item=p024;group=-;lang=zh;inst=ba-p024-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	what are the clients of ledgerwriter?	cap=direction;item=p024;group=-;lang=en;inst=ba-p024-2
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		哪些服務會送請求到 contacts？	cap=direction;item=p025;group=-;lang=zh;inst=ba-p025-1
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		which services send requests to contacts?	cap=direction;item=p025;group=-;lang=en;inst=ba-p025-1
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		哪些服務會送請求到 ledger-db？	cap=direction;item=p025;group=-;lang=zh;inst=ba-p025-2
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		which services send requests to ledger-db?	cap=direction;item=p025;group=-;lang=en;inst=ba-p025-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	依賴 ledgerwriter 的服務有哪些？	cap=direction;item=p026;group=-;lang=zh;inst=ba-p026-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	what services rely on ledgerwriter?	cap=direction;item=p026;group=-;lang=en;inst=ba-p026-1
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	contacts 的流量是從哪些服務打進來的？	cap=direction;item=p027;group=-;lang=zh;inst=ba-p027-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	where does contacts's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=ba-p027-1
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	userservice 的流量是從哪些服務打進來的？	cap=direction;item=p027;group=-;lang=zh;inst=ba-p027-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	where does userservice's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=ba-p027-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	ledger-db 被哪幾個服務用到	cap=direction;item=p028;group=-;lang=zh;inst=ba-p028-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	ledger-db is used by which services	cap=direction;item=p028;group=-;lang=en;inst=ba-p028-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	ledgerwriter 被哪幾個服務用到	cap=direction;item=p028;group=-;lang=zh;inst=ba-p028-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	ledgerwriter is used by which services	cap=direction;item=p028;group=-;lang=en;inst=ba-p028-2
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		ledgerwriter 的扇入是哪些服務？	cap=direction;item=p029;group=-;lang=zh;inst=ba-p029-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	what's the fan-in of ledgerwriter, which services?	cap=direction;item=p029;group=-;lang=en;inst=ba-p029-1
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		balancereader 的扇入是哪些服務？	cap=direction;item=p029;group=-;lang=zh;inst=ba-p029-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	what's the fan-in of balancereader, which services?	cap=direction;item=p029;group=-;lang=en;inst=ba-p029-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	ledgerwriter 的介面最近回應很慢，想先看是哪些服務在呼叫它	cap=direction;item=p030;group=-;lang=zh;inst=ba-p030-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	ledgerwriter's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=ba-p030-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	transactionhistory 的介面最近回應很慢，想先看是哪些服務在呼叫它	cap=direction;item=p030;group=-;lang=zh;inst=ba-p030-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	transactionhistory's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=ba-p030-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop; one-hop	accounts-db 直接呼叫哪些服務？只要第一層	cap=scope;item=p031;group=g06;lang=zh;inst=ba-g06-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop; one-hop	what does accounts-db call directly? just the first level	cap=scope;item=p031;group=g06;lang=en;inst=ba-g06-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	accounts-db 呼叫哪些服務？連它們再呼叫的也全部列出來	cap=scope;item=p032;group=g06;lang=zh;inst=ba-g06-1
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	service is the subject	what does accounts-db call? include everything those call in turn, all of it	cap=scope;item=p032;group=g06;lang=en;inst=ba-g06-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; negated chain	transactionhistory 依賴哪些服務？間接的不算	cap=scope;item=p033;group=g07;lang=zh;inst=ba-g07-1
+bank-of-anthos	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	what does transactionhistory depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=ba-g07-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	transactionhistory 依賴哪些服務？間接的也要算	cap=scope;item=p034;group=g07;lang=zh;inst=ba-g07-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	what does transactionhistory depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=ba-g07-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; negated chain	frontend 依賴哪些服務？間接的不算	cap=scope;item=p033;group=g07;lang=zh;inst=ba-g07-2
+bank-of-anthos	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	what does frontend depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=ba-g07-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	frontend 依賴哪些服務？間接的也要算	cap=scope;item=p034;group=g07;lang=zh;inst=ba-g07-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	what does frontend depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=ba-g07-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接呼叫 balancereader？	cap=scope;item=p035;group=g08;lang=zh;inst=ba-g08-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services call balancereader directly?	cap=scope;item=p035;group=g08;lang=en;inst=ba-g08-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	哪些服務直接或間接呼叫到 balancereader？	cap=scope;item=p036;group=g08;lang=zh;inst=ba-g08-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	which services call balancereader, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=ba-g08-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接呼叫 userservice？	cap=scope;item=p035;group=g08;lang=zh;inst=ba-g08-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services call userservice directly?	cap=scope;item=p035;group=g08;lang=en;inst=ba-g08-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	哪些服務直接或間接呼叫到 userservice？	cap=scope;item=p036;group=g08;lang=zh;inst=ba-g08-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	which services call userservice, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=ba-g08-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	依賴 ledger-db 的服務，只看直接依賴的就好	cap=scope;item=p037;group=g09;lang=zh;inst=ba-g09-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	services that depend on ledger-db, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=ba-g09-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	依賴 ledger-db 的服務，不只直接的，整條鏈都要	cap=scope;item=p038;group=g09;lang=zh;inst=ba-g09-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	services that depend on ledger-db, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=ba-g09-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	依賴 userservice 的服務，只看直接依賴的就好	cap=scope;item=p037;group=g09;lang=zh;inst=ba-g09-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	services that depend on userservice, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=ba-g09-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	依賴 userservice 的服務，不只直接的，整條鏈都要	cap=scope;item=p038;group=g09;lang=zh;inst=ba-g09-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	services that depend on userservice, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=ba-g09-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	accounts-db 的直接相依服務有哪些	cap=scope;item=p039;group=-;lang=zh;inst=ba-p039-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	what are accounts-db's direct dependencies	cap=scope;item=p039;group=-;lang=en;inst=ba-p039-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	只看一層：transactionhistory 呼叫了誰？	cap=scope;item=p040;group=-;lang=zh;inst=ba-p040-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	one hop only: who does transactionhistory call?	cap=scope;item=p040;group=-;lang=en;inst=ba-p040-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	只看一層：balancereader 呼叫了誰？	cap=scope;item=p040;group=-;lang=zh;inst=ba-p040-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	one hop only: who does balancereader call?	cap=scope;item=p040;group=-;lang=en;inst=ba-p040-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	balancereader 自己直接打的服務就好，不用往下展開	cap=scope;item=p041;group=-;lang=zh;inst=ba-p041-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	just the services balancereader hits itself, don't expand further	cap=scope;item=p041;group=-;lang=en;inst=ba-p041-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	不要整棵相依樹，我只要 ledgerwriter 最近的那一層依賴	cap=scope;item=p042;group=-;lang=zh;inst=ba-p042-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	negated chain; down word; one-hop	not the whole dependency tree, i only want ledgerwriter's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=ba-p042-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	不要整棵相依樹，我只要 userservice 最近的那一層依賴	cap=scope;item=p042;group=-;lang=zh;inst=ba-p042-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	negated chain; down word; one-hop	not the whole dependency tree, i only want userservice's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=ba-p042-2
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	transactionhistory 第一手呼叫的服務有哪些？經過別的服務才到的不用	cap=scope;item=p043;group=-;lang=zh;inst=ba-p043-1
+bank-of-anthos	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	which services does transactionhistory call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=ba-p043-1
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	accounts-db 第一手呼叫的服務有哪些？經過別的服務才到的不用	cap=scope;item=p043;group=-;lang=zh;inst=ba-p043-2
+bank-of-anthos	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	which services does accounts-db call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=ba-p043-2
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		從 balancereader 往外只走一步，會碰到哪些服務？	cap=scope;item=p044;group=-;lang=zh;inst=ba-p044-1
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		going out from balancereader one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=ba-p044-1
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		從 frontend 往外只走一步，會碰到哪些服務？	cap=scope;item=p044;group=-;lang=zh;inst=ba-p044-2
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		going out from frontend one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=ba-p044-2
+bank-of-anthos	startup-needs	1	UNKNOWN	TRANSITIVE	chain	列出 accounts-db 完整的相依樹，所有層級的服務都要	cap=scope;item=p045;group=-;lang=zh;inst=ba-p045-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	its dependencies; chain; chain	list accounts-db's full dependency tree, every level	cap=scope;item=p045;group=-;lang=en;inst=ba-p045-1
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	service is the subject	accounts-db 依賴的服務，還有那些服務的依賴，全部	cap=scope;item=p046;group=-;lang=zh;inst=ba-p046-1
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	its dependencies	accounts-db's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=ba-p046-1
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	service is the subject	userservice 依賴的服務，還有那些服務的依賴，全部	cap=scope;item=p046;group=-;lang=zh;inst=ba-p046-2
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	its dependencies	userservice's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=ba-p046-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	遞迴找出 contacts 用到的所有服務	cap=scope;item=p047;group=-;lang=zh;inst=ba-p047-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	recursively find every service contacts uses	cap=scope;item=p047;group=-;lang=en;inst=ba-p047-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	遞迴找出 balancereader 用到的所有服務	cap=scope;item=p047;group=-;lang=zh;inst=ba-p047-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	recursively find every service balancereader uses	cap=scope;item=p047;group=-;lang=en;inst=ba-p047-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	userservice 一路呼叫下去，最後會牽涉到哪些服務？	cap=scope;item=p048;group=-;lang=zh;inst=ba-p048-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	if you follow userservice's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=ba-p048-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	contacts 一路呼叫下去，最後會牽涉到哪些服務？	cap=scope;item=p048;group=-;lang=zh;inst=ba-p048-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	if you follow contacts's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=ba-p048-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; chain	不是只有 balancereader 直接呼叫的，經過其他服務間接用到的也要	cap=scope;item=p049;group=-;lang=zh;inst=ba-p049-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; service is the subject; chain	not only what balancereader calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=ba-p049-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; chain	不是只有 ledger-db 直接呼叫的，經過其他服務間接用到的也要	cap=scope;item=p049;group=-;lang=zh;inst=ba-p049-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; service is the subject; chain	not only what ledger-db calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=ba-p049-2
+bank-of-anthos	startup-needs	1	UNKNOWN	UNKNOWN		ledger-db 要能跑起來，背後所有得先存在的服務是哪些？	cap=scope;item=p050;group=-;lang=zh;inst=ba-p050-1
+bank-of-anthos	startup-needs	1	UNKNOWN	UNKNOWN		for ledger-db to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=ba-p050-1
+bank-of-anthos	startup-needs	1	UNKNOWN	UNKNOWN		userservice 要能跑起來，背後所有得先存在的服務是哪些？	cap=scope;item=p050;group=-;lang=zh;inst=ba-p050-2
+bank-of-anthos	startup-needs	1	UNKNOWN	UNKNOWN		for userservice to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=ba-p050-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	只算直接呼叫 frontend 的，有哪些？	cap=scope;item=p051;group=-;lang=zh;inst=ba-p051-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop; service is the object	only counting direct callers, who calls frontend?	cap=scope;item=p051;group=-;lang=en;inst=ba-p051-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	只算直接呼叫 balancereader 的，有哪些？	cap=scope;item=p051;group=-;lang=zh;inst=ba-p051-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop; service is the object	only counting direct callers, who calls balancereader?	cap=scope;item=p051;group=-;lang=en;inst=ba-p051-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	ledger-db 的直接呼叫者，間接的先不管	cap=scope;item=p052;group=-;lang=zh;inst=ba-p052-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	ledger-db's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=ba-p052-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	userservice 的直接呼叫者，間接的先不管	cap=scope;item=p052;group=-;lang=zh;inst=ba-p052-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	userservice's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=ba-p052-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接依賴 userservice？透過別人依賴的不算	cap=scope;item=p053;group=-;lang=zh;inst=ba-p053-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what depends on userservice directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=ba-p053-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接依賴 contacts？透過別人依賴的不算	cap=scope;item=p053;group=-;lang=zh;inst=ba-p053-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what depends on contacts directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=ba-p053-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	one-hop; service is the object	往回只看一層，誰呼叫 userservice	cap=scope;item=p054;group=-;lang=zh;inst=ba-p054-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	one level back only, who calls userservice	cap=scope;item=p054;group=-;lang=en;inst=ba-p054-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	one-hop; service is the object	往回只看一層，誰呼叫 contacts	cap=scope;item=p054;group=-;lang=zh;inst=ba-p054-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	service is the object	one level back only, who calls contacts	cap=scope;item=p054;group=-;lang=en;inst=ba-p054-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	直接打 userservice 的服務有哪幾個	cap=scope;item=p055;group=-;lang=zh;inst=ba-p055-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services hit userservice directly	cap=scope;item=p055;group=-;lang=en;inst=ba-p055-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	直接打 transactionhistory 的服務有哪幾個	cap=scope;item=p055;group=-;lang=zh;inst=ba-p055-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services hit transactionhistory directly	cap=scope;item=p055;group=-;lang=en;inst=ba-p055-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	所有直接或間接依賴 transactionhistory 的服務	cap=scope;item=p056;group=-;lang=zh;inst=ba-p056-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	every service that depends on transactionhistory, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=ba-p056-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	所有直接或間接依賴 ledger-db 的服務	cap=scope;item=p056;group=-;lang=zh;inst=ba-p056-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	every service that depends on ledger-db, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=ba-p056-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	up word; up word; chain	balancereader 的呼叫者，以及呼叫者的呼叫者，一路往回追	cap=scope;item=p057;group=-;lang=zh;inst=ba-p057-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	up word; up word; chain	callers of balancereader, and their callers, all the way back	cap=scope;item=p057;group=-;lang=en;inst=ba-p057-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	遞迴列出依賴 ledger-db 的所有服務	cap=scope;item=p058;group=-;lang=zh;inst=ba-p058-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	recursively list everything that depends on ledger-db	cap=scope;item=p058;group=-;lang=en;inst=ba-p058-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	遞迴列出依賴 contacts 的所有服務	cap=scope;item=p058;group=-;lang=zh;inst=ba-p058-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	recursively list everything that depends on contacts	cap=scope;item=p058;group=-;lang=en;inst=ba-p058-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	not-only; service is the object; service is the object; chain	不只直接呼叫 balancereader 的，經過中間服務間接呼叫到它的也要列	cap=scope;item=p059;group=-;lang=zh;inst=ba-p059-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	not-only; up word; service is the object; chain	not just the direct callers of balancereader, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=ba-p059-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	not-only; service is the object; service is the object; chain	不只直接呼叫 frontend 的，經過中間服務間接呼叫到它的也要列	cap=scope;item=p059;group=-;lang=zh;inst=ba-p059-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	not-only; up word; service is the object; chain	not just the direct callers of frontend, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=ba-p059-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	會一路呼叫到 userservice 的整條鏈上，所有服務有哪些？	cap=scope;item=p060;group=-;lang=zh;inst=ba-p060-1
+bank-of-anthos	impact-of	1	UNKNOWN	UNKNOWN		every service on any call chain that ends at userservice?	cap=scope;item=p060;group=-;lang=en;inst=ba-p060-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	會一路呼叫到 balancereader 的整條鏈上，所有服務有哪些？	cap=scope;item=p060;group=-;lang=zh;inst=ba-p060-2
+bank-of-anthos	impact-of	1	UNKNOWN	UNKNOWN		every service on any call chain that ends at balancereader?	cap=scope;item=p060;group=-;lang=en;inst=ba-p060-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	我在改 userservice 的設定，只想確認它直接呼叫哪幾個服務，不用往下追	cap=direction-scope;item=p061;group=-;lang=zh;inst=ba-p061-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	changing userservice's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=ba-p061-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	我在改 ledgerwriter 的設定，只想確認它直接呼叫哪幾個服務，不用往下追	cap=direction-scope;item=p061;group=-;lang=zh;inst=ba-p061-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	changing ledgerwriter's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=ba-p061-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	ledger-db 自己會去呼叫誰？只要直接的，不是誰呼叫它	cap=direction-scope;item=p062;group=-;lang=zh;inst=ba-p062-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	who does ledger-db itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=ba-p062-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	contacts 自己會去呼叫誰？只要直接的，不是誰呼叫它	cap=direction-scope;item=p062;group=-;lang=zh;inst=ba-p062-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	who does contacts itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=ba-p062-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	down word; service is the subject; one-hop	要幫 ledger-db 設逾時，它直接連出去的服務有哪些	cap=direction-scope;item=p063;group=-;lang=zh;inst=ba-p063-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	setting timeouts for ledger-db — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=ba-p063-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	down word; service is the subject; one-hop	要幫 transactionhistory 設逾時，它直接連出去的服務有哪些	cap=direction-scope;item=p063;group=-;lang=zh;inst=ba-p063-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	setting timeouts for transactionhistory — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=ba-p063-2
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		從 contacts 出發往外一步會到哪些服務？反方向的不要	cap=direction-scope;item=p064;group=-;lang=zh;inst=ba-p064-1
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		starting from contacts, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=ba-p064-1
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		從 frontend 出發往外一步會到哪些服務？反方向的不要	cap=direction-scope;item=p064;group=-;lang=zh;inst=ba-p064-2
+bank-of-anthos	dependencies-of	1	UNKNOWN	UNKNOWN		starting from frontend, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=ba-p064-2
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	its dependencies; service is the subject; one-hop	frontend 的直接依賴是哪些？不是依賴 frontend 的那些	cap=direction-scope;item=p065;group=-;lang=zh;inst=ba-p065-1
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	what are frontend's direct dependencies? not the things that depend on frontend	cap=direction-scope;item=p065;group=-;lang=en;inst=ba-p065-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	balancereader 要改介面，先看哪些服務直接在呼叫它	cap=direction-scope;item=p066;group=-;lang=zh;inst=ba-p066-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	failure/change; service is the object; one-hop	about to change balancereader's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=ba-p066-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	userservice 要改介面，先看哪些服務直接在呼叫它	cap=direction-scope;item=p066;group=-;lang=zh;inst=ba-p066-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	failure/change; service is the object; one-hop	about to change userservice's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=ba-p066-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	誰直接依賴 ledger-db？我不是問 ledger-db 依賴誰	cap=direction-scope;item=p067;group=-;lang=zh;inst=ba-p067-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what directly depends on ledger-db? i'm not asking what ledger-db depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=ba-p067-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	誰直接依賴 balancereader？我不是問 balancereader 依賴誰	cap=direction-scope;item=p067;group=-;lang=zh;inst=ba-p067-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what directly depends on balancereader? i'm not asking what balancereader depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=ba-p067-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	failure/change; service is the object; one-hop; chain; scope cues disagree	accounts-db 下線前要通知直接呼叫它的團隊，是哪些服務？間接的之後再說	cap=direction-scope;item=p068;group=-;lang=zh;inst=ba-p068-1
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; one-hop; chain; direction cues disagree; scope cues disagree	before we take accounts-db offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=ba-p068-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	failure/change; service is the object; one-hop; chain; scope cues disagree	userservice 下線前要通知直接呼叫它的團隊，是哪些服務？間接的之後再說	cap=direction-scope;item=p068;group=-;lang=zh;inst=ba-p068-2
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; one-hop; chain; direction cues disagree; scope cues disagree	before we take userservice offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=ba-p068-2
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	accounts-db 這個資料庫要搬家，直接連到它的服務有哪些？	cap=direction-scope;item=p069;group=-;lang=zh;inst=ba-p069-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	we're migrating the accounts-db database, which services connect to it directly?	cap=direction-scope;item=p069;group=-;lang=en;inst=ba-p069-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop	userservice 上一層的呼叫者是誰，再往上的不用	cap=direction-scope;item=p070;group=-;lang=zh;inst=ba-p070-1
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	who are the callers right above userservice? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=ba-p070-1
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop	contacts 上一層的呼叫者是誰，再往上的不用	cap=direction-scope;item=p070;group=-;lang=zh;inst=ba-p070-2
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word	who are the callers right above contacts? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=ba-p070-2
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up; start-up	單獨把 balancereader 啟動之前，要先起哪些服務？依賴的依賴也算	cap=direction-scope;item=p071;group=-;lang=zh;inst=ba-p071-1
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up; down word	before bringing balancereader up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=ba-p071-1
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up; start-up	單獨把 contacts 啟動之前，要先起哪些服務？依賴的依賴也算	cap=direction-scope;item=p071;group=-;lang=zh;inst=ba-p071-2
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up; down word	before bringing contacts up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=ba-p071-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ledger-db 起不來，它一路依賴下去的所有服務有哪些？我要逐一確認是不是都活著	cap=direction-scope;item=p072;group=-;lang=zh;inst=ba-p072-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ledger-db won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=ba-p072-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	frontend 起不來，它一路依賴下去的所有服務有哪些？我要逐一確認是不是都活著	cap=direction-scope;item=p072;group=-;lang=zh;inst=ba-p072-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	frontend won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=ba-p072-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	down word; service is the subject; chain	ledgerwriter 往下呼叫的整條鏈，不是呼叫它的那些	cap=direction-scope;item=p073;group=-;lang=zh;inst=ba-p073-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	the whole chain of what ledgerwriter calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=ba-p073-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	down word; service is the subject; chain	frontend 往下呼叫的整條鏈，不是呼叫它的那些	cap=direction-scope;item=p073;group=-;lang=zh;inst=ba-p073-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	the whole chain of what frontend calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=ba-p073-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	要在測試環境單跑 ledger-db，得把它直接跟間接需要的服務都帶上，是哪些	cap=direction-scope;item=p074;group=-;lang=zh;inst=ba-p074-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	spinning up ledger-db alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=ba-p074-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	要在測試環境單跑 balancereader，得把它直接跟間接需要的服務都帶上，是哪些	cap=direction-scope;item=p074;group=-;lang=zh;inst=ba-p074-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	spinning up balancereader alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=ba-p074-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	把 balancereader 依賴的服務遞迴展開全部列出來，不要列依賴它的	cap=direction-scope;item=p075;group=-;lang=zh;inst=ba-p075-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	expand what balancereader depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=ba-p075-1
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	把 ledgerwriter 依賴的服務遞迴展開全部列出來，不要列依賴它的	cap=direction-scope;item=p075;group=-;lang=zh;inst=ba-p075-2
+bank-of-anthos	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	expand what ledgerwriter depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=ba-p075-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; failure/change; chain; chain	ledgerwriter 掛了的話，會連帶影響到哪些服務？包含間接的	cap=direction-scope;item=p076;group=-;lang=zh;inst=ba-p076-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	if ledgerwriter goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=ba-p076-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; failure/change; chain; chain	balancereader 掛了的話，會連帶影響到哪些服務？包含間接的	cap=direction-scope;item=p076;group=-;lang=zh;inst=ba-p076-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	if balancereader goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=ba-p076-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain; chain	frontend 改介面會波及誰？一路往回算，不是它呼叫的那些	cap=direction-scope;item=p077;group=-;lang=zh;inst=ba-p077-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	who's affected if frontend changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=ba-p077-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain; chain	ledgerwriter 改介面會波及誰？一路往回算，不是它呼叫的那些	cap=direction-scope;item=p077;group=-;lang=zh;inst=ba-p077-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	who's affected if ledgerwriter changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=ba-p077-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	balancereader 這個資料庫要搬家，所有直接或間接靠它的服務都列出來	cap=direction-scope;item=p078;group=-;lang=zh;inst=ba-p078-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	migrating the balancereader database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=ba-p078-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	userservice 這個資料庫要搬家，所有直接或間接靠它的服務都列出來	cap=direction-scope;item=p078;group=-;lang=zh;inst=ba-p078-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	service is the object; chain	migrating the userservice database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=ba-p078-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	昨晚 ledgerwriter 停了十分鐘，哪些服務可能被拖累？經過其他服務間接受影響的也要	cap=direction-scope;item=p079;group=-;lang=zh;inst=ba-p079-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	ledgerwriter was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=ba-p079-1
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	昨晚 contacts 停了十分鐘，哪些服務可能被拖累？經過其他服務間接受影響的也要	cap=direction-scope;item=p079;group=-;lang=zh;inst=ba-p079-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	contacts was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=ba-p079-2
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; service is the object; chain	要停掉 transactionhistory 做維護，整條依賴它的鏈上有哪些服務？	cap=direction-scope;item=p080;group=-;lang=zh;inst=ba-p080-1
+bank-of-anthos	impact-of	1	UP	UNKNOWN	service is the object	planning maintenance on transactionhistory: what's every service in the chain that depends on it?	cap=direction-scope;item=p080;group=-;lang=en;inst=ba-p080-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		accounts-db 會不會呼叫到 ledger-db？間接的也算	cap=near-miss;item=p081;group=-;lang=zh;inst=ba-p081-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		does accounts-db end up calling ledger-db, even indirectly?	cap=near-miss;item=p081;group=-;lang=en;inst=ba-p081-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		balancereader 會不會呼叫到 transactionhistory？間接的也算	cap=near-miss;item=p081;group=-;lang=zh;inst=ba-p081-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		does balancereader end up calling transactionhistory, even indirectly?	cap=near-miss;item=p081;group=-;lang=en;inst=ba-p081-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		transactionhistory 是經過哪些服務才連到 userservice 的？	cap=near-miss;item=p082;group=-;lang=zh;inst=ba-p082-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		which services does transactionhistory go through to reach userservice?	cap=near-miss;item=p082;group=-;lang=en;inst=ba-p082-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		ledger-db 是經過哪些服務才連到 userservice 的？	cap=near-miss;item=p082;group=-;lang=zh;inst=ba-p082-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		which services does ledger-db go through to reach userservice?	cap=near-miss;item=p082;group=-;lang=en;inst=ba-p082-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		transactionhistory 是 accounts-db 的依賴嗎	cap=near-miss;item=p083;group=-;lang=zh;inst=ba-p083-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		is transactionhistory one of accounts-db's dependencies	cap=near-miss;item=p083;group=-;lang=en;inst=ba-p083-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		accounts-db 是 ledgerwriter 的依賴嗎	cap=near-miss;item=p083;group=-;lang=zh;inst=ba-p083-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		is accounts-db one of ledgerwriter's dependencies	cap=near-miss;item=p083;group=-;lang=en;inst=ba-p083-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		從 contacts 到 balancereader 的呼叫鏈是怎麼走的	cap=near-miss;item=p084;group=-;lang=zh;inst=ba-p084-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		how does the call chain go from contacts to balancereader	cap=near-miss;item=p084;group=-;lang=en;inst=ba-p084-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		從 userservice 到 frontend 的呼叫鏈是怎麼走的	cap=near-miss;item=p084;group=-;lang=zh;inst=ba-p084-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		how does the call chain go from userservice to frontend	cap=near-miss;item=p084;group=-;lang=en;inst=ba-p084-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		accounts-db 掛了，ledgerwriter 會受影響嗎？	cap=near-miss;item=p085;group=-;lang=zh;inst=ba-p085-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		if accounts-db goes down, does ledgerwriter get affected?	cap=near-miss;item=p085;group=-;lang=en;inst=ba-p085-1
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		userservice 掛了，contacts 會受影響嗎？	cap=near-miss;item=p085;group=-;lang=zh;inst=ba-p085-2
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		if userservice goes down, does contacts get affected?	cap=near-miss;item=p085;group=-;lang=en;inst=ba-p085-2
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; direction cues disagree	畫出 userservice 附近的相依圖，呼叫它的和它呼叫的都要	cap=near-miss;item=p086;group=-;lang=zh;inst=ba-p086-1
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	draw the dependency graph around userservice, both its callers and what it calls	cap=near-miss;item=p086;group=-;lang=en;inst=ba-p086-1
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; direction cues disagree	畫出 frontend 附近的相依圖，呼叫它的和它呼叫的都要	cap=near-miss;item=p086;group=-;lang=zh;inst=ba-p086-2
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	draw the dependency graph around frontend, both its callers and what it calls	cap=near-miss;item=p086;group=-;lang=en;inst=ba-p086-2
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	給我一張 ledger-db 上下游的圖	cap=near-miss;item=p087;group=-;lang=zh;inst=ba-p087-1
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	give me a picture of ledger-db with its upstream and downstream	cap=near-miss;item=p087;group=-;lang=en;inst=ba-p087-1
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	給我一張 contacts 上下游的圖	cap=near-miss;item=p087;group=-;lang=zh;inst=ba-p087-2
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	give me a picture of contacts with its upstream and downstream	cap=near-miss;item=p087;group=-;lang=en;inst=ba-p087-2
+bank-of-anthos	subgraph	1	DOWN	UNKNOWN	its dependencies; service is the subject	把 userservice 的依賴畫成圖	cap=near-miss;item=p088;group=-;lang=zh;inst=ba-p088-1
+bank-of-anthos	subgraph	1	DOWN	UNKNOWN	its dependencies	draw userservice's dependencies as a diagram	cap=near-miss;item=p088;group=-;lang=en;inst=ba-p088-1
+bank-of-anthos	subgraph	1	DOWN	UNKNOWN	its dependencies; service is the subject	把 ledgerwriter 的依賴畫成圖	cap=near-miss;item=p088;group=-;lang=zh;inst=ba-p088-2
+bank-of-anthos	subgraph	1	DOWN	UNKNOWN	its dependencies	draw ledgerwriter's dependencies as a diagram	cap=near-miss;item=p088;group=-;lang=en;inst=ba-p088-2
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN		我想看 accounts-db 周圍那一塊的圖，往外兩層	cap=near-miss;item=p089;group=-;lang=zh;inst=ba-p089-1
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN		show me a diagram of the area around accounts-db, two hops out	cap=near-miss;item=p089;group=-;lang=en;inst=ba-p089-1
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN		我想看 ledgerwriter 周圍那一塊的圖，往外兩層	cap=near-miss;item=p089;group=-;lang=zh;inst=ba-p089-2
+bank-of-anthos	subgraph	1	UNKNOWN	UNKNOWN		show me a diagram of the area around ledgerwriter, two hops out	cap=near-miss;item=p089;group=-;lang=en;inst=ba-p089-2
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		整套系統要照什麼順序部署？被依賴的要先上	cap=near-miss;item=p090;group=-;lang=zh;inst=ba-p090-1
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		what order should we deploy the whole system in? things that are depended on go first	cap=near-miss;item=p090;group=-;lang=en;inst=ba-p090-1
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		依照相依關係，所有服務的部署順序是什麼	cap=near-miss;item=p091;group=-;lang=zh;inst=ba-p091-1
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		based on the dependencies, what's the deploy order for all services	cap=near-miss;item=p091;group=-;lang=en;inst=ba-p091-1
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		全部服務從零開始部署，誰先誰後	cap=near-miss;item=p092;group=-;lang=zh;inst=ba-p092-1
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		deploying everything from scratch, what goes first and what goes after	cap=near-miss;item=p092;group=-;lang=en;inst=ba-p092-1
+bank-of-anthos	db-users	0	UNKNOWN	UNKNOWN		哪些服務有直接連資料庫？	cap=near-miss;item=p093;group=-;lang=zh;inst=ba-p093-1
+bank-of-anthos	db-users	0	UNKNOWN	UNKNOWN		which services talk to a database directly?	cap=near-miss;item=p093;group=-;lang=en;inst=ba-p093-1
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	把所有呼叫 frontend 的服務都重啟	cap=near-miss;item=p095;group=-;lang=zh;inst=ba-p095-1
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	restart everything that calls frontend	cap=near-miss;item=p095;group=-;lang=en;inst=ba-p095-1
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	把所有呼叫 userservice 的服務都重啟	cap=near-miss;item=p095;group=-;lang=zh;inst=ba-p095-2
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	restart everything that calls userservice	cap=near-miss;item=p095;group=-;lang=en;inst=ba-p095-2
+bank-of-anthos	none	1	DOWN	UNKNOWN	service is the subject	幫 contacts 依賴的每個服務各加一個副本	cap=near-miss;item=p096;group=-;lang=zh;inst=ba-p096-1
+bank-of-anthos	none	1	DOWN	UNKNOWN	service is the subject	scale up each service contacts depends on by one replica	cap=near-miss;item=p096;group=-;lang=en;inst=ba-p096-1
+bank-of-anthos	none	1	DOWN	UNKNOWN	service is the subject	幫 frontend 依賴的每個服務各加一個副本	cap=near-miss;item=p096;group=-;lang=zh;inst=ba-p096-2
+bank-of-anthos	none	1	DOWN	UNKNOWN	service is the subject	scale up each service frontend depends on by one replica	cap=near-miss;item=p096;group=-;lang=en;inst=ba-p096-2
+bank-of-anthos	none	1	DOWN	ONE_HOP	service is the subject; one-hop	替 accounts-db 直接呼叫的每個服務寫一份重試設定	cap=near-miss;item=p097;group=-;lang=zh;inst=ba-p097-1
+bank-of-anthos	none	1	DOWN	ONE_HOP	service is the subject; one-hop	write a retry config for every service accounts-db calls directly	cap=near-miss;item=p097;group=-;lang=en;inst=ba-p097-1
+bank-of-anthos	none	1	DOWN	ONE_HOP	service is the subject; one-hop	替 balancereader 直接呼叫的每個服務寫一份重試設定	cap=near-miss;item=p097;group=-;lang=zh;inst=ba-p097-2
+bank-of-anthos	none	1	DOWN	ONE_HOP	service is the subject; one-hop	write a retry config for every service balancereader calls directly	cap=near-miss;item=p097;group=-;lang=en;inst=ba-p097-2
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	把依賴 ledger-db 的服務流量先切掉	cap=near-miss;item=p098;group=-;lang=zh;inst=ba-p098-1
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	cut traffic to the services that depend on ledger-db	cap=near-miss;item=p098;group=-;lang=en;inst=ba-p098-1
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	把依賴 contacts 的服務流量先切掉	cap=near-miss;item=p098;group=-;lang=zh;inst=ba-p098-2
+bank-of-anthos	none	1	UP	UNKNOWN	service is the object	cut traffic to the services that depend on contacts	cap=near-miss;item=p098;group=-;lang=en;inst=ba-p098-2
+bank-of-anthos	none	1	DOWN	TRANSITIVE	service is the subject; chain	把 userservice 跟它所有間接依賴一起關掉	cap=near-miss;item=p099;group=-;lang=zh;inst=ba-p099-1
+bank-of-anthos	none	1	DOWN	TRANSITIVE	down word; chain	shut down userservice along with all of its indirect dependencies	cap=near-miss;item=p099;group=-;lang=en;inst=ba-p099-1
+bank-of-anthos	none	1	DOWN	TRANSITIVE	service is the subject; chain	把 balancereader 跟它所有間接依賴一起關掉	cap=near-miss;item=p099;group=-;lang=zh;inst=ba-p099-2
+bank-of-anthos	none	1	DOWN	TRANSITIVE	down word; chain	shut down balancereader along with all of its indirect dependencies	cap=near-miss;item=p099;group=-;lang=en;inst=ba-p099-2
+bank-of-anthos	none	1	UP	UNKNOWN	failure/change	通知所有會受 ledgerwriter 影響的服務負責人	cap=near-miss;item=p100;group=-;lang=zh;inst=ba-p100-1
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		notify the owners of every service ledgerwriter affects	cap=near-miss;item=p100;group=-;lang=en;inst=ba-p100-1
+bank-of-anthos	none	1	UP	UNKNOWN	failure/change	通知所有會受 frontend 影響的服務負責人	cap=near-miss;item=p100;group=-;lang=zh;inst=ba-p100-2
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		notify the owners of every service frontend affects	cap=near-miss;item=p100;group=-;lang=en;inst=ba-p100-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-food-service 會呼叫哪些服務？	cap=direction;item=p001;group=g01;lang=zh;inst=tr-g01-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ts-food-service call?	cap=direction;item=p001;group=g01;lang=en;inst=tr-g01-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	哪些服務會呼叫 ts-food-service？	cap=direction;item=p002;group=g01;lang=zh;inst=tr-g01-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	which services call ts-food-service?	cap=direction;item=p002;group=g01;lang=en;inst=tr-g01-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-price-service 會呼叫哪些服務？	cap=direction;item=p001;group=g01;lang=zh;inst=tr-g01-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ts-price-service call?	cap=direction;item=p001;group=g01;lang=en;inst=tr-g01-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	哪些服務會呼叫 ts-price-service？	cap=direction;item=p002;group=g01;lang=zh;inst=tr-g01-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	which services call ts-price-service?	cap=direction;item=p002;group=g01;lang=en;inst=tr-g01-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	被 ts-config-service 呼叫的服務有哪些？	cap=direction;item=p003;group=g02;lang=zh;inst=tr-g02-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	what services are called by ts-config-service?	cap=direction;item=p003;group=g02;lang=en;inst=tr-g02-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-config-service 被哪些服務呼叫？	cap=direction;item=p004;group=g02;lang=zh;inst=tr-g02-1
+train-ticket	dependents-of	1	DOWN	UNKNOWN	service is the subject	what services is ts-config-service called by?	cap=direction;item=p004;group=g02;lang=en;inst=tr-g02-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	被 ts-price-service 呼叫的服務有哪些？	cap=direction;item=p003;group=g02;lang=zh;inst=tr-g02-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	what services are called by ts-price-service?	cap=direction;item=p003;group=g02;lang=en;inst=tr-g02-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-price-service 被哪些服務呼叫？	cap=direction;item=p004;group=g02;lang=zh;inst=tr-g02-2
+train-ticket	dependents-of	1	DOWN	UNKNOWN	service is the subject	what services is ts-price-service called by?	cap=direction;item=p004;group=g02;lang=en;inst=tr-g02-2
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	ts-user-service 的呼叫者有哪些？	cap=direction;item=p005;group=g03;lang=zh;inst=tr-g03-1
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	who are ts-user-service's callers?	cap=direction;item=p005;group=g03;lang=en;inst=tr-g03-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-user-service 呼叫的對象有哪些？	cap=direction;item=p006;group=g03;lang=zh;inst=tr-g03-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	down word	who are ts-user-service's callees?	cap=direction;item=p006;group=g03;lang=en;inst=tr-g03-1
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	ts-basic-service 的呼叫者有哪些？	cap=direction;item=p005;group=g03;lang=zh;inst=tr-g03-2
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	who are ts-basic-service's callers?	cap=direction;item=p005;group=g03;lang=en;inst=tr-g03-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-basic-service 呼叫的對象有哪些？	cap=direction;item=p006;group=g03;lang=zh;inst=tr-g03-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	down word	who are ts-basic-service's callees?	cap=direction;item=p006;group=g03;lang=en;inst=tr-g03-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-config-service 有去連哪些服務	cap=direction;item=p007;group=g04;lang=zh;inst=tr-g04-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	what services does ts-config-service connect to	cap=direction;item=p007;group=g04;lang=en;inst=tr-g04-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	有哪些服務會連到 ts-config-service	cap=direction;item=p008;group=g04;lang=zh;inst=tr-g04-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	what services connect to ts-config-service	cap=direction;item=p008;group=g04;lang=en;inst=tr-g04-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-auth-service 有去連哪些服務	cap=direction;item=p007;group=g04;lang=zh;inst=tr-g04-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	what services does ts-auth-service connect to	cap=direction;item=p007;group=g04;lang=en;inst=tr-g04-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	有哪些服務會連到 ts-auth-service	cap=direction;item=p008;group=g04;lang=zh;inst=tr-g04-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	what services connect to ts-auth-service	cap=direction;item=p008;group=g04;lang=en;inst=tr-g04-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我要的是 ts-seat-service 去呼叫誰，不是誰呼叫 ts-seat-service	cap=direction;item=p009;group=g05;lang=zh;inst=tr-g05-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	i want who ts-seat-service calls, not who calls ts-seat-service	cap=direction;item=p009;group=g05;lang=en;inst=tr-g05-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	我要的是誰呼叫 ts-seat-service，不是 ts-seat-service 去呼叫誰	cap=direction;item=p010;group=g05;lang=zh;inst=tr-g05-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	i want who calls ts-seat-service, not who ts-seat-service calls	cap=direction;item=p010;group=g05;lang=en;inst=tr-g05-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我要的是 ts-preserve-service 去呼叫誰，不是誰呼叫 ts-preserve-service	cap=direction;item=p009;group=g05;lang=zh;inst=tr-g05-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	i want who ts-preserve-service calls, not who calls ts-preserve-service	cap=direction;item=p009;group=g05;lang=en;inst=tr-g05-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	我要的是誰呼叫 ts-preserve-service，不是 ts-preserve-service 去呼叫誰	cap=direction;item=p010;group=g05;lang=zh;inst=tr-g05-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	i want who calls ts-preserve-service, not who ts-preserve-service calls	cap=direction;item=p010;group=g05;lang=en;inst=tr-g05-2
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		ts-payment-service 會送請求給哪些服務？	cap=direction;item=p012;group=-;lang=zh;inst=tr-p012-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ts-payment-service send requests to?	cap=direction;item=p012;group=-;lang=en;inst=tr-p012-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		ts-user-service 會送請求給哪些服務？	cap=direction;item=p012;group=-;lang=zh;inst=tr-p012-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ts-user-service send requests to?	cap=direction;item=p012;group=-;lang=en;inst=tr-p012-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-user-service 用到了哪些其他服務？	cap=direction;item=p013;group=-;lang=zh;inst=tr-p013-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	what other services does ts-user-service use?	cap=direction;item=p013;group=-;lang=en;inst=tr-p013-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-payment-service 用到了哪些其他服務？	cap=direction;item=p013;group=-;lang=zh;inst=tr-p013-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	what other services does ts-payment-service use?	cap=direction;item=p013;group=-;lang=en;inst=tr-p013-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-payment-service 對外會打哪幾個服務	cap=direction;item=p014;group=-;lang=zh;inst=tr-p014-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ts-payment-service hit	cap=direction;item=p014;group=-;lang=en;inst=tr-p014-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		ts-gateway-service 是哪些服務的客戶端？	cap=direction;item=p015;group=-;lang=zh;inst=tr-p015-1
+train-ticket	dependencies-of	1	UP	UNKNOWN	up word	ts-gateway-service is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=tr-p015-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		ts-route-service 是哪些服務的客戶端？	cap=direction;item=p015;group=-;lang=zh;inst=tr-p015-2
+train-ticket	dependencies-of	1	UP	UNKNOWN	up word	ts-route-service is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=tr-p015-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	哪些服務是被 ts-seat-service 依賴的？	cap=direction;item=p016;group=-;lang=zh;inst=tr-p016-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	which services are depended on by ts-seat-service?	cap=direction;item=p016;group=-;lang=en;inst=tr-p016-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	哪些服務是被 ts-payment-service 依賴的？	cap=direction;item=p016;group=-;lang=zh;inst=tr-p016-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	agent	which services are depended on by ts-payment-service?	cap=direction;item=p016;group=-;lang=en;inst=tr-p016-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	列出 ts-order-service 會去呼叫的服務	cap=direction;item=p017;group=-;lang=zh;inst=tr-p017-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	list the services ts-order-service calls	cap=direction;item=p017;group=-;lang=en;inst=tr-p017-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	列出 ts-ui-dashboard 會去呼叫的服務	cap=direction;item=p017;group=-;lang=zh;inst=tr-p017-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	list the services ts-ui-dashboard calls	cap=direction;item=p017;group=-;lang=en;inst=tr-p017-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-route-service 使用哪些服務提供的介面？	cap=direction;item=p018;group=-;lang=zh;inst=tr-p018-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	whose APIs does ts-route-service consume?	cap=direction;item=p018;group=-;lang=en;inst=tr-p018-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-user-service 使用哪些服務提供的介面？	cap=direction;item=p018;group=-;lang=zh;inst=tr-p018-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	whose APIs does ts-user-service consume?	cap=direction;item=p018;group=-;lang=en;inst=tr-p018-2
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		ts-payment-service 會主動去找哪些服務？	cap=direction;item=p019;group=-;lang=zh;inst=tr-p019-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ts-payment-service reach out to?	cap=direction;item=p019;group=-;lang=en;inst=tr-p019-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		ts-price-service 會主動去找哪些服務？	cap=direction;item=p019;group=-;lang=zh;inst=tr-p019-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which services does ts-price-service reach out to?	cap=direction;item=p019;group=-;lang=en;inst=tr-p019-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我在讀 ts-order-service 的程式，想知道它會呼叫哪些服務	cap=direction;item=p020;group=-;lang=zh;inst=tr-p020-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	reading ts-order-service's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=tr-p020-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	我在讀 ts-gateway-service 的程式，想知道它會呼叫哪些服務	cap=direction;item=p020;group=-;lang=zh;inst=tr-p020-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	reading ts-gateway-service's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=tr-p020-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	誰在呼叫 ts-auth-service？	cap=direction;item=p021;group=-;lang=zh;inst=tr-p021-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	who's calling ts-auth-service?	cap=direction;item=p021;group=-;lang=en;inst=tr-p021-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	誰在呼叫 ts-config-service？	cap=direction;item=p021;group=-;lang=zh;inst=tr-p021-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	who's calling ts-config-service?	cap=direction;item=p021;group=-;lang=en;inst=tr-p021-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-preserve-service 被誰依賴？	cap=direction;item=p022;group=-;lang=zh;inst=tr-p022-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	what depends on ts-preserve-service?	cap=direction;item=p022;group=-;lang=en;inst=tr-p022-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-gateway-service 被誰依賴？	cap=direction;item=p022;group=-;lang=zh;inst=tr-p022-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	what depends on ts-gateway-service?	cap=direction;item=p022;group=-;lang=en;inst=tr-p022-2
+train-ticket	dependents-of	1	DOWN	UNKNOWN	service is the subject	有哪些服務是 ts-travel-service 的使用者	cap=direction;item=p023;group=-;lang=zh;inst=tr-p023-1
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	which services are consumers of ts-travel-service	cap=direction;item=p023;group=-;lang=en;inst=tr-p023-1
+train-ticket	dependents-of	1	DOWN	UNKNOWN	service is the subject	有哪些服務是 ts-station-service 的使用者	cap=direction;item=p023;group=-;lang=zh;inst=tr-p023-2
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	which services are consumers of ts-station-service	cap=direction;item=p023;group=-;lang=en;inst=tr-p023-2
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		ts-basic-service 的客戶端有哪些？	cap=direction;item=p024;group=-;lang=zh;inst=tr-p024-1
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	what are the clients of ts-basic-service?	cap=direction;item=p024;group=-;lang=en;inst=tr-p024-1
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		ts-config-service 的客戶端有哪些？	cap=direction;item=p024;group=-;lang=zh;inst=tr-p024-2
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	what are the clients of ts-config-service?	cap=direction;item=p024;group=-;lang=en;inst=tr-p024-2
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		哪些服務會送請求到 ts-seat-service？	cap=direction;item=p025;group=-;lang=zh;inst=tr-p025-1
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		which services send requests to ts-seat-service?	cap=direction;item=p025;group=-;lang=en;inst=tr-p025-1
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		哪些服務會送請求到 ts-travel-service？	cap=direction;item=p025;group=-;lang=zh;inst=tr-p025-2
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		which services send requests to ts-travel-service?	cap=direction;item=p025;group=-;lang=en;inst=tr-p025-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	依賴 ts-auth-service 的服務有哪些？	cap=direction;item=p026;group=-;lang=zh;inst=tr-p026-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	what services rely on ts-auth-service?	cap=direction;item=p026;group=-;lang=en;inst=tr-p026-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	依賴 ts-config-service 的服務有哪些？	cap=direction;item=p026;group=-;lang=zh;inst=tr-p026-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	what services rely on ts-config-service?	cap=direction;item=p026;group=-;lang=en;inst=tr-p026-2
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	ts-payment-service 的流量是從哪些服務打進來的？	cap=direction;item=p027;group=-;lang=zh;inst=tr-p027-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	where does ts-payment-service's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=tr-p027-1
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	ts-gateway-service 的流量是從哪些服務打進來的？	cap=direction;item=p027;group=-;lang=zh;inst=tr-p027-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	where does ts-gateway-service's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=tr-p027-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-ui-dashboard 被哪幾個服務用到	cap=direction;item=p028;group=-;lang=zh;inst=tr-p028-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-ui-dashboard is used by which services	cap=direction;item=p028;group=-;lang=en;inst=tr-p028-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-preserve-service 被哪幾個服務用到	cap=direction;item=p028;group=-;lang=zh;inst=tr-p028-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-preserve-service is used by which services	cap=direction;item=p028;group=-;lang=en;inst=tr-p028-2
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		ts-inside-payment-service 的扇入是哪些服務？	cap=direction;item=p029;group=-;lang=zh;inst=tr-p029-1
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	what's the fan-in of ts-inside-payment-service, which services?	cap=direction;item=p029;group=-;lang=en;inst=tr-p029-1
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		ts-auth-service 的扇入是哪些服務？	cap=direction;item=p029;group=-;lang=zh;inst=tr-p029-2
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	what's the fan-in of ts-auth-service, which services?	cap=direction;item=p029;group=-;lang=en;inst=tr-p029-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-food-service 的介面最近回應很慢，想先看是哪些服務在呼叫它	cap=direction;item=p030;group=-;lang=zh;inst=tr-p030-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-food-service's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=tr-p030-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-preserve-service 的介面最近回應很慢，想先看是哪些服務在呼叫它	cap=direction;item=p030;group=-;lang=zh;inst=tr-p030-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-preserve-service's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=tr-p030-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop; one-hop	ts-payment-service 直接呼叫哪些服務？只要第一層	cap=scope;item=p031;group=g06;lang=zh;inst=tr-g06-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop; one-hop	what does ts-payment-service call directly? just the first level	cap=scope;item=p031;group=g06;lang=en;inst=tr-g06-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-payment-service 呼叫哪些服務？連它們再呼叫的也全部列出來	cap=scope;item=p032;group=g06;lang=zh;inst=tr-g06-1
+train-ticket	startup-needs	1	DOWN	UNKNOWN	service is the subject	what does ts-payment-service call? include everything those call in turn, all of it	cap=scope;item=p032;group=g06;lang=en;inst=tr-g06-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop; one-hop	ts-food-service 直接呼叫哪些服務？只要第一層	cap=scope;item=p031;group=g06;lang=zh;inst=tr-g06-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop; one-hop	what does ts-food-service call directly? just the first level	cap=scope;item=p031;group=g06;lang=en;inst=tr-g06-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-food-service 呼叫哪些服務？連它們再呼叫的也全部列出來	cap=scope;item=p032;group=g06;lang=zh;inst=tr-g06-2
+train-ticket	startup-needs	1	DOWN	UNKNOWN	service is the subject	what does ts-food-service call? include everything those call in turn, all of it	cap=scope;item=p032;group=g06;lang=en;inst=tr-g06-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; negated chain	ts-payment-service 依賴哪些服務？間接的不算	cap=scope;item=p033;group=g07;lang=zh;inst=tr-g07-1
+train-ticket	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	what does ts-payment-service depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=tr-g07-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-payment-service 依賴哪些服務？間接的也要算	cap=scope;item=p034;group=g07;lang=zh;inst=tr-g07-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	what does ts-payment-service depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=tr-g07-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; negated chain	ts-station-service 依賴哪些服務？間接的不算	cap=scope;item=p033;group=g07;lang=zh;inst=tr-g07-2
+train-ticket	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	what does ts-station-service depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=tr-g07-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-station-service 依賴哪些服務？間接的也要算	cap=scope;item=p034;group=g07;lang=zh;inst=tr-g07-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	what does ts-station-service depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=tr-g07-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接呼叫 ts-basic-service？	cap=scope;item=p035;group=g08;lang=zh;inst=tr-g08-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services call ts-basic-service directly?	cap=scope;item=p035;group=g08;lang=en;inst=tr-g08-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	哪些服務直接或間接呼叫到 ts-basic-service？	cap=scope;item=p036;group=g08;lang=zh;inst=tr-g08-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	which services call ts-basic-service, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=tr-g08-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接呼叫 ts-notification-service？	cap=scope;item=p035;group=g08;lang=zh;inst=tr-g08-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services call ts-notification-service directly?	cap=scope;item=p035;group=g08;lang=en;inst=tr-g08-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	哪些服務直接或間接呼叫到 ts-notification-service？	cap=scope;item=p036;group=g08;lang=zh;inst=tr-g08-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	which services call ts-notification-service, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=tr-g08-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	依賴 ts-route-service 的服務，只看直接依賴的就好	cap=scope;item=p037;group=g09;lang=zh;inst=tr-g09-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	services that depend on ts-route-service, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=tr-g09-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	依賴 ts-route-service 的服務，不只直接的，整條鏈都要	cap=scope;item=p038;group=g09;lang=zh;inst=tr-g09-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	services that depend on ts-route-service, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=tr-g09-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	依賴 ts-payment-service 的服務，只看直接依賴的就好	cap=scope;item=p037;group=g09;lang=zh;inst=tr-g09-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	services that depend on ts-payment-service, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=tr-g09-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	依賴 ts-payment-service 的服務，不只直接的，整條鏈都要	cap=scope;item=p038;group=g09;lang=zh;inst=tr-g09-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; not-only; chain	services that depend on ts-payment-service, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=tr-g09-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	ts-order-service 的直接相依服務有哪些	cap=scope;item=p039;group=-;lang=zh;inst=tr-p039-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	what are ts-order-service's direct dependencies	cap=scope;item=p039;group=-;lang=en;inst=tr-p039-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	ts-basic-service 的直接相依服務有哪些	cap=scope;item=p039;group=-;lang=zh;inst=tr-p039-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	what are ts-basic-service's direct dependencies	cap=scope;item=p039;group=-;lang=en;inst=tr-p039-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	只看一層：ts-config-service 呼叫了誰？	cap=scope;item=p040;group=-;lang=zh;inst=tr-p040-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	one hop only: who does ts-config-service call?	cap=scope;item=p040;group=-;lang=en;inst=tr-p040-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	只看一層：ts-price-service 呼叫了誰？	cap=scope;item=p040;group=-;lang=zh;inst=tr-p040-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	one hop only: who does ts-price-service call?	cap=scope;item=p040;group=-;lang=en;inst=tr-p040-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	ts-seat-service 自己直接打的服務就好，不用往下展開	cap=scope;item=p041;group=-;lang=zh;inst=tr-p041-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	just the services ts-seat-service hits itself, don't expand further	cap=scope;item=p041;group=-;lang=en;inst=tr-p041-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	ts-route-service 自己直接打的服務就好，不用往下展開	cap=scope;item=p041;group=-;lang=zh;inst=tr-p041-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	just the services ts-route-service hits itself, don't expand further	cap=scope;item=p041;group=-;lang=en;inst=tr-p041-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	不要整棵相依樹，我只要 ts-auth-service 最近的那一層依賴	cap=scope;item=p042;group=-;lang=zh;inst=tr-p042-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	negated chain; down word; one-hop	not the whole dependency tree, i only want ts-auth-service's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=tr-p042-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	不要整棵相依樹，我只要 ts-config-service 最近的那一層依賴	cap=scope;item=p042;group=-;lang=zh;inst=tr-p042-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	negated chain; down word; one-hop	not the whole dependency tree, i only want ts-config-service's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=tr-p042-2
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-seat-service 第一手呼叫的服務有哪些？經過別的服務才到的不用	cap=scope;item=p043;group=-;lang=zh;inst=tr-p043-1
+train-ticket	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	which services does ts-seat-service call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=tr-p043-1
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-payment-service 第一手呼叫的服務有哪些？經過別的服務才到的不用	cap=scope;item=p043;group=-;lang=zh;inst=tr-p043-2
+train-ticket	dependencies-of	1	DOWN	TRANSITIVE	service is the subject; chain	which services does ts-payment-service call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=tr-p043-2
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		從 ts-seat-service 往外只走一步，會碰到哪些服務？	cap=scope;item=p044;group=-;lang=zh;inst=tr-p044-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		going out from ts-seat-service one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=tr-p044-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		從 ts-food-service 往外只走一步，會碰到哪些服務？	cap=scope;item=p044;group=-;lang=zh;inst=tr-p044-2
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		going out from ts-food-service one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=tr-p044-2
+train-ticket	startup-needs	1	UNKNOWN	TRANSITIVE	chain	列出 ts-food-service 完整的相依樹，所有層級的服務都要	cap=scope;item=p045;group=-;lang=zh;inst=tr-p045-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	its dependencies; chain; chain	list ts-food-service's full dependency tree, every level	cap=scope;item=p045;group=-;lang=en;inst=tr-p045-1
+train-ticket	startup-needs	1	UNKNOWN	TRANSITIVE	chain	列出 ts-basic-service 完整的相依樹，所有層級的服務都要	cap=scope;item=p045;group=-;lang=zh;inst=tr-p045-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	its dependencies; chain; chain	list ts-basic-service's full dependency tree, every level	cap=scope;item=p045;group=-;lang=en;inst=tr-p045-2
+train-ticket	startup-needs	1	DOWN	UNKNOWN	service is the subject	ts-route-service 依賴的服務，還有那些服務的依賴，全部	cap=scope;item=p046;group=-;lang=zh;inst=tr-p046-1
+train-ticket	startup-needs	1	DOWN	UNKNOWN	its dependencies	ts-route-service's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=tr-p046-1
+train-ticket	startup-needs	1	DOWN	UNKNOWN	service is the subject	ts-ui-dashboard 依賴的服務，還有那些服務的依賴，全部	cap=scope;item=p046;group=-;lang=zh;inst=tr-p046-2
+train-ticket	startup-needs	1	DOWN	UNKNOWN	its dependencies	ts-ui-dashboard's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=tr-p046-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	遞迴找出 ts-food-service 用到的所有服務	cap=scope;item=p047;group=-;lang=zh;inst=tr-p047-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	recursively find every service ts-food-service uses	cap=scope;item=p047;group=-;lang=en;inst=tr-p047-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	遞迴找出 ts-notification-service 用到的所有服務	cap=scope;item=p047;group=-;lang=zh;inst=tr-p047-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	recursively find every service ts-notification-service uses	cap=scope;item=p047;group=-;lang=en;inst=tr-p047-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-station-service 一路呼叫下去，最後會牽涉到哪些服務？	cap=scope;item=p048;group=-;lang=zh;inst=tr-p048-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	if you follow ts-station-service's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=tr-p048-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-food-service 一路呼叫下去，最後會牽涉到哪些服務？	cap=scope;item=p048;group=-;lang=zh;inst=tr-p048-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	if you follow ts-food-service's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=tr-p048-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; chain	不是只有 ts-basic-service 直接呼叫的，經過其他服務間接用到的也要	cap=scope;item=p049;group=-;lang=zh;inst=tr-p049-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; service is the subject; chain	not only what ts-basic-service calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=tr-p049-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; chain	不是只有 ts-auth-service 直接呼叫的，經過其他服務間接用到的也要	cap=scope;item=p049;group=-;lang=zh;inst=tr-p049-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	not-only; service is the subject; service is the subject; chain	not only what ts-auth-service calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=tr-p049-2
+train-ticket	startup-needs	1	UNKNOWN	UNKNOWN		ts-travel-service 要能跑起來，背後所有得先存在的服務是哪些？	cap=scope;item=p050;group=-;lang=zh;inst=tr-p050-1
+train-ticket	startup-needs	1	UNKNOWN	UNKNOWN		for ts-travel-service to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=tr-p050-1
+train-ticket	startup-needs	1	UNKNOWN	UNKNOWN		ts-gateway-service 要能跑起來，背後所有得先存在的服務是哪些？	cap=scope;item=p050;group=-;lang=zh;inst=tr-p050-2
+train-ticket	startup-needs	1	UNKNOWN	UNKNOWN		for ts-gateway-service to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=tr-p050-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	只算直接呼叫 ts-config-service 的，有哪些？	cap=scope;item=p051;group=-;lang=zh;inst=tr-p051-1
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop; service is the object	only counting direct callers, who calls ts-config-service?	cap=scope;item=p051;group=-;lang=en;inst=tr-p051-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	只算直接呼叫 ts-inside-payment-service 的，有哪些？	cap=scope;item=p051;group=-;lang=zh;inst=tr-p051-2
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop; service is the object	only counting direct callers, who calls ts-inside-payment-service?	cap=scope;item=p051;group=-;lang=en;inst=tr-p051-2
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	ts-seat-service 的直接呼叫者，間接的先不管	cap=scope;item=p052;group=-;lang=zh;inst=tr-p052-1
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	ts-seat-service's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=tr-p052-1
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	ts-station-service 的直接呼叫者，間接的先不管	cap=scope;item=p052;group=-;lang=zh;inst=tr-p052-2
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop; negated chain	ts-station-service's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=tr-p052-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接依賴 ts-gateway-service？透過別人依賴的不算	cap=scope;item=p053;group=-;lang=zh;inst=tr-p053-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what depends on ts-gateway-service directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=tr-p053-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	哪些服務直接依賴 ts-config-service？透過別人依賴的不算	cap=scope;item=p053;group=-;lang=zh;inst=tr-p053-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what depends on ts-config-service directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=tr-p053-2
+train-ticket	dependents-of	1	UP	ONE_HOP	one-hop; service is the object	往回只看一層，誰呼叫 ts-travel-service	cap=scope;item=p054;group=-;lang=zh;inst=tr-p054-1
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	one level back only, who calls ts-travel-service	cap=scope;item=p054;group=-;lang=en;inst=tr-p054-1
+train-ticket	dependents-of	1	UP	ONE_HOP	one-hop; service is the object	往回只看一層，誰呼叫 ts-inside-payment-service	cap=scope;item=p054;group=-;lang=zh;inst=tr-p054-2
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	one level back only, who calls ts-inside-payment-service	cap=scope;item=p054;group=-;lang=en;inst=tr-p054-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	直接打 ts-route-service 的服務有哪幾個	cap=scope;item=p055;group=-;lang=zh;inst=tr-p055-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services hit ts-route-service directly	cap=scope;item=p055;group=-;lang=en;inst=tr-p055-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	直接打 ts-station-service 的服務有哪幾個	cap=scope;item=p055;group=-;lang=zh;inst=tr-p055-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	which services hit ts-station-service directly	cap=scope;item=p055;group=-;lang=en;inst=tr-p055-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	所有直接或間接依賴 ts-price-service 的服務	cap=scope;item=p056;group=-;lang=zh;inst=tr-p056-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	every service that depends on ts-price-service, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=tr-p056-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	所有直接或間接依賴 ts-route-service 的服務	cap=scope;item=p056;group=-;lang=zh;inst=tr-p056-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	every service that depends on ts-route-service, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=tr-p056-2
+train-ticket	impact-of	1	UP	TRANSITIVE	up word; up word; chain	ts-preserve-service 的呼叫者，以及呼叫者的呼叫者，一路往回追	cap=scope;item=p057;group=-;lang=zh;inst=tr-p057-1
+train-ticket	impact-of	1	UP	TRANSITIVE	up word; up word; chain	callers of ts-preserve-service, and their callers, all the way back	cap=scope;item=p057;group=-;lang=en;inst=tr-p057-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	遞迴列出依賴 ts-payment-service 的所有服務	cap=scope;item=p058;group=-;lang=zh;inst=tr-p058-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	recursively list everything that depends on ts-payment-service	cap=scope;item=p058;group=-;lang=en;inst=tr-p058-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	遞迴列出依賴 ts-seat-service 的所有服務	cap=scope;item=p058;group=-;lang=zh;inst=tr-p058-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	recursively list everything that depends on ts-seat-service	cap=scope;item=p058;group=-;lang=en;inst=tr-p058-2
+train-ticket	impact-of	1	UP	TRANSITIVE	not-only; service is the object; service is the object; chain	不只直接呼叫 ts-food-service 的，經過中間服務間接呼叫到它的也要列	cap=scope;item=p059;group=-;lang=zh;inst=tr-p059-1
+train-ticket	impact-of	1	UP	TRANSITIVE	not-only; up word; service is the object; chain	not just the direct callers of ts-food-service, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=tr-p059-1
+train-ticket	impact-of	1	UP	TRANSITIVE	not-only; service is the object; service is the object; chain	不只直接呼叫 ts-inside-payment-service 的，經過中間服務間接呼叫到它的也要列	cap=scope;item=p059;group=-;lang=zh;inst=tr-p059-2
+train-ticket	impact-of	1	UP	TRANSITIVE	not-only; up word; service is the object; chain	not just the direct callers of ts-inside-payment-service, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=tr-p059-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	會一路呼叫到 ts-basic-service 的整條鏈上，所有服務有哪些？	cap=scope;item=p060;group=-;lang=zh;inst=tr-p060-1
+train-ticket	impact-of	1	UNKNOWN	UNKNOWN		every service on any call chain that ends at ts-basic-service?	cap=scope;item=p060;group=-;lang=en;inst=tr-p060-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	會一路呼叫到 ts-seat-service 的整條鏈上，所有服務有哪些？	cap=scope;item=p060;group=-;lang=zh;inst=tr-p060-2
+train-ticket	impact-of	1	UNKNOWN	UNKNOWN		every service on any call chain that ends at ts-seat-service?	cap=scope;item=p060;group=-;lang=en;inst=tr-p060-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	我在改 ts-cancel-service 的設定，只想確認它直接呼叫哪幾個服務，不用往下追	cap=direction-scope;item=p061;group=-;lang=zh;inst=tr-p061-1
+train-ticket	dependencies-of	2	UNKNOWN	UNKNOWN		changing ts-cancel-service's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=tr-p061-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	我在改 ts-gateway-service 的設定，只想確認它直接呼叫哪幾個服務，不用往下追	cap=direction-scope;item=p061;group=-;lang=zh;inst=tr-p061-2
+train-ticket	dependencies-of	2	UNKNOWN	UNKNOWN		changing ts-gateway-service's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=tr-p061-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	ts-payment-service 自己會去呼叫誰？只要直接的，不是誰呼叫它	cap=direction-scope;item=p062;group=-;lang=zh;inst=tr-p062-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	who does ts-payment-service itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=tr-p062-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	ts-order-service 自己會去呼叫誰？只要直接的，不是誰呼叫它	cap=direction-scope;item=p062;group=-;lang=zh;inst=tr-p062-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	who does ts-order-service itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=tr-p062-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	down word; service is the subject; one-hop	要幫 ts-food-service 設逾時，它直接連出去的服務有哪些	cap=direction-scope;item=p063;group=-;lang=zh;inst=tr-p063-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	setting timeouts for ts-food-service — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=tr-p063-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	down word; service is the subject; one-hop	要幫 ts-price-service 設逾時，它直接連出去的服務有哪些	cap=direction-scope;item=p063;group=-;lang=zh;inst=tr-p063-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	setting timeouts for ts-price-service — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=tr-p063-2
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		從 ts-user-service 出發往外一步會到哪些服務？反方向的不要	cap=direction-scope;item=p064;group=-;lang=zh;inst=tr-p064-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		starting from ts-user-service, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=tr-p064-1
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		從 ts-notification-service 出發往外一步會到哪些服務？反方向的不要	cap=direction-scope;item=p064;group=-;lang=zh;inst=tr-p064-2
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		starting from ts-notification-service, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=tr-p064-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; service is the subject; one-hop	ts-config-service 的直接依賴是哪些？不是依賴 ts-config-service 的那些	cap=direction-scope;item=p065;group=-;lang=zh;inst=tr-p065-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	what are ts-config-service's direct dependencies? not the things that depend on ts-config-service	cap=direction-scope;item=p065;group=-;lang=en;inst=tr-p065-1
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; service is the subject; one-hop	ts-gateway-service 的直接依賴是哪些？不是依賴 ts-gateway-service 的那些	cap=direction-scope;item=p065;group=-;lang=zh;inst=tr-p065-2
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	what are ts-gateway-service's direct dependencies? not the things that depend on ts-gateway-service	cap=direction-scope;item=p065;group=-;lang=en;inst=tr-p065-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	ts-travel-service 要改介面，先看哪些服務直接在呼叫它	cap=direction-scope;item=p066;group=-;lang=zh;inst=tr-p066-1
+train-ticket	dependents-of	1	UP	ONE_HOP	failure/change; service is the object; one-hop	about to change ts-travel-service's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=tr-p066-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	ts-price-service 要改介面，先看哪些服務直接在呼叫它	cap=direction-scope;item=p066;group=-;lang=zh;inst=tr-p066-2
+train-ticket	dependents-of	1	UP	ONE_HOP	failure/change; service is the object; one-hop	about to change ts-price-service's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=tr-p066-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	誰直接依賴 ts-inside-payment-service？我不是問 ts-inside-payment-service 依賴誰	cap=direction-scope;item=p067;group=-;lang=zh;inst=tr-p067-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what directly depends on ts-inside-payment-service? i'm not asking what ts-inside-payment-service depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=tr-p067-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	誰直接依賴 ts-seat-service？我不是問 ts-seat-service 依賴誰	cap=direction-scope;item=p067;group=-;lang=zh;inst=tr-p067-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	what directly depends on ts-seat-service? i'm not asking what ts-seat-service depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=tr-p067-2
+train-ticket	dependents-of	1	UP	UNKNOWN	failure/change; service is the object; one-hop; chain; scope cues disagree	ts-seat-service 下線前要通知直接呼叫它的團隊，是哪些服務？間接的之後再說	cap=direction-scope;item=p068;group=-;lang=zh;inst=tr-p068-1
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; one-hop; chain; direction cues disagree; scope cues disagree	before we take ts-seat-service offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=tr-p068-1
+train-ticket	dependents-of	1	UP	UNKNOWN	failure/change; service is the object; one-hop; chain; scope cues disagree	ts-inside-payment-service 下線前要通知直接呼叫它的團隊，是哪些服務？間接的之後再說	cap=direction-scope;item=p068;group=-;lang=zh;inst=tr-p068-2
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; one-hop; chain; direction cues disagree; scope cues disagree	before we take ts-inside-payment-service offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=tr-p068-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	ts-notification-service 這個資料庫要搬家，直接連到它的服務有哪些？	cap=direction-scope;item=p069;group=-;lang=zh;inst=tr-p069-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	we're migrating the ts-notification-service database, which services connect to it directly?	cap=direction-scope;item=p069;group=-;lang=en;inst=tr-p069-1
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	ts-price-service 這個資料庫要搬家，直接連到它的服務有哪些？	cap=direction-scope;item=p069;group=-;lang=zh;inst=tr-p069-2
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	we're migrating the ts-price-service database, which services connect to it directly?	cap=direction-scope;item=p069;group=-;lang=en;inst=tr-p069-2
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop	ts-user-service 上一層的呼叫者是誰，再往上的不用	cap=direction-scope;item=p070;group=-;lang=zh;inst=tr-p070-1
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	who are the callers right above ts-user-service? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=tr-p070-1
+train-ticket	dependents-of	1	UP	ONE_HOP	up word; one-hop	ts-cancel-service 上一層的呼叫者是誰，再往上的不用	cap=direction-scope;item=p070;group=-;lang=zh;inst=tr-p070-2
+train-ticket	dependents-of	1	UP	UNKNOWN	up word	who are the callers right above ts-cancel-service? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=tr-p070-2
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up; start-up	單獨把 ts-gateway-service 啟動之前，要先起哪些服務？依賴的依賴也算	cap=direction-scope;item=p071;group=-;lang=zh;inst=tr-p071-1
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up; down word	before bringing ts-gateway-service up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=tr-p071-1
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up; start-up	單獨把 ts-config-service 啟動之前，要先起哪些服務？依賴的依賴也算	cap=direction-scope;item=p071;group=-;lang=zh;inst=tr-p071-2
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up; down word	before bringing ts-config-service up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=tr-p071-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-route-service 起不來，它一路依賴下去的所有服務有哪些？我要逐一確認是不是都活著	cap=direction-scope;item=p072;group=-;lang=zh;inst=tr-p072-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-route-service won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=tr-p072-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-inside-payment-service 起不來，它一路依賴下去的所有服務有哪些？我要逐一確認是不是都活著	cap=direction-scope;item=p072;group=-;lang=zh;inst=tr-p072-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	ts-inside-payment-service won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=tr-p072-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	down word; service is the subject; chain	ts-gateway-service 往下呼叫的整條鏈，不是呼叫它的那些	cap=direction-scope;item=p073;group=-;lang=zh;inst=tr-p073-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	the whole chain of what ts-gateway-service calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=tr-p073-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	down word; service is the subject; chain	ts-user-service 往下呼叫的整條鏈，不是呼叫它的那些	cap=direction-scope;item=p073;group=-;lang=zh;inst=tr-p073-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	the whole chain of what ts-user-service calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=tr-p073-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	要在測試環境單跑 ts-inside-payment-service，得把它直接跟間接需要的服務都帶上，是哪些	cap=direction-scope;item=p074;group=-;lang=zh;inst=tr-p074-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	spinning up ts-inside-payment-service alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=tr-p074-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	要在測試環境單跑 ts-user-service，得把它直接跟間接需要的服務都帶上，是哪些	cap=direction-scope;item=p074;group=-;lang=zh;inst=tr-p074-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	spinning up ts-user-service alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=tr-p074-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	把 ts-inside-payment-service 依賴的服務遞迴展開全部列出來，不要列依賴它的	cap=direction-scope;item=p075;group=-;lang=zh;inst=tr-p075-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	expand what ts-inside-payment-service depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=tr-p075-1
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	把 ts-config-service 依賴的服務遞迴展開全部列出來，不要列依賴它的	cap=direction-scope;item=p075;group=-;lang=zh;inst=tr-p075-2
+train-ticket	startup-needs	1	DOWN	TRANSITIVE	service is the subject; chain	expand what ts-config-service depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=tr-p075-2
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; failure/change; chain; chain	ts-user-service 掛了的話，會連帶影響到哪些服務？包含間接的	cap=direction-scope;item=p076;group=-;lang=zh;inst=tr-p076-1
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	if ts-user-service goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=tr-p076-1
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; failure/change; chain; chain	ts-order-service 掛了的話，會連帶影響到哪些服務？包含間接的	cap=direction-scope;item=p076;group=-;lang=zh;inst=tr-p076-2
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	if ts-order-service goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=tr-p076-2
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain; chain	ts-order-service 改介面會波及誰？一路往回算，不是它呼叫的那些	cap=direction-scope;item=p077;group=-;lang=zh;inst=tr-p077-1
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	who's affected if ts-order-service changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=tr-p077-1
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain; chain	ts-food-service 改介面會波及誰？一路往回算，不是它呼叫的那些	cap=direction-scope;item=p077;group=-;lang=zh;inst=tr-p077-2
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	who's affected if ts-food-service changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=tr-p077-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	ts-price-service 這個資料庫要搬家，所有直接或間接靠它的服務都列出來	cap=direction-scope;item=p078;group=-;lang=zh;inst=tr-p078-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	migrating the ts-price-service database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=tr-p078-1
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	ts-route-service 這個資料庫要搬家，所有直接或間接靠它的服務都列出來	cap=direction-scope;item=p078;group=-;lang=zh;inst=tr-p078-2
+train-ticket	impact-of	1	UP	TRANSITIVE	service is the object; chain	migrating the ts-route-service database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=tr-p078-2
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	昨晚 ts-notification-service 停了十分鐘，哪些服務可能被拖累？經過其他服務間接受影響的也要	cap=direction-scope;item=p079;group=-;lang=zh;inst=tr-p079-1
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	ts-notification-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=tr-p079-1
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	昨晚 ts-seat-service 停了十分鐘，哪些服務可能被拖累？經過其他服務間接受影響的也要	cap=direction-scope;item=p079;group=-;lang=zh;inst=tr-p079-2
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	ts-seat-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=tr-p079-2
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; service is the object; chain	要停掉 ts-config-service 做維護，整條依賴它的鏈上有哪些服務？	cap=direction-scope;item=p080;group=-;lang=zh;inst=tr-p080-1
+train-ticket	impact-of	1	UP	UNKNOWN	service is the object	planning maintenance on ts-config-service: what's every service in the chain that depends on it?	cap=direction-scope;item=p080;group=-;lang=en;inst=tr-p080-1
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; service is the object; chain	要停掉 ts-travel-service 做維護，整條依賴它的鏈上有哪些服務？	cap=direction-scope;item=p080;group=-;lang=zh;inst=tr-p080-2
+train-ticket	impact-of	1	UP	UNKNOWN	service is the object	planning maintenance on ts-travel-service: what's every service in the chain that depends on it?	cap=direction-scope;item=p080;group=-;lang=en;inst=tr-p080-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-ui-dashboard 會不會呼叫到 ts-cancel-service？間接的也算	cap=near-miss;item=p081;group=-;lang=zh;inst=tr-p081-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		does ts-ui-dashboard end up calling ts-cancel-service, even indirectly?	cap=near-miss;item=p081;group=-;lang=en;inst=tr-p081-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-food-service 會不會呼叫到 ts-preserve-service？間接的也算	cap=near-miss;item=p081;group=-;lang=zh;inst=tr-p081-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		does ts-food-service end up calling ts-preserve-service, even indirectly?	cap=near-miss;item=p081;group=-;lang=en;inst=tr-p081-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-payment-service 是經過哪些服務才連到 ts-station-service 的？	cap=near-miss;item=p082;group=-;lang=zh;inst=tr-p082-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		which services does ts-payment-service go through to reach ts-station-service?	cap=near-miss;item=p082;group=-;lang=en;inst=tr-p082-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-notification-service 是經過哪些服務才連到 ts-travel-service 的？	cap=near-miss;item=p082;group=-;lang=zh;inst=tr-p082-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		which services does ts-notification-service go through to reach ts-travel-service?	cap=near-miss;item=p082;group=-;lang=en;inst=tr-p082-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-config-service 是 ts-gateway-service 的依賴嗎	cap=near-miss;item=p083;group=-;lang=zh;inst=tr-p083-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		is ts-config-service one of ts-gateway-service's dependencies	cap=near-miss;item=p083;group=-;lang=en;inst=tr-p083-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-cancel-service 是 ts-route-service 的依賴嗎	cap=near-miss;item=p083;group=-;lang=zh;inst=tr-p083-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		is ts-cancel-service one of ts-route-service's dependencies	cap=near-miss;item=p083;group=-;lang=en;inst=tr-p083-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		從 ts-route-service 到 ts-food-service 的呼叫鏈是怎麼走的	cap=near-miss;item=p084;group=-;lang=zh;inst=tr-p084-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		how does the call chain go from ts-route-service to ts-food-service	cap=near-miss;item=p084;group=-;lang=en;inst=tr-p084-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		從 ts-preserve-service 到 ts-station-service 的呼叫鏈是怎麼走的	cap=near-miss;item=p084;group=-;lang=zh;inst=tr-p084-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		how does the call chain go from ts-preserve-service to ts-station-service	cap=near-miss;item=p084;group=-;lang=en;inst=tr-p084-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-inside-payment-service 掛了，ts-user-service 會受影響嗎？	cap=near-miss;item=p085;group=-;lang=zh;inst=tr-p085-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		if ts-inside-payment-service goes down, does ts-user-service get affected?	cap=near-miss;item=p085;group=-;lang=en;inst=tr-p085-1
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-travel-service 掛了，ts-inside-payment-service 會受影響嗎？	cap=near-miss;item=p085;group=-;lang=zh;inst=tr-p085-2
+train-ticket	path	2	UNKNOWN	UNKNOWN		if ts-travel-service goes down, does ts-inside-payment-service get affected?	cap=near-miss;item=p085;group=-;lang=en;inst=tr-p085-2
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; direction cues disagree	畫出 ts-auth-service 附近的相依圖，呼叫它的和它呼叫的都要	cap=near-miss;item=p086;group=-;lang=zh;inst=tr-p086-1
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	draw the dependency graph around ts-auth-service, both its callers and what it calls	cap=near-miss;item=p086;group=-;lang=en;inst=tr-p086-1
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	service is the object; service is the subject; direction cues disagree	畫出 ts-food-service 附近的相依圖，呼叫它的和它呼叫的都要	cap=near-miss;item=p086;group=-;lang=zh;inst=tr-p086-2
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	up word; service is the subject; direction cues disagree	draw the dependency graph around ts-food-service, both its callers and what it calls	cap=near-miss;item=p086;group=-;lang=en;inst=tr-p086-2
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	給我一張 ts-payment-service 上下游的圖	cap=near-miss;item=p087;group=-;lang=zh;inst=tr-p087-1
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	give me a picture of ts-payment-service with its upstream and downstream	cap=near-miss;item=p087;group=-;lang=en;inst=tr-p087-1
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	給我一張 ts-gateway-service 上下游的圖	cap=near-miss;item=p087;group=-;lang=zh;inst=tr-p087-2
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN	both sides; direction cues disagree	give me a picture of ts-gateway-service with its upstream and downstream	cap=near-miss;item=p087;group=-;lang=en;inst=tr-p087-2
+train-ticket	subgraph	1	DOWN	UNKNOWN	its dependencies; service is the subject	把 ts-station-service 的依賴畫成圖	cap=near-miss;item=p088;group=-;lang=zh;inst=tr-p088-1
+train-ticket	subgraph	1	DOWN	UNKNOWN	its dependencies	draw ts-station-service's dependencies as a diagram	cap=near-miss;item=p088;group=-;lang=en;inst=tr-p088-1
+train-ticket	subgraph	1	DOWN	UNKNOWN	its dependencies; service is the subject	把 ts-notification-service 的依賴畫成圖	cap=near-miss;item=p088;group=-;lang=zh;inst=tr-p088-2
+train-ticket	subgraph	1	DOWN	UNKNOWN	its dependencies	draw ts-notification-service's dependencies as a diagram	cap=near-miss;item=p088;group=-;lang=en;inst=tr-p088-2
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN		我想看 ts-notification-service 周圍那一塊的圖，往外兩層	cap=near-miss;item=p089;group=-;lang=zh;inst=tr-p089-1
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN		show me a diagram of the area around ts-notification-service, two hops out	cap=near-miss;item=p089;group=-;lang=en;inst=tr-p089-1
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		整套系統要照什麼順序部署？被依賴的要先上	cap=near-miss;item=p090;group=-;lang=zh;inst=tr-p090-1
+train-ticket	deploy-order	1	UNKNOWN	UNKNOWN		what order should we deploy the whole system in? things that are depended on go first	cap=near-miss;item=p090;group=-;lang=en;inst=tr-p090-1
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		依照相依關係，所有服務的部署順序是什麼	cap=near-miss;item=p091;group=-;lang=zh;inst=tr-p091-1
+train-ticket	deploy-order	1	DOWN	UNKNOWN	down word	based on the dependencies, what's the deploy order for all services	cap=near-miss;item=p091;group=-;lang=en;inst=tr-p091-1
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		全部服務從零開始部署，誰先誰後	cap=near-miss;item=p092;group=-;lang=zh;inst=tr-p092-1
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		deploying everything from scratch, what goes first and what goes after	cap=near-miss;item=p092;group=-;lang=en;inst=tr-p092-1
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		哪些服務有直接連資料庫？	cap=near-miss;item=p093;group=-;lang=zh;inst=tr-p093-1
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		which services talk to a database directly?	cap=near-miss;item=p093;group=-;lang=en;inst=tr-p093-1
+train-ticket	none	1	UP	UNKNOWN	service is the object	把所有呼叫 ts-notification-service 的服務都重啟	cap=near-miss;item=p095;group=-;lang=zh;inst=tr-p095-1
+train-ticket	none	1	UP	UNKNOWN	service is the object	restart everything that calls ts-notification-service	cap=near-miss;item=p095;group=-;lang=en;inst=tr-p095-1
+train-ticket	none	1	UP	UNKNOWN	service is the object	把所有呼叫 ts-price-service 的服務都重啟	cap=near-miss;item=p095;group=-;lang=zh;inst=tr-p095-2
+train-ticket	none	1	UP	UNKNOWN	service is the object	restart everything that calls ts-price-service	cap=near-miss;item=p095;group=-;lang=en;inst=tr-p095-2
+train-ticket	none	1	DOWN	UNKNOWN	service is the subject	幫 ts-user-service 依賴的每個服務各加一個副本	cap=near-miss;item=p096;group=-;lang=zh;inst=tr-p096-1
+train-ticket	none	1	DOWN	UNKNOWN	service is the subject	scale up each service ts-user-service depends on by one replica	cap=near-miss;item=p096;group=-;lang=en;inst=tr-p096-1
+train-ticket	none	1	DOWN	UNKNOWN	service is the subject	幫 ts-gateway-service 依賴的每個服務各加一個副本	cap=near-miss;item=p096;group=-;lang=zh;inst=tr-p096-2
+train-ticket	none	1	DOWN	UNKNOWN	service is the subject	scale up each service ts-gateway-service depends on by one replica	cap=near-miss;item=p096;group=-;lang=en;inst=tr-p096-2
+train-ticket	none	1	DOWN	ONE_HOP	service is the subject; one-hop	替 ts-seat-service 直接呼叫的每個服務寫一份重試設定	cap=near-miss;item=p097;group=-;lang=zh;inst=tr-p097-1
+train-ticket	none	2	UNKNOWN	UNKNOWN		write a retry config for every service ts-seat-service calls directly	cap=near-miss;item=p097;group=-;lang=en;inst=tr-p097-1
+train-ticket	none	1	DOWN	ONE_HOP	service is the subject; one-hop	替 ts-cancel-service 直接呼叫的每個服務寫一份重試設定	cap=near-miss;item=p097;group=-;lang=zh;inst=tr-p097-2
+train-ticket	none	2	UNKNOWN	UNKNOWN		write a retry config for every service ts-cancel-service calls directly	cap=near-miss;item=p097;group=-;lang=en;inst=tr-p097-2
+train-ticket	none	1	UP	UNKNOWN	service is the object	把依賴 ts-seat-service 的服務流量先切掉	cap=near-miss;item=p098;group=-;lang=zh;inst=tr-p098-1
+train-ticket	none	1	UP	UNKNOWN	service is the object	cut traffic to the services that depend on ts-seat-service	cap=near-miss;item=p098;group=-;lang=en;inst=tr-p098-1
+train-ticket	none	1	UP	UNKNOWN	service is the object	把依賴 ts-station-service 的服務流量先切掉	cap=near-miss;item=p098;group=-;lang=zh;inst=tr-p098-2
+train-ticket	none	1	UP	UNKNOWN	service is the object	cut traffic to the services that depend on ts-station-service	cap=near-miss;item=p098;group=-;lang=en;inst=tr-p098-2
+train-ticket	none	1	DOWN	TRANSITIVE	service is the subject; chain	把 ts-auth-service 跟它所有間接依賴一起關掉	cap=near-miss;item=p099;group=-;lang=zh;inst=tr-p099-1
+train-ticket	none	1	DOWN	TRANSITIVE	down word; chain	shut down ts-auth-service along with all of its indirect dependencies	cap=near-miss;item=p099;group=-;lang=en;inst=tr-p099-1
+train-ticket	none	1	DOWN	TRANSITIVE	service is the subject; chain	把 ts-ui-dashboard 跟它所有間接依賴一起關掉	cap=near-miss;item=p099;group=-;lang=zh;inst=tr-p099-2
+train-ticket	none	1	DOWN	TRANSITIVE	down word; chain	shut down ts-ui-dashboard along with all of its indirect dependencies	cap=near-miss;item=p099;group=-;lang=en;inst=tr-p099-2
+train-ticket	none	1	UP	UNKNOWN	failure/change	通知所有會受 ts-food-service 影響的服務負責人	cap=near-miss;item=p100;group=-;lang=zh;inst=tr-p100-1
+train-ticket	none	1	UNKNOWN	UNKNOWN		notify the owners of every service ts-food-service affects	cap=near-miss;item=p100;group=-;lang=en;inst=tr-p100-1
+train-ticket	none	1	UP	UNKNOWN	failure/change	通知所有會受 ts-ui-dashboard 影響的服務負責人	cap=near-miss;item=p100;group=-;lang=zh;inst=tr-p100-2
+train-ticket	none	1	UNKNOWN	UNKNOWN		notify the owners of every service ts-ui-dashboard affects	cap=near-miss;item=p100;group=-;lang=en;inst=tr-p100-2

@@ -1,0 +1,101 @@
+id	capability	group	expected	zh	en
+p001	direction	g01	dependencies-of	{X} 會呼叫哪些服務？	which services does {X} call?
+p002	direction	g01	dependents-of	哪些服務會呼叫 {X}？	which services call {X}?
+p003	direction	g02	dependencies-of	被 {X} 呼叫的服務有哪些？	what services are called by {X}?
+p004	direction	g02	dependents-of	{X} 被哪些服務呼叫？	what services is {X} called by?
+p005	direction	g03	dependents-of	{X} 的呼叫者有哪些？	who are {X}'s callers?
+p006	direction	g03	dependencies-of	{X} 呼叫的對象有哪些？	who are {X}'s callees?
+p007	direction	g04	dependencies-of	{X} 有去連哪些服務	what services does {X} connect to
+p008	direction	g04	dependents-of	有哪些服務會連到 {X}	what services connect to {X}
+p009	direction	g05	dependencies-of	我要的是 {X} 去呼叫誰，不是誰呼叫 {X}	i want who {X} calls, not who calls {X}
+p010	direction	g05	dependents-of	我要的是誰呼叫 {X}，不是 {X} 去呼叫誰	i want who calls {X}, not who {X} calls
+p011	direction	-	dependencies-of	{X} 依賴哪些服務？	what services does {X} rely on?
+p012	direction	-	dependencies-of	{X} 會送請求給哪些服務？	which services does {X} send requests to?
+p013	direction	-	dependencies-of	{X} 用到了哪些其他服務？	what other services does {X} use?
+p014	direction	-	dependencies-of	{X} 對外會打哪幾個服務	which services does {X} hit
+p015	direction	-	dependencies-of	{X} 是哪些服務的客戶端？	{X} is a client of which services?
+p016	direction	-	dependencies-of	哪些服務是被 {X} 依賴的？	which services are depended on by {X}?
+p017	direction	-	dependencies-of	列出 {X} 會去呼叫的服務	list the services {X} calls
+p018	direction	-	dependencies-of	{X} 使用哪些服務提供的介面？	whose APIs does {X} consume?
+p019	direction	-	dependencies-of	{X} 會主動去找哪些服務？	which services does {X} reach out to?
+p020	direction	-	dependencies-of	我在讀 {X} 的程式，想知道它會呼叫哪些服務	reading {X}'s code — which services does it call?
+p021	direction	-	dependents-of	誰在呼叫 {X}？	who's calling {X}?
+p022	direction	-	dependents-of	{X} 被誰依賴？	what depends on {X}?
+p023	direction	-	dependents-of	有哪些服務是 {X} 的使用者	which services are consumers of {X}
+p024	direction	-	dependents-of	{X} 的客戶端有哪些？	what are the clients of {X}?
+p025	direction	-	dependents-of	哪些服務會送請求到 {X}？	which services send requests to {X}?
+p026	direction	-	dependents-of	依賴 {X} 的服務有哪些？	what services rely on {X}?
+p027	direction	-	dependents-of	{X} 的流量是從哪些服務打進來的？	where does {X}'s traffic come from, which services call it?
+p028	direction	-	dependents-of	{X} 被哪幾個服務用到	{X} is used by which services
+p029	direction	-	dependents-of	{X} 的扇入是哪些服務？	what's the fan-in of {X}, which services?
+p030	direction	-	dependents-of	{X} 的介面最近回應很慢，想先看是哪些服務在呼叫它	{X}'s API has been slow lately — which services are calling it?
+p031	scope	g06	dependencies-of	{X} 直接呼叫哪些服務？只要第一層	what does {X} call directly? just the first level
+p032	scope	g06	startup-needs	{X} 呼叫哪些服務？連它們再呼叫的也全部列出來	what does {X} call? include everything those call in turn, all of it
+p033	scope	g07	dependencies-of	{X} 依賴哪些服務？間接的不算	what does {X} depend on? indirect ones don't count
+p034	scope	g07	startup-needs	{X} 依賴哪些服務？間接的也要算	what does {X} depend on? count the indirect ones too
+p035	scope	g08	dependents-of	哪些服務直接呼叫 {X}？	which services call {X} directly?
+p036	scope	g08	impact-of	哪些服務直接或間接呼叫到 {X}？	which services call {X}, directly or indirectly?
+p037	scope	g09	dependents-of	依賴 {X} 的服務，只看直接依賴的就好	services that depend on {X}, just the direct ones
+p038	scope	g09	impact-of	依賴 {X} 的服務，不只直接的，整條鏈都要	services that depend on {X}, not just the direct ones, the whole chain
+p039	scope	-	dependencies-of	{X} 的直接相依服務有哪些	what are {X}'s direct dependencies
+p040	scope	-	dependencies-of	只看一層：{X} 呼叫了誰？	one hop only: who does {X} call?
+p041	scope	-	dependencies-of	{X} 自己直接打的服務就好，不用往下展開	just the services {X} hits itself, don't expand further
+p042	scope	-	dependencies-of	不要整棵相依樹，我只要 {X} 最近的那一層依賴	not the whole dependency tree, i only want {X}'s immediate dependencies
+p043	scope	-	dependencies-of	{X} 第一手呼叫的服務有哪些？經過別的服務才到的不用	which services does {X} call firsthand? ones reached through other services don't count
+p044	scope	-	dependencies-of	從 {X} 往外只走一步，會碰到哪些服務？	going out from {X} one step only, which services do you hit?
+p045	scope	-	startup-needs	列出 {X} 完整的相依樹，所有層級的服務都要	list {X}'s full dependency tree, every level
+p046	scope	-	startup-needs	{X} 依賴的服務，還有那些服務的依賴，全部	{X}'s dependencies and their dependencies as well, all of them
+p047	scope	-	startup-needs	遞迴找出 {X} 用到的所有服務	recursively find every service {X} uses
+p048	scope	-	startup-needs	{X} 一路呼叫下去，最後會牽涉到哪些服務？	if you follow {X}'s calls all the way down, which services end up involved?
+p049	scope	-	startup-needs	不是只有 {X} 直接呼叫的，經過其他服務間接用到的也要	not only what {X} calls directly, also what it uses indirectly through other services
+p050	scope	-	startup-needs	{X} 要能跑起來，背後所有得先存在的服務是哪些？	for {X} to run, what's everything that has to exist behind it?
+p051	scope	-	dependents-of	只算直接呼叫 {X} 的，有哪些？	only counting direct callers, who calls {X}?
+p052	scope	-	dependents-of	{X} 的直接呼叫者，間接的先不管	{X}'s direct callers, ignore the indirect ones for now
+p053	scope	-	dependents-of	哪些服務直接依賴 {X}？透過別人依賴的不算	what depends on {X} directly? going through something else doesn't count
+p054	scope	-	dependents-of	往回只看一層，誰呼叫 {X}	one level back only, who calls {X}
+p055	scope	-	dependents-of	直接打 {X} 的服務有哪幾個	which services hit {X} directly
+p056	scope	-	impact-of	所有直接或間接依賴 {X} 的服務	every service that depends on {X}, directly or indirectly
+p057	scope	-	impact-of	{X} 的呼叫者，以及呼叫者的呼叫者，一路往回追	callers of {X}, and their callers, all the way back
+p058	scope	-	impact-of	遞迴列出依賴 {X} 的所有服務	recursively list everything that depends on {X}
+p059	scope	-	impact-of	不只直接呼叫 {X} 的，經過中間服務間接呼叫到它的也要列	not just the direct callers of {X}, include the ones that reach it through other services
+p060	scope	-	impact-of	會一路呼叫到 {X} 的整條鏈上，所有服務有哪些？	every service on any call chain that ends at {X}?
+p061	direction-scope	-	dependencies-of	我在改 {X} 的設定，只想確認它直接呼叫哪幾個服務，不用往下追	changing {X}'s config, just want to confirm which services it calls directly, no need to go deeper
+p062	direction-scope	-	dependencies-of	{X} 自己會去呼叫誰？只要直接的，不是誰呼叫它	who does {X} itself call? direct only, not who calls it
+p063	direction-scope	-	dependencies-of	要幫 {X} 設逾時，它直接連出去的服務有哪些	setting timeouts for {X} — what services does it connect out to directly
+p064	direction-scope	-	dependencies-of	從 {X} 出發往外一步會到哪些服務？反方向的不要	starting from {X}, one step outward, which services? not the reverse direction
+p065	direction-scope	-	dependencies-of	{X} 的直接依賴是哪些？不是依賴 {X} 的那些	what are {X}'s direct dependencies? not the things that depend on {X}
+p066	direction-scope	-	dependents-of	{X} 要改介面，先看哪些服務直接在呼叫它	about to change {X}'s API — which services call it directly?
+p067	direction-scope	-	dependents-of	誰直接依賴 {X}？我不是問 {X} 依賴誰	what directly depends on {X}? i'm not asking what {X} depends on
+p068	direction-scope	-	dependents-of	{X} 下線前要通知直接呼叫它的團隊，是哪些服務？間接的之後再說	before we take {X} offline we need to ping the teams that call it directly, which services? indirect ones can wait
+p069	direction-scope	-	dependents-of	{X} 這個資料庫要搬家，直接連到它的服務有哪些？	we're migrating the {X} database, which services connect to it directly?
+p070	direction-scope	-	dependents-of	{X} 上一層的呼叫者是誰，再往上的不用	who are the callers right above {X}? nothing further up
+p071	direction-scope	-	startup-needs	單獨把 {X} 啟動之前，要先起哪些服務？依賴的依賴也算	before bringing {X} up on its own, what needs to be running first? dependencies of dependencies count
+p072	direction-scope	-	startup-needs	{X} 起不來，它一路依賴下去的所有服務有哪些？我要逐一確認是不是都活著	{X} won't start. which services does it depend on all the way down? i want to check each one is alive
+p073	direction-scope	-	startup-needs	{X} 往下呼叫的整條鏈，不是呼叫它的那些	the whole chain of what {X} calls, not the ones calling it
+p074	direction-scope	-	startup-needs	要在測試環境單跑 {X}，得把它直接跟間接需要的服務都帶上，是哪些	spinning up {X} alone in a test env, need to bring along everything it needs directly and indirectly, which services
+p075	direction-scope	-	startup-needs	把 {X} 依賴的服務遞迴展開全部列出來，不要列依賴它的	expand what {X} depends on recursively and list it all, not what depends on it
+p076	direction-scope	-	impact-of	{X} 掛了的話，會連帶影響到哪些服務？包含間接的	if {X} goes down, which services get hit, including indirectly?
+p077	direction-scope	-	impact-of	{X} 改介面會波及誰？一路往回算，不是它呼叫的那些	who's affected if {X} changes its API? trace back all the way, not the stuff it calls
+p078	direction-scope	-	impact-of	{X} 這個資料庫要搬家，所有直接或間接靠它的服務都列出來	migrating the {X} database, list every service that relies on it directly or indirectly
+p079	direction-scope	-	impact-of	昨晚 {X} 停了十分鐘，哪些服務可能被拖累？經過其他服務間接受影響的也要	{X} was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+p080	direction-scope	-	impact-of	要停掉 {X} 做維護，整條依賴它的鏈上有哪些服務？	planning maintenance on {X}: what's every service in the chain that depends on it?
+p081	near-miss	-	path	{X} 會不會呼叫到 {Y}？間接的也算	does {X} end up calling {Y}, even indirectly?
+p082	near-miss	-	path	{X} 是經過哪些服務才連到 {Y} 的？	which services does {X} go through to reach {Y}?
+p083	near-miss	-	path	{Y} 是 {X} 的依賴嗎	is {Y} one of {X}'s dependencies
+p084	near-miss	-	path	從 {X} 到 {Y} 的呼叫鏈是怎麼走的	how does the call chain go from {X} to {Y}
+p085	near-miss	-	path	{Y} 掛了，{X} 會受影響嗎？	if {Y} goes down, does {X} get affected?
+p086	near-miss	-	subgraph	畫出 {X} 附近的相依圖，呼叫它的和它呼叫的都要	draw the dependency graph around {X}, both its callers and what it calls
+p087	near-miss	-	subgraph	給我一張 {X} 上下游的圖	give me a picture of {X} with its upstream and downstream
+p088	near-miss	-	subgraph	把 {X} 的依賴畫成圖	draw {X}'s dependencies as a diagram
+p089	near-miss	-	subgraph	我想看 {X} 周圍那一塊的圖，往外兩層	show me a diagram of the area around {X}, two hops out
+p090	near-miss	-	deploy-order	整套系統要照什麼順序部署？被依賴的要先上	what order should we deploy the whole system in? things that are depended on go first
+p091	near-miss	-	deploy-order	依照相依關係，所有服務的部署順序是什麼	based on the dependencies, what's the deploy order for all services
+p092	near-miss	-	deploy-order	全部服務從零開始部署，誰先誰後	deploying everything from scratch, what goes first and what goes after
+p093	near-miss	-	db-users	哪些服務有直接連資料庫？	which services talk to a database directly?
+p094	near-miss	-	db-users	有用到資料庫的服務是哪些	which services use a database
+p095	near-miss	-	none	把所有呼叫 {X} 的服務都重啟	restart everything that calls {X}
+p096	near-miss	-	none	幫 {X} 依賴的每個服務各加一個副本	scale up each service {X} depends on by one replica
+p097	near-miss	-	none	替 {X} 直接呼叫的每個服務寫一份重試設定	write a retry config for every service {X} calls directly
+p098	near-miss	-	none	把依賴 {X} 的服務流量先切掉	cut traffic to the services that depend on {X}
+p099	near-miss	-	none	把 {X} 跟它所有間接依賴一起關掉	shut down {X} along with all of its indirect dependencies
+p100	near-miss	-	none	通知所有會受 {X} 影響的服務負責人	notify the owners of every service {X} affects
