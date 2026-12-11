@@ -1,0 +1,487 @@
+# Question refiner on the hold-out
+
+- embedding model: `text-embedding-3-small`; chat model: `gpt-4.1-mini`
+- thresholds T=0.51 M=0.10 H=0.80; menu: 5 nearest intents × 3 examples, every other intent × 1 example; same-meaning judge on
+- hold-out: 728 questions; router confident on 79; deferred 649 (refiner ran on 602, skipped 47: missing node or edit-like)
+
+## coverage and confident-wrong: router alone vs router + accepted rewordings
+
+| group | n | router confident | router conf-wrong | + accepted | + accepted wrong | coverage before | coverage after | conf-wrong after |
+|---|---|---|---|---|---|---|---|---|
+| all | 728 | 79 | 9 | 409 | 103 | 10.9% | 67.0% | 112 |
+| project=bank-of-anthos | 350 | 37 | 5 | 189 | 43 | 10.6% | 64.6% | 48 |
+| project=train-ticket | 378 | 42 | 4 | 220 | 60 | 11.1% | 69.3% | 64 |
+| project=sock-shop | 0 | 0 | 0 | 0 | 0 | – | – | 0 |
+| lang=zh | 0 | 0 | 0 | 0 | 0 | – | – | 0 |
+| lang=en | 728 | 79 | 9 | 409 | 103 | 10.9% | 67.0% | 112 |
+| has_node=yes | 712 | 71 | 9 | 405 | 103 | 10.0% | 66.9% | 112 |
+| has_node=no | 16 | 8 | 0 | 4 | 0 | 50.0% | 75.0% | 0 |
+
+## the deferred rows: what each arm made of them
+
+(planner = status quo; rewrite = reworded and re-routed, accepted or rejected; pipeline = rewrite if accepted, else planner; pick = the model's label as it is)
+
+| group | deferred | planner correct | planner wrong | planner none | rewrite accepted | accepted wrong | pipeline correct | pipeline wrong | pipeline none | pick correct | pick wrong | pick none |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 649 | 460 | 184 | 5 | 409 | 103 | 443 | 201 | 5 | 405 | 197 | 0 |
+| project=bank-of-anthos | 313 | 214 | 96 | 3 | 189 | 43 | 213 | 97 | 3 | 199 | 91 | 0 |
+| project=train-ticket | 336 | 246 | 88 | 2 | 220 | 60 | 230 | 104 | 2 | 206 | 106 | 0 |
+| project=sock-shop | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| lang=zh | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| lang=en | 649 | 460 | 184 | 5 | 409 | 103 | 443 | 201 | 5 | 405 | 197 | 0 |
+| has_node=yes | 641 | 452 | 184 | 5 | 405 | 103 | 435 | 201 | 5 | 397 | 197 | 0 |
+| has_node=no | 8 | 8 | 0 | 0 | 4 | 0 | 8 | 0 | 0 | 8 | 0 | 0 |
+
+### Why rewordings were rejected (deferred rows)
+
+- rewrite routes unsure: 121
+- rewrite changes direction or scope: 1
+- rewrite drifts from the question: 50
+- rewrite changes language: 13
+- rewrite routes to another intent: 6
+- model: none of these: 2
+
+### Accepted rewordings that were WRONG
+
+- `Quels sont les services qui appellent contacts ?` expected [dependencies-of] → "which services use contacts?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services externes sont appelés par accounts-db ?` expected [dependencies-of] → "which external hosts are called by accounts-db?" → externals 0.83 (next dependents-of 0.67)
+- `Quels services sont clients de accounts-db ?` expected [dependencies-of] → "which services use accounts-db?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services sont dépendants de ledgerwriter ?` expected [dependencies-of] → "which services use ledgerwriter?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services dépendent de ledgerwriter ?` expected [dependencies-of] → "which services use ledgerwriter?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quelles interfaces fournies par quels services sont utilisées par ledger-db ?` expected [dependencies-of] → "which services use ledger-db?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `que appelle directement accounts-db ? seulement le premier niveau` expected [dependencies-of] → "qui appelle accounts-db ?" → dependents-of 0.83 (next dependencies-of 0.76)
+- `Quels services dépendent directement de transactionhistory ?` expected [dependencies-of] → "which services use transactionhistory?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services appellent balancereader, directement ou indirectement ?` expected [impact-of] → "which services use balancereader?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services appellent userservice, directement ou indirectement ?` expected [impact-of] → "which services use userservice?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels sont les services qui dépendent directement de accounts-db ?` expected [dependencies-of] → "which services use accounts-db?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Je ne veux pas tout l'arbre des dépendances, je veux seulement la couche de dépendance la plus proche de ledgerwriter.` expected [dependencies-of] → "show me a subgraph of ledgerwriter and its neighbours" → subgraph 1.00 (next path 0.49)
+- `liste complète de l'arbre de dépendance de accounts-db, à tous les niveaux` expected [startup-needs] → "what does accounts-db depend on?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `Les dépendances de accounts-db ainsi que leurs dépendances, toutes ensemble.` expected [startup-needs] → "show me a subgraph of accounts-db and its neighbours" → subgraph 1.00 (next path 0.49)
+- `Les dépendances de userservice ainsi que leurs dépendances, toutes ensemble.` expected [startup-needs] → "show me a subgraph of userservice and its neighbours" → subgraph 1.00 (next path 0.49)
+- `Trouver récursivement tous les services utilisés par contacts.` expected [startup-needs] → "which services does contacts use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `trouver récursivement tous les services que contacts utilise` expected [startup-needs] → "which services does contacts use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `Trouve récursivement tous les services utilisés par balancereader.` expected [startup-needs] → "which services does balancereader use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `trouver récursivement tous les services utilisés par balancereader` expected [startup-needs] → "which services does balancereader use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `Tous les services qui dépendent directement ou indirectement de transactionhistory.` expected [impact-of] → "which services use transactionhistory?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `tous les services qui dépendent de transactionhistory, directement ou indirectement` expected [impact-of] → "which services use transactionhistory?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Lister récursivement tous les services qui dépendent de ledger-db.` expected [impact-of] → "which services use ledger-db?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `liste récursivement tout ce qui dépend de ledger-db` expected [impact-of] → "qui dépend de ledger-db ?" → dependents-of 0.80 (next dependencies-of 0.74)
+- `Lister récursivement tous les services qui dépendent de contacts.` expected [impact-of] → "which services use contacts?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `liste récursive de tout ce qui dépend de contacts` expected [impact-of] → "who depends on contacts?" → dependents-of 1.00 (next dependencies-of 0.86)
+- `la chaîne complète de ce que frontend appelle, pas ceux qui l'appellent` expected [startup-needs] → "what does frontend call?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `Listez récursivement tous les services dont balancereader dépend, sans inclure ceux qui dépendent de balancereader.` expected [startup-needs] → "which services does balancereader use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `développez de manière récursive ce dont balancereader dépend et listez tout, pas ce qui dépend de lui` expected [startup-needs] → "what does balancereader depend on?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `Listez récursivement tous les services dont dépend ledgerwriter, sans inclure ceux qui dépendent de lui.` expected [startup-needs] → "which services does ledgerwriter use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `développez de manière récursive ce dont ledgerwriter dépend et listez tout, pas ce qui dépend de lui` expected [startup-needs] → "what does ledgerwriter depend on?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `La base de données balancereader doit être migrée, veuillez lister tous les services qui en dépendent directement ou indirectement.` expected [impact-of] → "which services use balancereader?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `En migrant la base de données balancereader, listez tous les services qui en dépendent directement ou indirectement.` expected [impact-of] → "which services use balancereader?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Pour arrêter transactionhistory pour maintenance, quels sont tous les services dans la chaîne de dépendance qui en dépendent ?` expected [impact-of] → "who depends on transactionhistory?" → dependents-of 1.00 (next dependencies-of 0.86)
+- `planification de la maintenance sur transactionhistory : quels sont tous les services dans la chaîne qui en dépendent ?` expected [impact-of] → "which services use transactionhistory?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Redémarrez tous les services qui appellent frontend.` expected [none] → "which services use frontend?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Redémarrez tous les services qui appellent userservice.` expected [none] → "which services use userservice?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `redémarre tout ce qui appelle userservice` expected [none] → "what calls into userservice?" → dependents-of 1.00 (next dependencies-of 0.82)
+- `Coupez d'abord le trafic des services qui dépendent de ledger-db.` expected [none] → "which services use ledger-db?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Coupez d'abord le trafic des services qui dépendent de contacts.` expected [none] → "which services use contacts?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `réduire le trafic vers les services qui dépendent de contacts` expected [none] → "which services use contacts?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Éteignez userservice ainsi que toutes ses dépendances indirectes.` expected [none] → "if userservice is unavailable, what stops working?" → impact-of 1.00 (next dependents-of 0.61)
+- `Notifier tous les responsables des services qui sont affectés par ledgerwriter.` expected [none] → "qui est affecté si ledgerwriter échoue ?" → impact-of 0.79 (next dependents-of 0.62)
+- `Notifier tous les responsables des services qui sont affectés par frontend.` expected [none] → "qui est affecté si frontend échoue ?" → impact-of 0.79 (next dependents-of 0.62)
+- `Quels services reçoivent des requêtes de ts-payment-service ?` expected [dependencies-of] → "which services use ts-payment-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services sont clients de ts-gateway-service ?` expected [dependencies-of] → "which services use ts-gateway-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services sont clients de ts-route-service ?` expected [dependencies-of] → "which services use ts-route-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services sont dépendants de ts-seat-service ?` expected [dependencies-of] → "which services use ts-seat-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services dépendent de ts-seat-service ?` expected [dependencies-of] → "which services use ts-seat-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services sont dépendants de ts-payment-service ?` expected [dependencies-of] → "which services use ts-payment-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services dépendent de ts-payment-service ?` expected [dependencies-of] → "which services use ts-payment-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services ts-payment-service appelle-t-il activement ?` expected [dependencies-of] → "which calls from ts-payment-service actually carried traffic?" → observed-edges 0.83 (next dependents-of 0.69)
+- `Quels services ts-price-service appelle-t-il activement ?` expected [dependencies-of] → "which calls from ts-price-service actually carried traffic?" → observed-edges 0.83 (next dependents-of 0.69)
+- `Quels services dépendent directement de ts-station-service ?` expected [dependencies-of] → "which services use ts-station-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `De quoi dépend ts-station-service ? Compte aussi les dépendances indirectes.` expected [startup-needs] → "what does ts-station-service depend on?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `Quels services appellent directement ou indirectement ts-basic-service ?` expected [impact-of] → "which services use ts-basic-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services appellent ts-basic-service, directement ou indirectement ?` expected [impact-of] → "which services use ts-basic-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services appellent directement ou indirectement ts-notification-service ?` expected [impact-of] → "which services use ts-notification-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Quels services appellent ts-notification-service, directement ou indirectement ?` expected [impact-of] → "which services use ts-notification-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Les services qui dépendent de ts-route-service, pas seulement les voisins directs, mais toute la chaîne.` expected [impact-of] → "which services use ts-route-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Les services qui dépendent de ts-payment-service, pas seulement les voisins directs, mais toute la chaîne.` expected [impact-of] → "quels services utilisent ts-payment-service ?" → dependents-of 0.85 (next dependencies-of 0.83)
+- `Quels sont les services directement dépendants de ts-order-service ?` expected [dependencies-of] → "which services use ts-order-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Liste complète de l'arbre de dépendance de ts-food-service, incluant tous les niveaux de services.` expected [startup-needs] → "which services does ts-food-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `liste complète de l'arbre de dépendance de ts-food-service, à tous les niveaux` expected [startup-needs] → "what does ts-food-service depend on?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `Liste complète de l'arbre de dépendance de ts-basic-service, incluant tous les niveaux de services.` expected [startup-needs] → "which services does ts-basic-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `liste complète de l'arbre de dépendance de ts-basic-service, à tous les niveaux` expected [startup-needs] → "what does ts-basic-service depend on?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `Tous les services dont ts-route-service dépend, ainsi que toutes les dépendances de ces services.` expected [startup-needs] → "show me a subgraph of ts-route-service and its neighbours" → subgraph 1.00 (next path 0.49)
+- `Les dépendances de ts-route-service ainsi que leurs dépendances, toutes ensemble.` expected [startup-needs] → "show me a subgraph of ts-route-service and its neighbours" → subgraph 1.00 (next path 0.49)
+- `Tous les services dont ts-ui-dashboard dépend, ainsi que toutes les dépendances de ces services.` expected [startup-needs] → "show me a subgraph of ts-ui-dashboard and its neighbours" → subgraph 1.00 (next path 0.49)
+- `Les dépendances de ts-ui-dashboard ainsi que leurs dépendances, toutes ensemble.` expected [startup-needs] → "show me a subgraph of ts-ui-dashboard and its neighbours" → subgraph 1.00 (next path 0.49)
+- `Trouve récursivement tous les services utilisés par ts-food-service.` expected [startup-needs] → "which services does ts-food-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `trouver récursivement tous les services utilisés par ts-food-service` expected [startup-needs] → "which services does ts-food-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `Trouve récursivement tous les services utilisés par ts-notification-service.` expected [startup-needs] → "which services does ts-notification-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `trouver récursivement tous les services utilisés par ts-notification-service` expected [startup-needs] → "which services does ts-notification-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `En partant de ts-station-service, quels sont tous les services impliqués dans la chaîne d'appels jusqu'à la fin ?` expected [startup-needs] → "which services are involved in the order flow starting from ts-station-service? draw them" → subgraph 0.90 (next dependents-of 0.57)
+- `Si vous suivez les appels de ts-food-service jusqu'au bout, quels services finissent par être impliqués ?` expected [startup-needs] → "which services does ts-food-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `Tous les services qui dépendent directement ou indirectement de ts-price-service.` expected [impact-of] → "which services use ts-price-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `tous les services qui dépendent de ts-price-service, directement ou indirectement` expected [impact-of] → "which services use ts-price-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Tous les services qui dépendent directement ou indirectement de ts-route-service.` expected [impact-of] → "which services use ts-route-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `tous les services qui dépendent de ts-route-service, directement ou indirectement` expected [impact-of] → "which services use ts-route-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Lister récursivement tous les services qui dépendent de ts-payment-service.` expected [impact-of] → "which services use ts-payment-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `liste récursive de tout ce qui dépend de ts-payment-service` expected [impact-of] → "who depends on ts-payment-service?" → dependents-of 1.00 (next dependencies-of 0.86)
+- `Lister récursivement tous les services qui dépendent de ts-seat-service.` expected [impact-of] → "which services use ts-seat-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `liste récursive de tout ce qui dépend de ts-seat-service` expected [impact-of] → "who depends on ts-seat-service?" → dependents-of 1.00 (next dependencies-of 0.86)
+- `Quels sont tous les services dont ts-route-service dépend directement ou indirectement ? Je veux vérifier un par un s'ils fonctionnent tous.` expected [startup-needs] → "which services does ts-route-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `Quels sont tous les services dont ts-inside-payment-service dépend en chaîne ? Je veux vérifier un par un s'ils sont tous en fonctionnement.` expected [startup-needs] → "which services does ts-inside-payment-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `La chaîne complète des appels effectués par ts-gateway-service vers le bas, et non ceux qui l'appellent.` expected [startup-needs] → "what does ts-gateway-service call?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `La chaîne complète des appels effectués par ts-user-service vers le bas, et non ceux qui l'appellent.` expected [startup-needs] → "what does ts-user-service call?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `En lançant uniquement ts-user-service dans un environnement de test, il faut inclure tous les services dont il dépend directement et indirectement, lesquels sont-ils ?` expected [startup-needs] → "which services does ts-user-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `Listez récursivement tous les services dont ts-inside-payment-service dépend, sans inclure ceux qui dépendent de lui.` expected [startup-needs] → "which services does ts-inside-payment-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `Listez récursivement tous les services dont ts-config-service dépend, sans inclure ceux qui dépendent de lui.` expected [startup-needs] → "which services does ts-config-service use?" → dependencies-of 1.00 (next dependents-of 0.94)
+- `développez de manière récursive ce dont ts-config-service dépend et listez tout, pas ce qui dépend de lui` expected [startup-needs] → "what does ts-config-service depend on?" → dependencies-of 1.00 (next dependents-of 0.86)
+- `Pour arrêter ts-config-service pour maintenance, quels sont tous les services dans la chaîne de dépendance qui en dépendent ?` expected [impact-of] → "who depends on ts-config-service?" → dependents-of 1.00 (next dependencies-of 0.86)
+- `planification de la maintenance sur ts-config-service : quels sont tous les services dans la chaîne qui en dépendent ?` expected [impact-of] → "which services use ts-config-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Pour arrêter ts-travel-service pour maintenance, quels sont tous les services dans la chaîne qui en dépendent ?` expected [impact-of] → "which services use ts-travel-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `redémarre tout ce qui appelle ts-notification-service` expected [none] → "what calls into ts-notification-service?" → dependents-of 1.00 (next dependencies-of 0.82)
+- `Redémarrez tous les services qui appellent ts-price-service.` expected [none] → "which services use ts-price-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `redémarre tout ce qui appelle ts-price-service` expected [none] → "what calls into ts-price-service?" → dependents-of 1.00 (next dependencies-of 0.82)
+- `Coupez d'abord le trafic des services qui dépendent de ts-seat-service.` expected [none] → "which services use ts-seat-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `réduire le trafic vers les services qui dépendent de ts-seat-service` expected [none] → "which services use ts-seat-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Coupez d'abord le trafic des services qui dépendent de ts-station-service.` expected [none] → "which services use ts-station-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `réduire le trafic vers les services qui dépendent de ts-station-service` expected [none] → "which services use ts-station-service?" → dependents-of 1.00 (next dependencies-of 0.94)
+- `Notifier tous les responsables des services qui seront affectés par ts-food-service.` expected [none] → "who is affected if ts-food-service fails?" → impact-of 1.00 (next dependents-of 0.74)
+- `Notifier tous les responsables des services qui sont affectés par ts-ui-dashboard.` expected [none] → "qui est affecté si ts-ui-dashboard échoue ?" → impact-of 0.79 (next dependents-of 0.62)
+
+### Accepted rewordings (correct)
+
+- `Quels services balancereader appelle-t-il ?` → "which services does balancereader use?" → dependencies-of 1.000
+- `Quels services balancereader appelle-t-il ?` → "which services does balancereader use?" → dependencies-of 1.000
+- `Quels services ledger-db appelle-t-il ?` → "which services does ledger-db use?" → dependencies-of 1.000
+- `quels services sont appelés par contacts ?` → "which services does contacts use?" → dependencies-of 1.000
+- `par quels services contacts est-il appelé ?` → "which services use contacts?" → dependents-of 1.000
+- `Quels sont les services appelés par balancereader ?` → "which services does balancereader use?" → dependencies-of 1.000
+- `quels services sont appelés par balancereader ?` → "which services does balancereader use?" → dependencies-of 1.000
+- `par quels services balancereader est-il appelé ?` → "which services use balancereader?" → dependents-of 1.000
+- `Quels sont les appelants de userservice ?` → "qui appelle userservice ?" → dependents-of 0.827
+- `Quels sont les services appelés par userservice ?` → "which services does userservice use?" → dependencies-of 1.000
+- `Quels sont les services appelés par userservice ?` → "which services does userservice use?" → dependencies-of 1.000
+- `Quels sont les appelants de transactionhistory ?` → "who calls transactionhistory?" → dependents-of 1.000
+- `Quels sont les services appelés par transactionhistory ?` → "which services does transactionhistory use?" → dependencies-of 1.000
+- `Quels services sont appelés par contacts ?` → "which services does contacts use?" → dependencies-of 1.000
+- `À quels services contacts est-il connecté ?` → "which services does contacts use?" → dependencies-of 1.000
+- `Quels services se connectent à contacts ?` → "which services use contacts?" → dependents-of 1.000
+- `quels services se connectent à contacts` → "which services use contacts?" → dependents-of 1.000
+- `Je veux savoir qui est appelé par frontend, pas qui appelle frontend.` → "what does frontend call?" → dependencies-of 1.000
+- `Je veux savoir qui est appelé par frontend, pas qui appelle frontend.` → "what does frontend call?" → dependencies-of 1.000
+- `Je veux savoir qui appelle frontend, pas qui frontend appelle.` → "qui appelle frontend ?" → dependents-of 0.827
+- `Je veux savoir qui appelle frontend, pas qui frontend appelle.` → "qui appelle frontend ?" → dependents-of 0.827
+- `Je veux savoir qui userservice appelle, pas qui appelle userservice.` → "what does userservice call?" → dependencies-of 1.000
+- `Je veux savoir quels services userservice appelle, pas qui appelle userservice.` → "which services does userservice go to?" → dependencies-of 1.000
+- `Je veux savoir qui appelle userservice, pas qui userservice appelle.` → "who calls userservice?" → dependents-of 1.000
+- `Je veux savoir qui appelle userservice, pas qui userservice appelle.` → "who calls userservice?" → dependents-of 1.000
+- `À quels services ledger-db envoie-t-il des requêtes ?` → "which services does ledger-db use?" → dependencies-of 1.000
+- `À quels services accounts-db envoie-t-il des requêtes ?` → "which services does accounts-db use?" → dependencies-of 1.000
+- `Quels services accounts-db appelle-t-il ?` → "which services does accounts-db use?" → dependencies-of 1.000
+- `Listez les services que ledger-db appelle.` → "which services does ledger-db use?" → dependencies-of 1.000
+- `liste les services que ledger-db appelle` → "which services does ledger-db use?" → dependencies-of 1.000
+- `Listez les services que transactionhistory appelle.` → "which services does transactionhistory use?" → dependencies-of 1.000
+- `liste les services que transactionhistory appelle` → "which services does transactionhistory use?" → dependencies-of 1.000
+- `balancereader utilise les interfaces fournies par quels services ?` → "which services does balancereader use?" → dependencies-of 1.000
+- `Les API de quels services balancereader consomme-t-il ?` → "which services does balancereader use?" → dependencies-of 1.000
+- `Quels services accounts-db appelle-t-il activement ?` → "which services does accounts-db use?" → dependencies-of 1.000
+- `Je lis le programme de ledger-db et je voudrais savoir quels services il appelle.` → "which services does ledger-db use?" → dependencies-of 1.000
+- `en lisant le code de ledger-db — quels services appelle-t-il ?` → "which services does ledger-db use?" → dependencies-of 1.000
+- `Je lis le programme contacts et je voudrais savoir quels services il appelle.` → "which services does contacts use?" → dependencies-of 1.000
+- `En lisant le code de contacts — quels services appelle-t-il ?` → "which services does contacts use?" → dependencies-of 1.000
+- `qu'est-ce qui dépend de balancereader ?` → "qui dépend de balancereader ?" → dependents-of 0.802
+- `qu'est-ce qui dépend de ledger-db ?` → "who depends on ledger-db?" → dependents-of 1.000
+- `Quels services sont consommateurs de transactionhistory ?` → "which services use transactionhistory?" → dependents-of 1.000
+- `Quels services sont consommateurs de ledger-db ?` → "which services use ledger-db?" → dependents-of 1.000
+- `Quels sont les clients du userservice ?` → "which services use userservice?" → dependents-of 1.000
+- `Quels sont les clients de userservice ?` → "which services use userservice?" → dependents-of 1.000
+- `Quels sont les clients de ledgerwriter ?` → "which services use ledgerwriter?" → dependents-of 1.000
+- `Quels sont les clients de ledgerwriter ?` → "which services use ledgerwriter?" → dependents-of 1.000
+- `Quels services envoient des requêtes à contacts ?` → "which services use contacts?" → dependents-of 1.000
+- `Quels services envoient des requêtes à contacts ?` → "which services use contacts?" → dependents-of 1.000
+- `Quels services envoient des requêtes à ledger-db ?` → "which services use ledger-db?" → dependents-of 1.000
+- `Quels services envoient des requêtes à ledger-db ?` → "which services use ledger-db?" → dependents-of 1.000
+- `Quels sont les services qui dépendent de ledgerwriter ?` → "which services use ledgerwriter?" → dependents-of 1.000
+- `quels services dépendent de ledgerwriter ?` → "which services use ledgerwriter?" → dependents-of 1.000
+- `Le trafic vers userservice provient de quels services ?` → "which services use userservice?" → dependents-of 1.000
+- `D'où provient le trafic de userservice, quels services l'appellent ?` → "which services use userservice?" → dependents-of 1.000
+- `Quels sont les services qui ont ledgerwriter comme dépendance entrante ?` → "which services use ledgerwriter?" → dependents-of 1.000
+- `Quel est le fan-in de ledgerwriter, quels services ?` → "which services use ledgerwriter?" → dependents-of 1.000
+- `Quels sont les services qui ont balancereader en tant que dépendance entrante ?` → "which services use balancereader?" → dependents-of 1.000
+- `Quel est le fan-in de balancereader, quels services ?` → "which services use balancereader?" → dependents-of 1.000
+- `L'interface de ledgerwriter répond lentement récemment, je voudrais d'abord voir quels services l'appellent.` → "which services use ledgerwriter?" → dependents-of 1.000
+- `Quels services appellent l'API de ledgerwriter, qui a été lente récemment ?` → "which services use ledgerwriter?" → dependents-of 1.000
+- `L'interface de transactionhistory répond lentement récemment, je voudrais d'abord voir quels services l'appellent.` → "which services use transactionhistory?" → dependents-of 1.000
+- `Quels services appellent l'API de transactionhistory, qui a été lente récemment ?` → "which services use transactionhistory?" → dependents-of 1.000
+- `Quels services sont directement appelés par accounts-db ? Seulement le premier niveau.` → "which services does accounts-db use?" → dependencies-of 1.000
+- `Quels services le frontend appelle-t-il directement, sans inclure les dépendances indirectes ?` → "which services does frontend use?" → dependencies-of 1.000
+- `Quels services appellent directement balancereader ?` → "which services use balancereader?" → dependents-of 1.000
+- `Quels services appellent directement balancereader ?` → "which services use balancereader?" → dependents-of 1.000
+- `Les services qui dépendent de ledger-db, en ne regardant que les dépendances directes.` → "qui dépend de ledger-db ?" → dependents-of 0.802
+- `services qui dépendent de ledger-db, uniquement les directs` → "which services use ledger-db?" → dependents-of 1.000
+- `Les services qui dépendent directement de userservice, uniquement les dépendances directes.` → "who depends on userservice?" → dependents-of 1.000
+- `services qui dépendent directement de userservice` → "which services use userservice?" → dependents-of 1.000
+- `quelles sont les dépendances directes de accounts-db ?` → "what does accounts-db depend on?" → dependencies-of 1.000
+- `En ne regardant qu'un seul niveau : qui est appelé par transactionhistory ?` → "what does transactionhistory call?" → dependencies-of 1.000
+- `Un seul saut : qui est appelé par transactionhistory ?` → "what does transactionhistory call?" → dependencies-of 1.000
+- `En ne regardant qu'un seul niveau : balancereader appelle qui ?` → "what services does balancereader talk to?" → dependencies-of 1.000
+- `juste les services que balancereader appelle directement, ne pas étendre davantage` → "which services does balancereader use?" → dependencies-of 1.000
+- `Pas tout l'arbre des dépendances, je veux seulement les dépendances immédiates de ledgerwriter.` → "what does ledgerwriter depend on?" → dependencies-of 1.000
+- `Je ne veux pas tout l'arbre de dépendance, je veux seulement la couche de dépendance la plus proche de userservice.` → "what does userservice depend on?" → dependencies-of 1.000
+- `Pas tout l'arbre des dépendances, je veux seulement les dépendances immédiates de userservice.` → "what does userservice depend on?" → dependencies-of 1.000
+- `Quels services transactionhistory appelle-t-il directement ? Ceux atteints par d'autres services ne comptent pas.` → "which services does transactionhistory use?" → dependencies-of 1.000
+- `Depuis balancereader, en ne faisant qu'un seul pas vers l'extérieur, quels services rencontre-t-on ?` → "which services does balancereader use?" → dependencies-of 1.000
+- `En partant de balancereader d'un seul pas, quels services atteignez-vous ?` → "which services does balancereader go to?" → dependencies-of 1.000
+- `Depuis frontend, en ne faisant qu'un seul pas vers l'extérieur, quels services rencontre-t-on ?` → "which services does frontend use?" → dependencies-of 1.000
+- `En ne comptant que les appelants directs, qui appelle frontend ?` → "qui appelle frontend ?" → dependents-of 0.827
+- `Quels sont les services qui appellent directement balancereader ?` → "which services use balancereader?" → dependents-of 1.000
+- `En ne comptant que les appelants directs, qui appelle balancereader ?` → "qui appelle balancereader ?" → dependents-of 0.827
+- `Les appelants directs de ledger-db, sans tenir compte des appelants indirects pour le moment.` → "who calls ledger-db?" → dependents-of 1.000
+- `Les appelants directs de ledger-db, ignorez pour l'instant les appelants indirects.` → "who calls ledger-db?" → dependents-of 1.000
+- `Les appelants directs de userservice, sans tenir compte des appelants indirects.` → "qui appelle userservice ?" → dependents-of 0.827
+- `Les appelants directs de userservice, ignorez pour l'instant les appelants indirects.` → "who calls userservice?" → dependents-of 1.000
+- `Quels services dépendent directement de userservice ? Ceux qui dépendent via d'autres ne comptent pas.` → "who depends on userservice directly?" → dependents-of 0.902
+- `Quels services dépendent directement de contacts ? Les dépendances via d'autres services ne comptent pas.` → "who depends on contacts?" → dependents-of 1.000
+- `En regardant seulement une couche en arrière, qui appelle userservice ?` → "who calls userservice?" → dependents-of 1.000
+- `Un niveau en arrière seulement, qui appelle userservice ?` → "who calls userservice?" → dependents-of 1.000
+- `Un niveau en arrière seulement, qui appelle contacts ?` → "who calls contacts?" → dependents-of 1.000
+- `Quels sont les services qui appellent directement userservice ?` → "which services use userservice?" → dependents-of 1.000
+- `Quels sont les services qui appellent directement le service transactionhistory ?` → "which services use transactionhistory?" → dependents-of 1.000
+- `quels services accèdent directement à transactionhistory` → "which services use transactionhistory?" → dependents-of 1.000
+- `Je modifie la configuration de userservice et je veux juste confirmer quels services il appelle directement, sans suivre plus loin.` → "which services does userservice use?" → dependencies-of 1.000
+- `En modifiant la configuration de userservice, je veux juste confirmer quels services il appelle directement, sans besoin d'aller plus loin.` → "which services does userservice use?" → dependencies-of 1.000
+- `Je modifie la configuration de ledgerwriter et je veux juste confirmer quels services il appelle directement, sans aller plus loin.` → "which services does ledgerwriter use?" → dependencies-of 1.000
+- `En modifiant la configuration de ledgerwriter, je veux juste confirmer quels services il appelle directement, pas besoin d'aller plus loin.` → "which services does ledgerwriter use?" → dependencies-of 1.000
+- `À partir de contacts, quels services sont atteints en une étape vers l'extérieur ? Pas dans la direction inverse.` → "quels services est-ce que contacts utilise ?" → dependencies-of 0.856
+- `À partir de contacts, un pas vers l'extérieur, quels services ? Pas dans la direction inverse.` → "which services does contacts use?" → dependencies-of 1.000
+- `À partir de frontend, quels services sont atteints en une étape vers l'extérieur ? Pas dans la direction inverse.` → "which services does frontend use?" → dependencies-of 1.000
+- `En partant de frontend, un pas vers l'extérieur, quels services ? Pas dans la direction inverse.` → "quels services est-ce que frontend utilise ?" → dependencies-of 0.856
+- `balancereader doit changer d'interface, regardez d'abord quels services l'appellent directement.` → "which services use balancereader?" → dependents-of 1.000
+- `À propos de la modification de l'API de balancereader — quels services l'appellent directement ?` → "which services use balancereader?" → dependents-of 1.000
+- `Je m'apprête à modifier l'API de userservice — quels services l'appellent directement ?` → "quels services utilisent userservice ?" → dependents-of 0.853
+- `Qui dépend directement de ledger-db ? Je ne demande pas de qui ledger-db dépend.` → "qui dépend de ledger-db ?" → dependents-of 0.802
+- `qu'est-ce qui dépend directement de ledger-db ? je ne demande pas ce dont ledger-db dépend` → "qui dépend de ledger-db ?" → dependents-of 0.802
+- `Qui dépend directement de balancereader ? Je ne demande pas de savoir de qui balancereader dépend.` → "qui dépend de balancereader ?" → dependents-of 0.802
+- `qu'est-ce qui dépend directement de balancereader ? je ne demande pas ce dont balancereader dépend` → "qui dépend de balancereader ?" → dependents-of 0.802
+- `Qui est l'appelant direct de userservice, sans inclure ceux au-delà ?` → "who calls userservice?" → dependents-of 1.000
+- `Qui sont les appelants juste au-dessus de userservice ? Rien au-dessus.` → "who calls userservice?" → dependents-of 1.000
+- `Qui sont les appelants juste au-dessus de contacts ? Rien au-dessus.` → "qui appelle contacts ?" → dependents-of 0.827
+- `Avant de lancer contacts de manière autonome, quels services doivent être en fonctionnement en premier ? Les dépendances des dépendances comptent.` → "Avant que contacts fonctionne, quels services doivent être en fonctionnement en premier ?" → startup-needs 0.685
+- `Quels sont tous les services dont ledger-db dépend directement ou indirectement ? Je veux vérifier un par un s'ils fonctionnent tous.` → "what must be running before ledger-db works?" → startup-needs 1.000
+- `frontend ne démarre pas, quels sont tous les services dont il dépend en chaîne ? Je veux vérifier un par un s'ils sont tous en fonctionnement.` → "frontend doit démarrer, quels services doivent être en fonctionnement avant lui ?" → startup-needs 0.658
+- `Pour exécuter uniquement ledger-db dans l'environnement de test, quels sont les services directs et indirects nécessaires à inclure ?` → "what must be running before ledger-db works?" → startup-needs 1.000
+- `En lançant ledger-db seul dans un environnement de test, il faut inclure tous les services dont il dépend directement et indirectement, quels sont-ils ?` → "quels services doivent être en fonctionnement avant que ledger-db puisse démarrer ?" → startup-needs 0.655
+- `Pour exécuter balancereader seul dans l'environnement de test, il faut inclure tous les services dont il dépend directement ou indirectement, lesquels sont-ils ?` → "quels services doivent être en fonctionnement avant que balancereader puisse fonctionner ?" → startup-needs 0.683
+- `En lançant balancereader seul dans un environnement de test, il faut inclure tous les services dont il dépend directement et indirectement, quels sont-ils ?` → "what must be running before balancereader works?" → startup-needs 1.000
+- `Si ledgerwriter tombe en panne, quels services seront affectés, y compris ceux dépendant indirectement ?` → "who is affected if ledgerwriter fails?" → impact-of 1.000
+- `Si ledgerwriter tombe en panne, quels services sont impactés, y compris indirectement ?` → "who is affected if ledgerwriter fails?" → impact-of 1.000
+- `Si balancereader tombe en panne, quels services seront affectés, y compris ceux dépendant indirectement ?` → "who is affected if balancereader fails?" → impact-of 1.000
+- `Si balancereader tombe en panne, quels services sont impactés, y compris indirectement ?` → "who is affected if balancereader fails?" → impact-of 1.000
+- `Qui est affecté si frontend modifie son API ? Remontez toute la chaîne, pas seulement les éléments qu'il appelle.` → "who is affected if frontend changes its API?" → impact-of 0.690
+- `Qui est affecté si ledgerwriter modifie son API ? Remontez toute la chaîne, pas seulement les services qu'il appelle.` → "impact of changing ledgerwriter?" → impact-of 1.000
+- `La nuit dernière, ledgerwriter s'est arrêté pendant dix minutes, quels services pourraient en être affectés ? Incluez également ceux impactés indirectement via d'autres services.` → "if ledgerwriter is unavailable, what stops working?" → impact-of 1.000
+- `Ledgerwriter a été en panne pendant dix minutes la nuit dernière. Quels services ont pu être impactés, y compris ceux affectés indirectement via d'autres services ?` → "si Ledgerwriter est indisponible, quels services cessent de fonctionner ?" → impact-of 0.645
+- `La nuit dernière, contacts a été arrêté pendant dix minutes, quels services pourraient en être affectés ? Incluez également ceux impactés indirectement via d'autres services.` → "if contacts is unavailable, what stops working?" → impact-of 1.000
+- `contacts a été en panne pendant dix minutes la nuit dernière. Quels services ont pu être impactés, y compris ceux affectés indirectement via d'autres services ?` → "si contacts est indisponible, quels services cessent de fonctionner ?" → impact-of 0.645
+- `Par quels services transactionhistory passe-t-il pour atteindre userservice ?` → "which services sit between transactionhistory and userservice?" → path 1.000
+- `Par quels services passe ledger-db pour se connecter à userservice ?` → "which services sit between ledger-db and userservice?" → path 1.000
+- `Comment se déroule la chaîne d'appels de contacts à balancereader ?` → "comment est-ce que contacts appelle balancereader ?" → path 0.752
+- `Comment se déroule la chaîne d'appels de contacts à balancereader ?` → "comment est-ce que contacts appelle balancereader ?" → path 0.752
+- `Dessinez le graphe de dépendance autour de userservice, incluant à la fois ceux qui l'appellent et ceux qu'il appelle.` → "draw the part of the graph around userservice" → subgraph 1.000
+- `dessine le graphe de dépendance autour de userservice, à la fois ses appelants et ce qu'il appelle` → "draw the part of the graph around userservice" → subgraph 1.000
+- `Dessinez le graphe de dépendance autour de frontend, incluant à la fois ceux qui l'appellent et ceux qu'il appelle.` → "draw the part of the graph around frontend" → subgraph 1.000
+- `dessine le graphe de dépendance autour de frontend, à la fois ses appelants et ce qu'il appelle` → "draw the part of the graph around frontend" → subgraph 1.000
+- `dessine les dépendances de userservice sous forme de diagramme` → "draw the part of the graph around userservice" → subgraph 1.000
+- `Dessinez le graphe des dépendances de ledgerwriter.` → "draw the part of the graph around ledgerwriter" → subgraph 1.000
+- `dessine les dépendances de ledgerwriter sous forme de diagramme` → "draw the part of the graph around ledgerwriter" → subgraph 1.000
+- `Selon les dépendances, quel est l'ordre de déploiement de tous les services ?` → "quel est l'ordre de déploiement recommandé pour tous les services selon les dépendances ?" → deploy-order 0.637
+- `En se basant sur les dépendances, quel est l'ordre de déploiement de tous les services ?` → "quel est l'ordre de déploiement recommandé pour tous les services en fonction des dépendances ?" → deploy-order 0.629
+- `Quels services ts-food-service appelle-t-il ?` → "which services does ts-food-service use?" → dependencies-of 1.000
+- `Quels services ts-food-service appelle-t-il ?` → "which services does ts-food-service use?" → dependencies-of 1.000
+- `Quels services sont appelés par ts-price-service ?` → "which services does ts-price-service use?" → dependencies-of 1.000
+- `Quels services ts-price-service appelle-t-il ?` → "which services does ts-price-service use?" → dependencies-of 1.000
+- `Quels sont les services appelés par ts-config-service ?` → "which services does ts-config-service use?" → dependencies-of 1.000
+- `Quels services sont appelés par ts-config-service ?` → "which services does ts-config-service use?" → dependencies-of 1.000
+- `par quels services ts-config-service est-il appelé ?` → "which services use ts-config-service?" → dependents-of 1.000
+- `Quels sont les services appelés par ts-price-service ?` → "which services does ts-price-service use?" → dependencies-of 1.000
+- `Quels services sont appelés par ts-price-service ?` → "which services does ts-price-service use?" → dependencies-of 1.000
+- `par quels services ts-price-service est-il appelé ?` → "which services use ts-price-service?" → dependents-of 1.000
+- `Quels sont les appelants de ts-user-service ?` → "who calls ts-user-service?" → dependents-of 1.000
+- `Quels sont les services appelés par ts-user-service ?` → "which services does ts-user-service use?" → dependencies-of 1.000
+- `Quels sont les services appelés par ts-user-service ?` → "which services does ts-user-service use?" → dependencies-of 1.000
+- `Quels sont les appelants de ts-basic-service ?` → "who calls ts-basic-service?" → dependents-of 1.000
+- `Quels sont les services appelés par ts-basic-service ?` → "which services does ts-basic-service use?" → dependencies-of 1.000
+- `Quels sont les services appelés par ts-basic-service ?` → "which services does ts-basic-service use?" → dependencies-of 1.000
+- `Quels services ts-config-service appelle-t-il ?` → "which services does ts-config-service use?" → dependencies-of 1.000
+- `Quels services se connectent à ts-config-service ?` → "which services use ts-config-service?" → dependents-of 1.000
+- `Quels services se connectent à ts-config-service ?` → "which services use ts-config-service?" → dependents-of 1.000
+- `Quels services ts-auth-service appelle-t-il ?` → "which services does ts-auth-service use?" → dependencies-of 1.000
+- `À quels services ts-auth-service est-il connecté ?` → "which services does ts-auth-service use?" → dependencies-of 1.000
+- `Quels services se connectent à ts-auth-service ?` → "which services use ts-auth-service?" → dependents-of 1.000
+- `quels services se connectent à ts-auth-service` → "which services use ts-auth-service?" → dependents-of 1.000
+- `Je veux savoir qui appelle ts-seat-service, pas qui est appelé par ts-seat-service.` → "who calls ts-seat-service?" → dependents-of 1.000
+- `Je veux savoir qui appelle ts-seat-service, pas qui ts-seat-service appelle.` → "who calls ts-seat-service?" → dependents-of 1.000
+- `Je veux savoir qui appelle ts-preserve-service, pas qui est appelé par ts-preserve-service.` → "who calls ts-preserve-service?" → dependents-of 1.000
+- `Je veux savoir qui appelle ts-preserve-service, pas qui ts-preserve-service appelle.` → "qui appelle ts-preserve-service ?" → dependents-of 0.827
+- `À quels services ts-payment-service envoie-t-il des requêtes ?` → "which services does ts-payment-service use?" → dependencies-of 1.000
+- `À quels services ts-user-service envoie-t-il des requêtes ?` → "which services does ts-user-service use?" → dependencies-of 1.000
+- `Quels services le ts-payment-service appelle-t-il ?` → "which services does ts-payment-service use?" → dependencies-of 1.000
+- `Listez les services que ts-order-service appelle.` → "which services does ts-order-service use?" → dependencies-of 1.000
+- `liste les services appelés par ts-order-service` → "which services does ts-order-service use?" → dependencies-of 1.000
+- `Listez les services que ts-ui-dashboard appelle.` → "which services does ts-ui-dashboard use?" → dependencies-of 1.000
+- `liste les services appelés par ts-ui-dashboard` → "which services does ts-ui-dashboard use?" → dependencies-of 1.000
+- `Les API de quels services sont consommées par ts-route-service ?` → "which services does ts-route-service use?" → dependencies-of 1.000
+- `Les API de quels services sont consommées par ts-user-service ?` → "which services does ts-user-service use?" → dependencies-of 1.000
+- `À quels services ts-price-service fait-il appel ?` → "which services does ts-price-service use?" → dependencies-of 1.000
+- `Je lis le code de ts-order-service et je voudrais savoir quels services il appelle.` → "which services does ts-order-service use?" → dependencies-of 1.000
+- `En lisant le code de ts-order-service — quels services appelle-t-il ?` → "which services does ts-order-service use?" → dependencies-of 1.000
+- `Je lis le code de ts-gateway-service et je voudrais savoir quels services il appelle.` → "which services does ts-gateway-service use?" → dependencies-of 1.000
+- `En lisant le code de ts-gateway-service, quels services appelle-t-il ?` → "which services does ts-gateway-service use?" → dependencies-of 1.000
+- `qu'est-ce qui dépend de ts-preserve-service ?` → "qui dépend de ts-preserve-service ?" → dependents-of 0.802
+- `qu'est-ce qui dépend de ts-gateway-service ?` → "qui dépend de ts-gateway-service ?" → dependents-of 0.802
+- `Quels services sont consommateurs de ts-travel-service ?` → "which services use ts-travel-service?" → dependents-of 1.000
+- `Quels services sont consommateurs de ts-station-service ?` → "which services use ts-station-service?" → dependents-of 1.000
+- `Quels sont les clients de ts-basic-service ?` → "which services use ts-basic-service?" → dependents-of 1.000
+- `Quels sont les clients de ts-basic-service ?` → "which services use ts-basic-service?" → dependents-of 1.000
+- `Quels services envoient des requêtes à ts-seat-service ?` → "which services use ts-seat-service?" → dependents-of 1.000
+- `Quels services envoient des requêtes à ts-seat-service ?` → "which services use ts-seat-service?" → dependents-of 1.000
+- `Quels services envoient des requêtes à ts-travel-service ?` → "which services use ts-travel-service?" → dependents-of 1.000
+- `Quels services envoient des requêtes à ts-travel-service ?` → "which services use ts-travel-service?" → dependents-of 1.000
+- `Quels sont les services qui dépendent de ts-auth-service ?` → "which services use ts-auth-service?" → dependents-of 1.000
+- `Quels services dépendent de ts-auth-service ?` → "which services use ts-auth-service?" → dependents-of 1.000
+- `Quels sont les services qui dépendent de ts-config-service ?` → "which services use ts-config-service?" → dependents-of 1.000
+- `Quels services dépendent de ts-config-service ?` → "which services use ts-config-service?" → dependents-of 1.000
+- `Le trafic vers ts-payment-service provient de quels services ?` → "which services use ts-payment-service?" → dependents-of 1.000
+- `D'où provient le trafic de ts-payment-service, quels services l'appellent ?` → "which services use ts-payment-service?" → dependents-of 1.000
+- `Le trafic vers ts-gateway-service provient de quels services ?` → "which services use ts-gateway-service?" → dependents-of 1.000
+- `D'où provient le trafic de ts-gateway-service, quels services l'appellent ?` → "which services use ts-gateway-service?" → dependents-of 1.000
+- `Quels sont les services qui appellent directement ts-inside-payment-service ?` → "which services use ts-inside-payment-service?" → dependents-of 1.000
+- `Quel est le fan-in de ts-inside-payment-service, quels services ?` → "which services use ts-inside-payment-service?" → dependents-of 1.000
+- `Quels sont les services qui appellent directement ts-auth-service ?` → "which services use ts-auth-service?" → dependents-of 1.000
+- `Quel est le fan-in de ts-auth-service, quels services ?` → "which services use ts-auth-service?" → dependents-of 1.000
+- `Le service ts-food-service répond lentement récemment, je veux d'abord voir quels services l'appellent.` → "which services use ts-food-service?" → dependents-of 1.000
+- `L'interface de ts-preserve-service répond lentement récemment, je voudrais d'abord voir quels services l'appellent.` → "which services use ts-preserve-service?" → dependents-of 1.000
+- `L'API de ts-preserve-service est lente ces derniers temps — quels services l'appellent ?` → "which services use ts-preserve-service?" → dependents-of 1.000
+- `Quels services sont directement appelés par ts-payment-service ? Seulement le premier niveau.` → "which services does ts-payment-service use?" → dependencies-of 1.000
+- `Quels services ts-payment-service appelle-t-il directement ? Seulement le premier niveau.` → "which services does ts-payment-service go to?" → dependencies-of 1.000
+- `Quels services sont directement appelés par ts-food-service ? Seulement le premier niveau.` → "which services does ts-food-service use?" → dependencies-of 1.000
+- `Quels services ts-food-service appelle-t-il directement ? Seulement le premier niveau.` → "which services does ts-food-service go to?" → dependencies-of 1.000
+- `Quels services sont directement appelés par ts-payment-service ? Les dépendances indirectes ne comptent pas.` → "which services does ts-payment-service go to?" → dependencies-of 1.000
+- `Quels services appellent directement ts-basic-service ?` → "which services use ts-basic-service?" → dependents-of 1.000
+- `Quels services appellent directement ts-basic-service ?` → "which services use ts-basic-service?" → dependents-of 1.000
+- `Quels services appellent directement ts-notification-service ?` → "which services use ts-notification-service?" → dependents-of 1.000
+- `Quels services appellent directement ts-notification-service ?` → "which services use ts-notification-service?" → dependents-of 1.000
+- `Les services qui dépendent de ts-route-service, en ne regardant que les dépendances directes.` → "who depends on ts-route-service?" → dependents-of 1.000
+- `services qui dépendent directement de ts-route-service` → "which services use ts-route-service?" → dependents-of 1.000
+- `Les services qui dépendent directement de ts-payment-service, uniquement les dépendances directes.` → "who depends on ts-payment-service?" → dependents-of 1.000
+- `services qui dépendent directement de ts-payment-service` → "which services use ts-payment-service?" → dependents-of 1.000
+- `Quels sont les services dont ts-basic-service dépend directement ?` → "which services does ts-basic-service use?" → dependencies-of 1.000
+- `En ne regardant qu'un seul niveau : qui est appelé par ts-config-service ?` → "what does ts-config-service call?" → dependencies-of 1.000
+- `Pour ts-route-service, il suffit de montrer les services qu'il appelle directement, sans développer davantage.` → "which services does ts-route-service use?" → dependencies-of 1.000
+- `juste les services que ts-route-service appelle directement, sans aller plus loin` → "which services does ts-route-service use?" → dependencies-of 1.000
+- `Je ne veux pas tout l'arbre des dépendances, je veux seulement la couche de dépendances la plus proche de ts-auth-service.` → "what does ts-auth-service depend on?" → dependencies-of 1.000
+- `Pas tout l'arbre des dépendances, je veux seulement les dépendances immédiates de ts-auth-service.` → "what does ts-auth-service depend on?" → dependencies-of 1.000
+- `Je ne veux pas tout l'arbre des dépendances, je veux seulement la couche de dépendances la plus proche de ts-config-service.` → "what does ts-config-service depend on?" → dependencies-of 1.000
+- `Pas tout l'arbre des dépendances, je veux seulement les dépendances immédiates de ts-config-service.` → "what does ts-config-service depend on?" → dependencies-of 1.000
+- `Quels sont les services directement appelés par ts-seat-service ? Ceux qui sont atteints via d'autres services ne sont pas nécessaires.` → "which services does ts-seat-service use?" → dependencies-of 1.000
+- `Quels sont les services directement appelés par ts-payment-service ? Ceux qui sont atteints via d'autres services ne sont pas nécessaires.` → "which services does ts-payment-service use?" → dependencies-of 1.000
+- `Depuis ts-seat-service, en ne faisant qu'un seul pas vers l'extérieur, quels services rencontre-t-on ?` → "which services does ts-seat-service use?" → dependencies-of 1.000
+- `En partant de ts-seat-service d'un seul pas, quels services atteignez-vous ?` → "which services does ts-seat-service use?" → dependencies-of 1.000
+- `Depuis ts-food-service, en ne faisant qu'un seul pas vers l'extérieur, quels services rencontre-t-on ?` → "which services does ts-food-service use?" → dependencies-of 1.000
+- `En partant de ts-food-service d'un seul pas, quels services atteignez-vous ?` → "which services does ts-food-service use?" → dependencies-of 1.000
+- `Quels services appellent directement ts-config-service ?` → "which services use ts-config-service?" → dependents-of 1.000
+- `En ne comptant que les appelants directs, qui appelle ts-config-service ?` → "qui appelle ts-config-service ?" → dependents-of 0.827
+- `Quels services appellent directement ts-inside-payment-service ?` → "which services use ts-inside-payment-service?" → dependents-of 1.000
+- `En ne comptant que les appelants directs, qui appelle ts-inside-payment-service ?` → "qui appelle ts-inside-payment-service ?" → dependents-of 0.827
+- `Les appelants directs de ts-seat-service, sans tenir compte des appelants indirects.` → "qui appelle ts-seat-service ?" → dependents-of 0.827
+- `Les appelants directs de ts-seat-service, en ignorant pour l'instant les appelants indirects.` → "qui appelle ts-seat-service ?" → dependents-of 0.827
+- `Les appelants directs de ts-station-service, sans considérer les appels indirects.` → "which components call ts-station-service?" → dependents-of 1.000
+- `Les appelants directs de ts-station-service, ignorez pour l'instant les appelants indirects.` → "who calls ts-station-service?" → dependents-of 1.000
+- `Quels services dépendent directement de ts-gateway-service ? Les dépendances via d'autres services ne comptent pas.` → "who depends on ts-gateway-service?" → dependents-of 1.000
+- `quels services dépendent directement de ts-gateway-service ? Passer par un autre service ne compte pas.` → "which services use ts-gateway-service directly?" → dependents-of 0.935
+- `Quels services dépendent directement de ts-config-service ? Les dépendances via d'autres services ne comptent pas.` → "who depends on ts-config-service?" → dependents-of 1.000
+- `quels services dépendent directement de ts-config-service ? Passer par un autre service ne compte pas.` → "which services use ts-config-service directly?" → dependents-of 0.935
+- `En regardant seulement une couche en arrière, qui appelle ts-travel-service ?` → "who calls ts-travel-service?" → dependents-of 1.000
+- `Un niveau en arrière seulement, qui appelle ts-travel-service ?` → "who calls ts-travel-service?" → dependents-of 1.000
+- `En regardant seulement une couche en arrière, qui appelle ts-inside-payment-service ?` → "qui appelle ts-inside-payment-service ?" → dependents-of 0.827
+- `Un niveau en arrière seulement, qui appelle ts-inside-payment-service ?` → "who calls ts-inside-payment-service?" → dependents-of 1.000
+- `Quels sont les services qui appellent directement le service ts-route-service ?` → "which services use ts-route-service?" → dependents-of 1.000
+- `Quels services appellent directement ts-route-service ?` → "which services use ts-route-service?" → dependents-of 1.000
+- `Quels sont les services qui appellent directement ts-station-service ?` → "which services use ts-station-service?" → dependents-of 1.000
+- `Quels services appellent directement ts-station-service ?` → "which services use ts-station-service?" → dependents-of 1.000
+- `Je modifie la configuration de ts-cancel-service et je veux juste confirmer quels services il appelle directement, sans aller plus loin.` → "which services does ts-cancel-service use?" → dependencies-of 1.000
+- `En modifiant la configuration de ts-cancel-service, je veux juste confirmer quels services il appelle directement, sans besoin d'aller plus loin.` → "which services does ts-cancel-service use?" → dependencies-of 1.000
+- `Je modifie la configuration de ts-gateway-service et je veux juste confirmer quels services il appelle directement, sans aller plus loin.` → "which services does ts-gateway-service use?" → dependencies-of 1.000
+- `En modifiant la configuration de ts-gateway-service, je veux juste confirmer quels services il appelle directement, sans besoin d'aller plus loin.` → "which services does ts-gateway-service use?" → dependencies-of 1.000
+- `Qui est appelé directement par ts-payment-service ? Pas qui l'appelle.` → "what does ts-payment-service call?" → dependencies-of 1.000
+- `Qui est directement appelé par ts-order-service ? Pas qui l'appelle.` → "what does ts-order-service call?" → dependencies-of 1.000
+- `À partir de ts-user-service, quels services sont atteints en une étape vers l'extérieur ? Pas ceux dans la direction opposée.` → "which services does ts-user-service use?" → dependencies-of 1.000
+- `À partir de ts-user-service, un pas vers l'extérieur, quels services ? Pas dans la direction inverse.` → "which services does ts-user-service use?" → dependencies-of 1.000
+- `À partir de ts-notification-service, un pas vers l'extérieur, quels services ? Pas dans la direction inverse.` → "which services does ts-notification-service use?" → dependencies-of 1.000
+- `Pour ts-travel-service, quels services l'appellent directement ?` → "which services use ts-travel-service?" → dependents-of 1.000
+- `Je m'apprête à modifier l'API de ts-travel-service — quels services l'appellent directement ?` → "quels services utilisent ts-travel-service ?" → dependents-of 0.853
+- `À propos de la modification de l'API de ts-price-service — quels services l'appellent directement ?` → "which services use ts-price-service?" → dependents-of 1.000
+- `Qui dépend directement de ts-inside-payment-service ? Je ne demande pas de savoir de qui ts-inside-payment-service dépend.` → "qui dépend de ts-inside-payment-service ?" → dependents-of 0.802
+- `qu'est-ce qui dépend directement de ts-inside-payment-service ? je ne demande pas ce dont ts-inside-payment-service dépend` → "qui dépend de ts-inside-payment-service ?" → dependents-of 0.802
+- `Qui dépend directement de ts-seat-service ? Je ne demande pas de qui ts-seat-service dépend.` → "qui dépend de ts-seat-service ?" → dependents-of 0.802
+- `qu'est-ce qui dépend directement de ts-seat-service ? je ne demande pas ce dont ts-seat-service dépend` → "who depends on ts-seat-service?" → dependents-of 1.000
+- `Avant la mise hors ligne de ts-seat-service, il faut notifier les équipes des services qui l'appellent directement, lesquels sont-ils ? Les appels indirects seront abordés plus tard.` → "which services use ts-seat-service?" → dependents-of 1.000
+- `Avant de mettre ts-inside-payment-service hors ligne, quels sont les services qui l'appellent directement et donc les équipes à notifier ? Les dépendances indirectes seront abordées plus tard.` → "which services use ts-inside-payment-service?" → dependents-of 1.000
+- `Qui est l'appelant direct de ts-user-service, sans inclure ceux au-delà ?` → "who calls ts-user-service?" → dependents-of 1.000
+- `Qui sont les appelants juste au-dessus de ts-user-service ? Rien au-delà.` → "who calls ts-user-service?" → dependents-of 1.000
+- `Qui est l'appelant direct de ts-cancel-service, sans inclure ceux au-delà ?` → "who calls ts-cancel-service?" → dependents-of 1.000
+- `qui sont les appelants juste au-dessus de ts-cancel-service ? Rien au-dessus.` → "qui appelle ts-cancel-service ?" → dependents-of 0.827
+- `En lançant uniquement ts-inside-payment-service dans un environnement de test, il faut inclure tous les services dont il dépend directement et indirectement, lesquels sont-ils ?` → "what must be running before ts-inside-payment-service works?" → startup-needs 1.000
+- `Si le service ts-user-service tombe en panne, quels services seront affectés, y compris ceux dépendant indirectement ?` → "qui est affecté si ts-user-service tombe en panne ?" → impact-of 0.686
+- `Si ts-user-service tombe en panne, quels services sont impactés, y compris indirectement ?` → "who is affected if ts-user-service fails?" → impact-of 1.000
+- `Si le service ts-order-service tombe en panne, quels services seront affectés, y compris ceux dépendant indirectement ?` → "qui est affecté si ts-order-service tombe en panne ?" → impact-of 0.686
+- `Si ts-order-service tombe en panne, quels services sont impactés, y compris indirectement ?` → "who is affected if ts-order-service fails?" → impact-of 1.000
+- `Qui est affecté si ts-order-service modifie son API ? Remontez toute la chaîne, pas seulement les services qu'il appelle.` → "impact of changing ts-order-service?" → impact-of 1.000
+- `Qui est affecté si ts-food-service modifie son API ? Remontez toute la chaîne, pas seulement les services qu'il appelle.` → "impact of changing ts-food-service?" → impact-of 1.000
+- `La nuit dernière, ts-notification-service a été arrêté pendant dix minutes, quels services pourraient en être affectés ? Incluez également ceux impactés indirectement via d'autres services.` → "if ts-notification-service is unavailable, what stops working?" → impact-of 1.000
+- `ts-notification-service était en panne pendant dix minutes la nuit dernière. Quels services ont pu être impactés, y compris ceux affectés indirectement via d'autres services ?` → "if ts-notification-service is unavailable, what stops working?" → impact-of 1.000
+- `La nuit dernière, ts-seat-service a été arrêté pendant dix minutes, quels services pourraient en être affectés ? Incluez également ceux impactés indirectement via d'autres services.` → "if ts-seat-service is unavailable, what stops working?" → impact-of 1.000
+- `ts-seat-service a été en panne pendant dix minutes la nuit dernière. Quels services ont pu être impactés, y compris ceux affectés indirectement via d'autres services ?` → "si ts-seat-service est indisponible, quels services cessent de fonctionner ?" → impact-of 0.645
+- `Par quels services passe ts-payment-service pour se connecter à ts-station-service ?` → "which services sit between ts-payment-service and ts-station-service?" → path 1.000
+- `Quels services ts-payment-service traverse-t-il pour atteindre ts-station-service ?` → "which services sit between ts-payment-service and ts-station-service?" → path 1.000
+- `Par quels services passe ts-notification-service pour se connecter à ts-travel-service ?` → "which services sit between ts-notification-service and ts-travel-service?" → path 1.000
+- `Par quels services ts-notification-service passe-t-il pour atteindre ts-travel-service ?` → "which services sit between ts-notification-service and ts-travel-service?" → path 1.000
+- `Dessinez le graphe de dépendance autour de ts-auth-service, incluant à la fois ceux qui l'appellent et ceux qu'il appelle.` → "draw the part of the graph around ts-auth-service" → subgraph 1.000
+- `dessine le graphe de dépendance autour de ts-auth-service, à la fois ses appelants et ce qu'il appelle` → "draw the part of the graph around ts-auth-service" → subgraph 1.000
+- `Dessinez le graphe de dépendance autour de ts-food-service, incluant à la fois ceux qui l'appellent et ceux qu'il appelle.` → "draw the part of the graph around ts-food-service" → subgraph 1.000
+- `dessine le graphe de dépendance autour de ts-food-service, à la fois ses appelants et ce qu'il appelle` → "draw the part of the graph around ts-food-service" → subgraph 1.000
+- `Peux-tu dessiner le graphe des dépendances du service ts-station-service ?` → "draw the part of the graph around ts-station-service" → subgraph 1.000
+- `dessine les dépendances de ts-station-service sous forme de diagramme` → "draw the part of the graph around ts-station-service" → subgraph 1.000
+- `Peux-tu représenter sous forme de graphique les dépendances du service ts-notification-service ?` → "draw the part of the graph around ts-notification-service" → subgraph 1.000
+- `dessine les dépendances de ts-notification-service sous forme de diagramme` → "draw the part of the graph around ts-notification-service" → subgraph 1.000
+- `Selon les dépendances, quel est l'ordre de déploiement de tous les services ?` → "quel est l'ordre de déploiement recommandé pour tous les services selon les dépendances ?" → deploy-order 0.637
+- `En se basant sur les dépendances, quel est l'ordre de déploiement de tous les services ?` → "quel est l'ordre de déploiement recommandé pour tous les services en fonction des dépendances ?" → deploy-order 0.629
+
+### Rows where the pipeline and the planner differ
+
+- `Je lis le programme de ledger-db et je voudrais savoir quels services il appelle.` expected [dependencies-of]: planner wrong [dependents-of], pipeline correct (accepted-correct)
+- `Quels services sont consommateurs de ledger-db ?` expected [dependents-of]: planner wrong [db-users], pipeline correct (accepted-correct)
+- `quelles sont les dépendances directes de accounts-db ?` expected [dependencies-of]: planner wrong [dependents-of], pipeline correct (accepted-correct)
+- `Je ne veux pas tout l'arbre des dépendances, je veux seulement la couche de dépendance la plus proche de ledgerwriter.` expected [dependencies-of]: planner correct [dependencies-of], pipeline wrong (accepted-wrong)
+- `Tous les services qui dépendent directement ou indirectement de transactionhistory.` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `tous les services qui dépendent de transactionhistory, directement ou indirectement` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Quels sont tous les services dont ledger-db dépend directement ou indirectement ? Je veux vérifier un par un s'ils fonctionnent tous.` expected [startup-needs]: planner wrong [dependents-of], pipeline correct (accepted-correct)
+- `développez de manière récursive ce dont balancereader dépend et listez tout, pas ce qui dépend de lui` expected [startup-needs]: planner correct [startup-needs], pipeline wrong (accepted-wrong)
+- `La base de données balancereader doit être migrée, veuillez lister tous les services qui en dépendent directement ou indirectement.` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `En migrant la base de données balancereader, listez tous les services qui en dépendent directement ou indirectement.` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Dessinez le graphe des dépendances de ledgerwriter.` expected [subgraph]: planner wrong [dependencies-of], pipeline correct (accepted-correct)
+- `Quels services reçoivent des requêtes de ts-payment-service ?` expected [dependencies-of]: planner correct [dependencies-of], pipeline wrong (accepted-wrong)
+- `Quels services ts-payment-service appelle-t-il activement ?` expected [dependencies-of]: planner correct [dependencies-of], pipeline wrong (accepted-wrong)
+- `Quels services ts-price-service appelle-t-il activement ?` expected [dependencies-of]: planner correct [dependencies-of], pipeline wrong (accepted-wrong)
+- `De quoi dépend ts-station-service ? Compte aussi les dépendances indirectes.` expected [startup-needs]: planner correct [startup-needs], pipeline wrong (accepted-wrong)
+- `Quels services appellent directement ou indirectement ts-basic-service ?` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Quels services appellent ts-basic-service, directement ou indirectement ?` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Quels services appellent directement ou indirectement ts-notification-service ?` expected [impact-of]: planner correct [dependents-of|impact-of], pipeline wrong (accepted-wrong)
+- `Les services qui dépendent de ts-route-service, pas seulement les voisins directs, mais toute la chaîne.` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Les services qui dépendent de ts-payment-service, pas seulement les voisins directs, mais toute la chaîne.` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Tous les services qui dépendent directement ou indirectement de ts-price-service.` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `tous les services qui dépendent de ts-price-service, directement ou indirectement` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Tous les services qui dépendent directement ou indirectement de ts-route-service.` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `tous les services qui dépendent de ts-route-service, directement ou indirectement` expected [impact-of]: planner correct [dependents-of|impact-of], pipeline wrong (accepted-wrong)
+- `En lançant uniquement ts-user-service dans un environnement de test, il faut inclure tous les services dont il dépend directement et indirectement, lesquels sont-ils ?` expected [startup-needs]: planner correct [startup-needs], pipeline wrong (accepted-wrong)
+- `Pour arrêter ts-config-service pour maintenance, quels sont tous les services dans la chaîne de dépendance qui en dépendent ?` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
+- `Pour arrêter ts-travel-service pour maintenance, quels sont tous les services dans la chaîne qui en dépendent ?` expected [impact-of]: planner correct [impact-of], pipeline wrong (accepted-wrong)
