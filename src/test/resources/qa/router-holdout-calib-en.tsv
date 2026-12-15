@@ -1,0 +1,135 @@
+# English calibration sentences (2026-12-15). COMPSAC reports English questions only; the English halves of the two
+# calibration sets (2026-09-14, 2026-11-29) are 81 sentences with 34 routed confidently, too few to bound the router's
+# selective risk at 10%. Written by a separate agent given only the kinds of question (one line each) and the
+# component names of the three projects, as the 2026-11-29 set was — not the router's examples, not any earlier set,
+# not the rules; it read no file. 3 per graph intent and 6 "none" per project, added unedited.
+# Columns as in router-holdout.tsv. Run an experiment on them with -Dqa.holdout=calib-en.
+# Dropped unedited because RouterHoldoutDatasetTest found them equal or nearly equal to a router example or an earlier set's sentence (8 of 135): What does ledgerwriter call? | Who calls userservice? | Which services use a database? | Which services talk to which databases? | What services does ts-preserve-service call directly? | Which services call ts-station-service? | What does orders depend on? | Which services aren't deployed?
+project	question	expected	note
+bank-of-anthos	I'm reading through the frontend code. Which services does it talk to directly?	dependencies-of
+bank-of-anthos	Which components does transactionhistory depend on?	dependencies-of
+bank-of-anthos	Before I change the API of balancereader, I want to know which services hit it directly.	dependents-of
+bank-of-anthos	Which services depend on contacts?	dependents-of
+bank-of-anthos	If ledger-db goes down, what breaks across the system?	impact-of
+bank-of-anthos	We're planning a breaking change to userservice; which services would end up affected, directly or indirectly?	impact-of
+bank-of-anthos	What's the blast radius of an outage in balancereader?	impact-of
+bank-of-anthos	What needs to be up before ledgerwriter can start?	startup-needs
+bank-of-anthos	I want to bring up the frontend in a fresh environment. What does it need running first, including whatever its own dependencies need?	startup-needs
+bank-of-anthos	Tell me everything transactionhistory requires in order to boot.	startup-needs
+bank-of-anthos	How does a request get from frontend to ledger-db?	path
+bank-of-anthos	Show me the call chain between istio-ingressgateway and userservice.	path
+bank-of-anthos	Is there a route from frontend to accounts-db, and through which services does it go?	path
+bank-of-anthos	In what order should I deploy everything?	deploy-order
+bank-of-anthos	I'm setting up bank-of-anthos on a new cluster; what's the right sequence to start the services?	deploy-order
+bank-of-anthos	Give me a startup order for the whole system.	deploy-order
+bank-of-anthos	I need to plan a DB migration. Which services are backed by a database, and which one does each use?	db-users
+bank-of-anthos	Does the system call anything outside the cluster?	externals
+bank-of-anthos	List the third-party endpoints this app reaches out to.	externals
+bank-of-anthos	Before we lock down egress, what external hosts do these services connect to?	externals
+bank-of-anthos	Are there any message queues between services?	async
+bank-of-anthos	Do any of the services communicate through events or a broker?	async
+bank-of-anthos	Show me the asynchronous links in this system.	async
+bank-of-anthos	Which dependencies actually showed up in the runtime traffic?	observed-edges
+bank-of-anthos	What calls did we really see during the traffic run?	observed-edges
+bank-of-anthos	Of all the links in the graph, which ones were confirmed by observed traffic?	observed-edges
+bank-of-anthos	Which declared dependencies got no traffic during the test run?	uncovered
+bank-of-anthos	Where are the coverage gaps, meaning edges we never exercised?	uncovered
+bank-of-anthos	After the load test, which links still haven't been hit at all?	uncovered
+bank-of-anthos	Which dependencies are only mentioned in the docs?	mentioned-only
+bank-of-anthos	Are there any links that appear in the README but have no backing in the code or manifests?	mentioned-only
+bank-of-anthos	Show me edges that come solely from documentation.	mentioned-only
+bank-of-anthos	Which components are in the code but not actually deployed?	undeployed
+bank-of-anthos	Is anything in the graph not running in the cluster?	undeployed
+bank-of-anthos	I see a lot of nodes in the diagram. Which of them aren't deployed right now?	undeployed
+bank-of-anthos	How much memory should I give ledger-db?	none
+bank-of-anthos	What's the JWT secret key configured for userservice?	none
+bank-of-anthos	How do I set up a Prometheus alert for high latency?	none
+bank-of-anthos	Why is the login page on frontend so slow?	none
+bank-of-anthos	What's our monthly cloud bill for this cluster?	none
+bank-of-anthos	Can you recommend a good autoscaling policy for balancereader?	none
+train-ticket	I'm debugging ts-travel-plan-service. What are its immediate dependencies?	dependencies-of
+train-ticket	List the downstream services of ts-order-service, just one hop.	dependencies-of
+train-ticket	What directly depends on ts-auth-service?	dependents-of
+train-ticket	I'd like to deprecate an endpoint in ts-price-service. Who are its callers?	dependents-of
+train-ticket	If ts-route-service crashes, what else stops working?	impact-of
+train-ticket	What would be affected, all the way up the chain, if ts-seat-service changes its interface?	impact-of
+train-ticket	ts-basic-service is having issues. Which services feel it, including the indirect ones?	impact-of
+train-ticket	What has to be running before ts-travel-service starts?	startup-needs
+train-ticket	Which services does ts-cancel-service need up, transitively, to boot successfully?	startup-needs
+train-ticket	For a clean start of ts-rebook-service, what do I need to bring up first?	startup-needs
+train-ticket	What is the call path from ts-gateway-service to ts-seat-service?	path
+train-ticket	How does ts-preserve-service end up reaching ts-contacts-service?	path
+train-ticket	Trace the chain of calls between ts-rebook-service and ts-inside-payment-service.	path
+train-ticket	What order should the train-ticket services be deployed in?	deploy-order
+train-ticket	When starting the whole thing, which services come up first and which last?	deploy-order
+train-ticket	We're doing a full redeploy tonight. Can you give me the deployment sequence?	deploy-order
+train-ticket	Which services have their own database?	db-users
+train-ticket	What databases are in use, and by which services?	db-users
+train-ticket	Show the services that persist data and the store each one uses.	db-users
+train-ticket	Which external endpoints does the system call?	externals
+train-ticket	Do any services talk to hosts outside the cluster?	externals
+train-ticket	Our firewall team wants a list of outbound third-party destinations. What are they?	externals
+train-ticket	Is there any messaging between services, like queues or pub/sub?	async
+train-ticket	Which services exchange events asynchronously?	async
+train-ticket	Do we use a message broker anywhere?	async
+train-ticket	Which edges were seen in live traffic?	observed-edges
+train-ticket	What dependencies were actually observed at runtime?	observed-edges
+train-ticket	Of the calls in the graph, which ones did the mesh actually record?	observed-edges
+train-ticket	Which dependencies had zero traffic in the run?	uncovered
+train-ticket	What declared calls weren't covered by our traffic script?	uncovered
+train-ticket	Our traffic run missed some paths. Which edges were never exercised?	uncovered
+train-ticket	Which links exist only in the documentation?	mentioned-only
+train-ticket	Are there dependencies the docs describe that aren't in the code or deployment config?	mentioned-only
+train-ticket	Show me the doc-only edges.	mentioned-only
+train-ticket	What services are defined but not deployed?	undeployed
+train-ticket	Which parts of the graph aren't actually running?	undeployed
+train-ticket	Are there components in the repo that never got deployed to the cluster?	undeployed
+train-ticket	How many replicas should ts-order-service run?	none
+train-ticket	What port does ts-gateway-service listen on?	none
+train-ticket	How do I tune the JVM heap for the Java services?	none
+train-ticket	Why does ts-travel-service take ten seconds to respond?	none
+train-ticket	What's the best way to set up CI for this repo?	none
+train-ticket	Who originally wrote train-ticket?	none
+sock-shop	front-end calls which services directly?	dependencies-of
+sock-shop	I'm touching the carts code; what does it rely on one level down?	dependencies-of
+sock-shop	Who uses catalogue?	dependents-of
+sock-shop	Which services make calls to user?	dependents-of
+sock-shop	Find the direct callers of payment.	dependents-of
+sock-shop	What's impacted if rabbitmq goes down?	impact-of
+sock-shop	Suppose carts-db is lost. Which services would be affected, directly or through other services?	impact-of
+sock-shop	If I change the shipping API, what upstream services could break?	impact-of
+sock-shop	What must be up before orders can start?	startup-needs
+sock-shop	To start front-end, which services need to be running, including indirect ones?	startup-needs
+sock-shop	What does queue-master need in place before it boots?	startup-needs
+sock-shop	What's the path from front-end to orders-db?	path
+sock-shop	How does shipping connect to queue-master?	path
+sock-shop	Show the chain of calls linking front-end and payment.	path
+sock-shop	What's the correct order to bring up sock-shop?	deploy-order
+sock-shop	Deployment sequence for all services, please.	deploy-order
+sock-shop	If I start from an empty namespace, what should I deploy first, second, and so on?	deploy-order
+sock-shop	Which services are connected to a database?	db-users
+sock-shop	Which services store data, and in which database?	db-users
+sock-shop	Map each service to the database it uses.	db-users
+sock-shop	Does sock-shop make any calls to external services?	externals
+sock-shop	What outside hosts does the shop reach?	externals
+sock-shop	Are there any internet endpoints the services depend on?	externals
+sock-shop	Which services talk through a queue?	async
+sock-shop	What message-based dependencies exist?	async
+sock-shop	I want to understand the event flow. Where does the system use asynchronous messaging?	async
+sock-shop	Which dependencies did we observe in real traffic?	observed-edges
+sock-shop	Show me only the edges confirmed at runtime.	observed-edges
+sock-shop	Which service-to-service calls were actually captured while the system was running?	observed-edges
+sock-shop	Which declared edges never received traffic?	uncovered
+sock-shop	What dependencies remain untested after the traffic run?	uncovered
+sock-shop	List the coverage gaps.	uncovered
+sock-shop	Which dependencies come only from the docs?	mentioned-only
+sock-shop	Does the documentation claim any calls that have no evidence in code or manifests?	mentioned-only
+sock-shop	List links that the docs mention but nothing else supports.	mentioned-only
+sock-shop	Anything in the code that's not actually running?	undeployed
+sock-shop	Which nodes in the graph are missing from the deployment?	undeployed
+sock-shop	How do I scale front-end horizontally?	none
+sock-shop	What credentials does user-db use?	none
+sock-shop	Can you suggest how to reduce catalogue's response time?	none
+sock-shop	How much does it cost to run sock-shop on GKE?	none
+sock-shop	What's the weather like today?	none
+sock-shop	Which Node.js version should front-end run on?	none

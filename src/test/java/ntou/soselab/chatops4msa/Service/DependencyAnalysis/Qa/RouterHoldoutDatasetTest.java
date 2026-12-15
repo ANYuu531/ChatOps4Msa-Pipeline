@@ -250,6 +250,63 @@ public class RouterHoldoutDatasetTest {
         assertTrue(problems.isEmpty(), String.join("\n", problems));
     }
 
+    /**
+     * The English calibration set (2026-12-15), written blind like the 2026-11-29 set. English only, every node
+     * intent names its node(s), and nothing repeats a router example or a sentence of any earlier set, as typed or
+     * masked. Rows that collided were dropped unedited (the file's header lists them), so per-intent counts are
+     * minimums, not exact.
+     */
+    @Test
+    void theEnglishCalibrationSetIsEnglishRoutableAndRepeatsNothing() throws Exception {
+        List<String> known = new ArrayList<>();
+        for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
+        known.addAll(SemanticRouter.EDIT_EXAMPLES);
+        known.addAll(SemanticRouter.OFF_TOPIC_EXAMPLES);
+        known.addAll(earlierCalibrationSentences());
+        List<String> old = new ArrayList<>();
+        for (String res : List.of(CalibrationSupport.HOLDOUT_RESOURCE, CalibrationSupport.FRESH_HOLDOUT_RESOURCE,
+                CalibrationSupport.HARD_HOLDOUT_RESOURCE, CalibrationSupport.HARD2_HOLDOUT_RESOURCE,
+                CalibrationSupport.HARD3_HOLDOUT_RESOURCE, CalibrationSupport.CAPABILITY_RESOURCE,
+                CalibrationSupport.DIRECTION_RESOURCE, CalibrationSupport.PARALLEL_RESOURCE)) {
+            for (HoldoutRow o : CalibrationSupport.loadHoldout(res)) {
+                old.add(o.question);
+                old.add(GraphGrounding.maskMentions(o.question, GraphGrounding.mentionedNodes(o.question, CalibrationSupport.projectGraph(o.project))));
+            }
+        }
+        List<HoldoutRow> rows = CalibrationSupport.loadHoldout(CalibrationSupport.CALIB_EN_RESOURCE);
+        assertTrue(rows.size() >= 120, "about 135 sentences expected, got " + rows.size());
+        List<String> problems = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        Map<String, Integer> perIntent = new TreeMap<>();
+        for (HoldoutRow r : rows) {
+            if (!CalibrationSupport.PROJECT_NODES.containsKey(r.project)) { problems.add("unknown project " + r.project + ": " + r.question); continue; }
+            if (!r.lang().equals("en")) problems.add("not English: " + r.question);
+            DependencyGraph g = CalibrationSupport.projectGraph(r.project);
+            List<DependencyGraph.Node> named = GraphGrounding.mentionedNodes(r.question, g);
+            String masked = GraphGrounding.maskMentions(r.question, named);
+            if (!seen.add(CalibrationSupport.normalize(r.question))) problems.add("repeated: " + r.question);
+            for (String form : List.of(r.question, masked)) {
+                for (String e : known) check(problems, form, e, "example or calibration sentence");
+                for (String o : old) check(problems, form, o, "earlier hold-out sentence");
+            }
+            assertEquals(1, r.expected.size(), r.question);
+            String expected = r.expected.iterator().next();
+            perIntent.merge(expected, 1, Integer::sum);
+            if (CalibrationSupport.NONE.equals(expected)) continue;
+            SemanticRouter.Intent intent = SemanticRouter.byName(expected);
+            if (intent == null) problems.add("unknown intent " + expected + ": " + r.question);
+            else if (intent.arity == 1 && named.isEmpty()) problems.add("names no node: " + r.question);
+            else if (intent.arity == 2 && named.size() < 2) problems.add("path needs two nodes: " + r.question);
+        }
+        for (String intent : List.of("dependencies-of", "dependents-of", "impact-of", "startup-needs", "path", "deploy-order",
+                "db-users", "externals", "async", "observed-edges", "uncovered", "mentioned-only", "undeployed")) {
+            if (perIntent.getOrDefault(intent, 0) < 6) problems.add("fewer than 6 sentences for " + intent + ": " + perIntent);
+        }
+        if (perIntent.getOrDefault(CalibrationSupport.NONE, 0) < 12) problems.add("fewer than 12 none sentences: " + perIntent);
+        assertTrue(problems.isEmpty(), String.join("\n", problems));
+        System.out.println("English calibration set: " + rows.size() + " sentences, per intent " + perIntent);
+    }
+
     @Test
     void nearDuplicateMeasureBehaves() {
         assertEquals(1.0, bigramJaccard("X 依賴誰？", "x依賴誰"), 1e-9);

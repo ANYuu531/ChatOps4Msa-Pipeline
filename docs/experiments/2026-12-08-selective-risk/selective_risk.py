@@ -40,9 +40,13 @@ def runner_score(text):
         return 0.0
 
 
+LANG = None  # --lang en|zh: keep only that language's questions (the CSV's lang column; mixed questions are zh)
+
+
 def load(path):
     out = []
     for r in csv.DictReader(open(os.path.join(ROOT, path), encoding='utf-8')):
+        if LANG and r.get('lang') != LANG: continue
         s1 = float(r['router_score'] or 0)
         s2 = runner_score(r['router_runner_up'] or '')
         confident = r['router_confident'] == 'true'
@@ -105,11 +109,21 @@ def main():
     ap.add_argument('--calibration', choices=['clean', 'all'], default='clean',
                     help='clean = 2026-09-14 + 2026-11-29 (neither was used to write the 12/8 examples or rules); '
                          'all = also the two hard batches whose errors the 12/8 fixes were made on')
+    ap.add_argument('--lang', choices=['en', 'zh'], default=None, help='only the questions in this language')
+    ap.add_argument('--with-calib-en', action='store_true',
+                    help='add the English calibration set written on 2026-12-15 (router-holdout-calib-en.tsv) to the calibration '
+                         'set; read from <results>/recheck-calib-en-per-question.csv, or the 2026-12-15 results without --results')
     a = ap.parse_args()
+    global LANG
+    LANG = a.lang
     if a.results:
         keys = ['0914', 'fresh', 'hard', 'hard2', 'hard3']
         for i, (name, path, role) in enumerate(BATCHES):
             BATCHES[i] = (name, os.path.join(a.results, f'recheck-{keys[i]}-per-question.csv'), role)
+    if a.with_calib_en:
+        path = os.path.join(a.results, 'recheck-calib-en-per-question.csv') if a.results \
+            else 'docs/experiments/2026-12-15-english-only/results/recheck-calib-en-per-question.csv'
+        BATCHES.insert(2, ('2026-12-15 English (calib-en)', path, 'calibration'))
     data = {name: load(path) for name, path, _ in BATCHES}
     if a.calibration == 'clean':
         for i, (name, path, role) in enumerate(BATCHES):

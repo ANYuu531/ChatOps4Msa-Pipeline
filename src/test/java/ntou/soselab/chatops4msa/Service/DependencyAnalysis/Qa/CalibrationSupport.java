@@ -143,7 +143,15 @@ final class CalibrationSupport {
      */
     static final String PARALLEL_RESOURCE = "/qa/router-direction-parallel.tsv";
 
-    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard|hard2|hard3|capability|direction|parallel one of the others. */
+    /**
+     * English calibration sentences (2026-12-15): COMPSAC reports English questions only, and the English halves of the
+     * two calibration sets (81 sentences, 34 routed confidently) are too few to bound the router's selective risk at
+     * 10%. Written blind the same way as the 2026-11-29 set (an agent given only the kinds of question and the
+     * component names), English only, over the three projects of the 2026-09-14 set. Run with -Dqa.holdout=calib-en.
+     */
+    static final String CALIB_EN_RESOURCE = "/qa/router-holdout-calib-en.tsv";
+
+    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard|hard2|hard3|capability|direction|parallel|calib-en one of the others. */
     static String holdoutResource() {
         String which = System.getProperty("qa.holdout", "");
         if ("fresh".equals(which)) return FRESH_HOLDOUT_RESOURCE;
@@ -153,6 +161,7 @@ final class CalibrationSupport {
         if ("capability".equals(which)) return CAPABILITY_RESOURCE;
         if ("direction".equals(which)) return DIRECTION_RESOURCE;
         if ("parallel".equals(which)) return PARALLEL_RESOURCE;
+        if ("calib-en".equals(which)) return CALIB_EN_RESOURCE;
         return HOLDOUT_RESOURCE;
     }
 
