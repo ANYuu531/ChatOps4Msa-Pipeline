@@ -150,3 +150,14 @@ COMPSAC 論文的問答實驗只放英文句的結果，中文句先不管。
 - 單元測試另寫 23 句沒看過的句子，指令的動詞都是任何清單裡沒有的（reboot、drain、throttle、quarantine、provision…），含 4 句對圖下的指令不被擋。
 - 開發過程看著能力測試與 12/9 測試集的指令句調過三次（which 被當關係代名詞、blast radius 被當動詞、node 撞名），這些數字是開發集的數字。
 - 沒處理的：用陳述句提的要求（I need a Helm values file for X）；問句形式的非圖問題（how do I scale X?）本來就不是指令。
+
+## 12/15：新盲寫的英文句，分成開發集與封存的測試集
+
+程式凍結在 67b56cb（否定與指令判斷之後）才寫。另一個 agent 只拿到訊息種類和三個專案的元件名稱，沒有讀任何檔案：每個專案每種圖意圖 4 句，另加 8 句要系統做事的請求（note=request）和 4 句圖回答不了的問題（note=question），共 192 句，原樣放進來。
+
+- 依專案和種類交替分成兩半，各 96 句。
+- `RouterHoldoutDatasetTest` 查出和路由例句或舊句子相同或幾乎相同的句子，由腳本整句刪掉、不改寫：開發集刪 12 句剩 84 句，測試集刪 3 句剩 93 句。
+- **開發集** `router-en-dev.tsv`（`-Dqa.holdout=en-dev`）：可以看、可以據此再修。
+- **測試集** `router-en-test.tsv`（`-Dqa.holdout=en-test`）：**封存**。系統還會改的時候不看句子、不跑。定案後跑一次，跑完不再改程式。
+
+`run-polarity-on-machine-b.sh` 每次都跑開發集；加參數 `test` 才跑測試集。計分用 `score_en.py`（依種類列出路由直接回答幾句、錯幾句、最後錯幾句，再列出每一句錯）。

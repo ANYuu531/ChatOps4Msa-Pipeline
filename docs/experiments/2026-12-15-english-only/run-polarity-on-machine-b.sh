@@ -4,7 +4,9 @@
 #    結果另存 results-polarity/，逐句檔多兩欄：polarity、router_scores（每個意圖的分數）。
 # 2. 只用英文句重算錯誤率上限。注意：新的英文校準集那 2 句錯促成了這次修改，這批的數字從此是開發集的數字。
 # 3. 共形預測（conformal prediction）對照現行門檻：conformal/conformal_router.py。
-# 用法（在 repo 根目錄）：bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh
+# 4. 新盲寫的英文句（12/15，程式凍結在 67b56cb 之後才寫）：開發的那一半 en-dev 每次都跑。
+#    封存的測試那一半 en-test 只在加參數 test 時才跑：系統定案後跑一次，跑完不再改程式。
+# 用法（在 repo 根目錄）：bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh [test]
 set -u
 E=docs/experiments/2026-12-15-english-only
 R=$E/results-polarity
@@ -13,6 +15,7 @@ KEEP="$HOME/.depweaver-qa-cache"
 LOG=$(mktemp -d "${TMPDIR:-/tmp}/english.XXXX")
 command -v mvn >/dev/null || { echo "找不到 mvn"; exit 1; }
 [ -f src/main/resources/application.properties ] || { echo "缺 src/main/resources/application.properties"; exit 1; }
+[ -f src/test/resources/qa/router-en-dev.tsv ] || { echo "缺 router-en-dev.tsv（先 git pull）"; exit 1; }
 [ -f src/test/resources/qa/router-holdout-calib-en.tsv ] || { echo "缺 router-holdout-calib-en.tsv（先 git pull）"; exit 1; }
 mkdir -p "$KEEP" "$R"
 [ -f target/qa-calibration/embeddings-cache.json ] && cp target/qa-calibration/embeddings-cache.json "$KEEP/"
@@ -64,6 +67,17 @@ sed -n '/Guaranteed/,$p' "$R/selective-risk-en-r10.md"
 
 echo "== 3 共形預測對照現行門檻"
 python3 $E/conformal/conformal_router.py "$R" > "$R/conformal-router.md" 2>&1; sed -n '1,12p' "$R/conformal-router.md"
+
+echo "== 4 新盲寫的英文句：開發的那一半（約 95 句，新的呼叫，約 10 分鐘）"
+run en-dev en-dev
+[ -f "$R/en-dev-per-question.csv" ] && python3 $E/score_en.py "$R/en-dev-per-question.csv" > "$R/en-dev-scores.md" && sed -n '/^| kind/,/^Router alone/p' "$R/en-dev-scores.md"
+if [ "${1:-}" = "test" ]; then
+  echo "== 5 封存的測試那一半（只跑這一次；跑完不再改程式）"
+  run en-test en-test
+  [ -f "$R/en-test-per-question.csv" ] && python3 $E/score_en.py "$R/en-test-per-question.csv" > "$R/en-test-scores.md" && sed -n '/^| kind/,/^Router alone/p' "$R/en-test-scores.md"
+else
+  echo "== 5 封存的測試那一半：這次不跑（定案後再加參數 test）"
+fi
 
 echo
 echo "完整結果在 $R/；log：$LOG"

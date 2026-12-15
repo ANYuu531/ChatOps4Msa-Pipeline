@@ -151,7 +151,17 @@ final class CalibrationSupport {
      */
     static final String CALIB_EN_RESOURCE = "/qa/router-holdout-calib-en.tsv";
 
-    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard|hard2|hard3|capability|direction|parallel|calib-en one of the others. */
+    /**
+     * English messages written blind on 2026-12-15 after the parse-based negation and command checks were frozen
+     * (67b56cb), by an agent given only the kinds of message and the component names; a third of the "none" rows are
+     * requests to do something, the rest questions the graph cannot answer. Split in two by alternating rows within
+     * each project and kind: the development half may be read and fixed on (-Dqa.holdout=en-dev); the test half is
+     * sealed — run once, when the system is final, and nothing is changed after it (-Dqa.holdout=en-test).
+     */
+    static final String EN_DEV_RESOURCE = "/qa/router-en-dev.tsv";
+    static final String EN_TEST_RESOURCE = "/qa/router-en-test.tsv";
+
+    /** The hold-out an experiment runs on: the 2026-09-14 set, or with -Dqa.holdout=fresh|hard|hard2|hard3|capability|direction|parallel|calib-en|en-dev|en-test one of the others. */
     static String holdoutResource() {
         String which = System.getProperty("qa.holdout", "");
         if ("fresh".equals(which)) return FRESH_HOLDOUT_RESOURCE;
@@ -162,6 +172,8 @@ final class CalibrationSupport {
         if ("direction".equals(which)) return DIRECTION_RESOURCE;
         if ("parallel".equals(which)) return PARALLEL_RESOURCE;
         if ("calib-en".equals(which)) return CALIB_EN_RESOURCE;
+        if ("en-dev".equals(which)) return EN_DEV_RESOURCE;
+        if ("en-test".equals(which)) return EN_TEST_RESOURCE;
         return HOLDOUT_RESOURCE;
     }
 

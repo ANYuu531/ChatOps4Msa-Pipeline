@@ -258,23 +258,36 @@ public class RouterHoldoutDatasetTest {
      */
     @Test
     void theEnglishCalibrationSetIsEnglishRoutableAndRepeatsNothing() throws Exception {
+        checkEnglishSet(CalibrationSupport.CALIB_EN_RESOURCE, List.of(), 120, 6, 12);
+    }
+
+    /** The two halves of the 2026-12-15 blind English set: the same checks, and neither repeats the other or the calibration set. */
+    @Test
+    void theEnglishDevelopmentAndTestHalvesAreEnglishRoutableAndRepeatNothing() throws Exception {
+        checkEnglishSet(CalibrationSupport.EN_DEV_RESOURCE, List.of(CalibrationSupport.CALIB_EN_RESOURCE), 75, 3, 12);
+        checkEnglishSet(CalibrationSupport.EN_TEST_RESOURCE, List.of(CalibrationSupport.CALIB_EN_RESOURCE, CalibrationSupport.EN_DEV_RESOURCE), 75, 3, 12);
+    }
+
+    private static void checkEnglishSet(String resource, List<String> alsoEarlier, int atLeast, int perIntentAtLeast, int noneAtLeast) throws Exception {
         List<String> known = new ArrayList<>();
         for (SemanticRouter.Intent i : SemanticRouter.INTENTS) known.addAll(i.examples);
         known.addAll(SemanticRouter.EDIT_EXAMPLES);
         known.addAll(SemanticRouter.OFF_TOPIC_EXAMPLES);
         known.addAll(earlierCalibrationSentences());
         List<String> old = new ArrayList<>();
-        for (String res : List.of(CalibrationSupport.HOLDOUT_RESOURCE, CalibrationSupport.FRESH_HOLDOUT_RESOURCE,
+        List<String> earlier = new ArrayList<>(List.of(CalibrationSupport.HOLDOUT_RESOURCE, CalibrationSupport.FRESH_HOLDOUT_RESOURCE,
                 CalibrationSupport.HARD_HOLDOUT_RESOURCE, CalibrationSupport.HARD2_HOLDOUT_RESOURCE,
                 CalibrationSupport.HARD3_HOLDOUT_RESOURCE, CalibrationSupport.CAPABILITY_RESOURCE,
-                CalibrationSupport.DIRECTION_RESOURCE, CalibrationSupport.PARALLEL_RESOURCE)) {
+                CalibrationSupport.DIRECTION_RESOURCE, CalibrationSupport.PARALLEL_RESOURCE));
+        earlier.addAll(alsoEarlier);
+        for (String res : earlier) {
             for (HoldoutRow o : CalibrationSupport.loadHoldout(res)) {
                 old.add(o.question);
                 old.add(GraphGrounding.maskMentions(o.question, GraphGrounding.mentionedNodes(o.question, CalibrationSupport.projectGraph(o.project))));
             }
         }
-        List<HoldoutRow> rows = CalibrationSupport.loadHoldout(CalibrationSupport.CALIB_EN_RESOURCE);
-        assertTrue(rows.size() >= 120, "about 135 sentences expected, got " + rows.size());
+        List<HoldoutRow> rows = CalibrationSupport.loadHoldout(resource);
+        assertTrue(rows.size() >= atLeast, resource + ": at least " + atLeast + " sentences expected, got " + rows.size());
         List<String> problems = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         Map<String, Integer> perIntent = new TreeMap<>();
@@ -300,11 +313,11 @@ public class RouterHoldoutDatasetTest {
         }
         for (String intent : List.of("dependencies-of", "dependents-of", "impact-of", "startup-needs", "path", "deploy-order",
                 "db-users", "externals", "async", "observed-edges", "uncovered", "mentioned-only", "undeployed")) {
-            if (perIntent.getOrDefault(intent, 0) < 6) problems.add("fewer than 6 sentences for " + intent + ": " + perIntent);
+            if (perIntent.getOrDefault(intent, 0) < perIntentAtLeast) problems.add("fewer than " + perIntentAtLeast + " sentences for " + intent + ": " + perIntent);
         }
-        if (perIntent.getOrDefault(CalibrationSupport.NONE, 0) < 12) problems.add("fewer than 12 none sentences: " + perIntent);
-        assertTrue(problems.isEmpty(), String.join("\n", problems));
-        System.out.println("English calibration set: " + rows.size() + " sentences, per intent " + perIntent);
+        if (perIntent.getOrDefault(CalibrationSupport.NONE, 0) < noneAtLeast) problems.add("fewer than " + noneAtLeast + " none sentences: " + perIntent);
+        assertTrue(problems.isEmpty(), resource + "\n" + String.join("\n", problems));
+        System.out.println(resource + ": " + rows.size() + " sentences, per intent " + perIntent);
     }
 
     @Test

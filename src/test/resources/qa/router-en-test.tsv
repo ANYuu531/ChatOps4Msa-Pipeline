@@ -1,0 +1,102 @@
+# Blind English messages (2026-12-15), TEST half: SEALED. Do not read the sentences or their results while the system
+# can still change. Run once, when the system is final (-Dqa.holdout=en-test), and change nothing after it.
+# Written by a separate agent given only the kinds of message (one line each) and the component names of the three
+# projects; it read no file. 4 per graph intent per project, and per project 8 "none" requests to do something
+# (note = request) and 4 "none" questions the graph cannot answer (note = question): 192 messages, added unedited.
+# Split in two by alternating rows within each project and kind.
+# Columns as in router-holdout.tsv.
+# Dropped unedited because RouterHoldoutDatasetTest found them equal or nearly equal to a router example or an earlier sentence (3 rows).
+project	question	expected	note
+bank-of-anthos	Show me the immediate downstream dependencies of ledgerwriter.	dependencies-of	
+bank-of-anthos	We're refactoring userservice next sprint, so I need to know which components it talks to itself, just the first hop.	dependencies-of	
+bank-of-anthos	List the services that depend directly on ledger-db.	dependents-of	
+bank-of-anthos	direct callers of accounts-db	dependents-of	
+bank-of-anthos	blast radius of an accounts-db outage	impact-of	
+bank-of-anthos	Suppose balancereader starts failing; give me everything upstream that would feel it.	impact-of	
+bank-of-anthos	Full list of prerequisites for bringing up transactionhistory, please, including the things its dependencies need.	startup-needs	
+bank-of-anthos	I'm about to boot ledgerwriter on a fresh cluster. What needs to be running first, all the way down?	startup-needs	
+bank-of-anthos	Trace the calls that connect istio-ingressgateway to contacts.	path	
+bank-of-anthos	Give me a startup sequence for the whole system.	deploy-order	
+bank-of-anthos	rollout order for all services	deploy-order	
+bank-of-anthos	List every service that reads or writes a datastore together with the datastore name.	db-users	
+bank-of-anthos	For the data audit I need the mapping of services to the databases they connect to.	db-users	
+bank-of-anthos	List the third-party hosts we talk to.	externals	
+bank-of-anthos	Security is reviewing egress rules, so could you tell me which outside domains our services reach out to?	externals	
+bank-of-anthos	Show me the asynchronous communication in this system.	async	
+bank-of-anthos	Before we look into Kafka, I'd like to know what messaging-based connections exist today.	async	
+bank-of-anthos	Show me the calls confirmed at runtime.	observed-edges	
+bank-of-anthos	I only trust what the mesh telemetry recorded. Which service-to-service links did it observe?	observed-edges	
+bank-of-anthos	List the links that exist in the code but were never exercised by the load run.	uncovered	
+bank-of-anthos	Our traffic script probably missed some calls. What declared connections saw zero requests?	uncovered	
+bank-of-anthos	Show me relationships the documentation claims but that have no support in code or manifests.	mentioned-only	
+bank-of-anthos	The README might be out of date. Are there links it describes that nothing in the source or deployment files backs up?	mentioned-only	
+bank-of-anthos	List anything in the graph that isn't actually running in the cluster.	undeployed	
+bank-of-anthos	I suspect some modules never made it to the cluster. What is defined but not deployed?	undeployed	
+bank-of-anthos	Please scale balancereader to five replicas.	none	request
+bank-of-anthos	Open a Jira ticket for the contacts team about the failing health check.	none	request
+bank-of-anthos	Can you page the on-call engineer and tell them accounts-db is down?	none	request
+bank-of-anthos	Apply an Istio VirtualService that routes ten percent of frontend traffic to the canary.	none	request
+bank-of-anthos	Which team owns balancereader?	none	question
+bank-of-anthos	What JVM heap settings would make transactionhistory faster?	none	question
+train-ticket	ts-cancel-service outgoing calls, one level only	dependencies-of	
+train-ticket	I'm reading the ts-food-service code and want to confirm its direct downstream services. What are they?	dependencies-of	
+train-ticket	Could you list the immediate consumers of ts-station-service?	dependents-of	
+train-ticket	We're deprecating an endpoint in ts-user-service, so who are its direct clients?	dependents-of	
+train-ticket	ts-config-service outage impact, everything upstream	impact-of	
+train-ticket	Walk me through the full ripple effect of ts-auth-service going offline.	impact-of	
+train-ticket	Everything required to start ts-travel-plan-service, transitively.	startup-needs	
+train-ticket	ts-consign-service boot prerequisites, the complete set	startup-needs	
+train-ticket	call chain from ts-preserve-service to ts-contacts-service	path	
+train-ticket	Customers report slow checkouts. What is the sequence of services between ts-gateway-service and ts-payment-service?	path	
+train-ticket	Tell me which services should be started first, second and so on across the system.	deploy-order	
+train-ticket	We lost the cluster last night and have to redeploy all of it. What order avoids startup failures?	deploy-order	
+train-ticket	Before the storage migration, I need to know who connects to a database and to which one.	db-users	
+train-ticket	Any calls leaving the cluster to third-party APIs?	externals	
+train-ticket	The firewall team wants an inventory of internet endpoints our services hit. What are they?	externals	
+train-ticket	List the broker-based links in the system.	async	
+train-ticket	I thought some of the notification flow went over a message bus. What message-driven connections are there?	async	
+train-ticket	Give me the dependencies verified by actual requests.	observed-edges	
+train-ticket	After yesterday's load run, which connections between services did we really see on the wire?	observed-edges	
+train-ticket	Show the edges our test traffic failed to cover.	uncovered	
+train-ticket	I want to extend the traffic scenario. Which known dependencies were left untouched by it?	uncovered	
+train-ticket	List the links found in the docs that have no trace in source code or deployment files.	mentioned-only	
+train-ticket	The wiki describes some interactions I can't find in the code. Which relationships rest on the docs alone?	mentioned-only	
+train-ticket	Show me the components present in the source that aren't running.	undeployed	
+train-ticket	Some services in the repo look abandoned. Which ones show up in the code yet have nothing running in the cluster?	undeployed	
+train-ticket	Delete the ts-food-service deployment, we no longer need it.	none	request
+train-ticket	Send a Slack message to the payments channel saying ts-payment-service will be down at noon.	none	request
+train-ticket	Create a GitHub issue for the timeout between ts-preserve-service and ts-seat-service.	none	request
+train-ticket	Set up a Prometheus alert for ts-notification-service error rate.	none	request
+train-ticket	Who is the owner of ts-assurance-service?	none	question
+train-ticket	What's the best way to learn Kubernetes?	none	question
+sock-shop	We are rewriting shipping in Go. What does it depend on right now, not counting anything further down?	dependencies-of	
+sock-shop	catalogue direct dependents	dependents-of	
+sock-shop	I'm about to change the rabbitmq credentials. Which components connect to it directly?	dependents-of	
+sock-shop	catalogue failure, full upstream impact	impact-of	
+sock-shop	What would break, directly or through other services, if queue-master stopped working?	impact-of	
+sock-shop	front-end startup requirements, transitive	startup-needs	
+sock-shop	For a local test I only want to start carts. What is the complete set of things I have to bring up beforehand?	startup-needs	
+sock-shop	path between orders and rabbitmq	path	
+sock-shop	I'm tracing a shipment. What are the hops connecting shipping and queue-master?	path	
+sock-shop	Could you lay out the start order for all components?	deploy-order	
+sock-shop	New cluster, nothing running yet. What goes up first, and what follows?	deploy-order	
+sock-shop	Show me all the services backed by a database and name the database.	db-users	
+sock-shop	We need to rotate database passwords, so tell me which services talk to a database and which one each uses.	db-users	
+sock-shop	Is anything calling out to hosts outside the cluster?	externals	
+sock-shop	For the compliance review, what services outside our own cluster does the shop communicate with?	externals	
+sock-shop	Show me which components are connected through a queue.	async	
+sock-shop	Not everything here is a synchronous HTTP call, I assume. Which interactions go through a message broker?	async	
+sock-shop	List the service calls that really happened during the run.	observed-edges	
+sock-shop	Leaving aside what the code declares, what links did the runtime data actually capture?	observed-edges	
+sock-shop	Can you show the declared links that the traffic run never touched?	uncovered	
+sock-shop	Coverage looked incomplete to me. Which dependencies are defined but saw no calls while the traffic was running?	uncovered	
+sock-shop	Please list connections that come from the docs and have no code or deployment evidence.	mentioned-only	
+sock-shop	I don't want to rely on stale documentation. Which dependencies have nothing behind them except a mention in the docs?	mentioned-only	
+sock-shop	Tell me which components of the graph have not been deployed.	undeployed	
+sock-shop	Did we forget to deploy anything? I mean things that are defined in the repository but aren't live.	undeployed	
+sock-shop	Shut down carts until tomorrow morning.	none	request
+sock-shop	Email the team that orders-db will be migrated on Friday.	none	request
+sock-shop	File a bug report about front-end returning 500 on the basket page.	none	request
+sock-shop	Back up user-db right now.	none	request
+sock-shop	Which squad maintains catalogue?	none	question
+sock-shop	Can you recommend a good logging library for Node.js?	none	question
