@@ -140,6 +140,10 @@ public class ReportQaService {
         this.injectionCheck = injectionCheck;
         this.topK = topK;
         this.promptTemplate = loadPrompt();
+        // The English parser of the direction reading takes ~1.5 s to load: do it now, off the startup thread.
+        Thread warm = new Thread(DirectionParser::warmUp, "corenlp-warm-up");
+        warm.setDaemon(true);
+        warm.start();
     }
 
     // ---------- opening ----------

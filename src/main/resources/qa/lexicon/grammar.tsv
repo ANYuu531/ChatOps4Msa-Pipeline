@@ -1,0 +1,134 @@
+# 句型字典：關係動詞、被動、否定等功能詞。DirectionScope 用它們判斷「服務站在呼叫方還是被呼叫方」。
+# 欄位：category<TAB>lang<TAB>pattern<TAB>source
+# pattern 是正規表示式片段（不分大小寫：問句先轉小寫），§ 代表問句裡的那個服務。
+# 同一類的順序有意義（verb、negation、not-only 會用到比對到的位置），新條目加在該類最後。
+# source：≤00ecc97 = 2026-12-09 凍結前就有的規則（從 capability／hard／hard2／hard3 開發集與 12/9 測試後修正而來）。
+category	lang	pattern	source
+verb	zh	依賴	≤00ecc97
+verb	zh	依靠	≤00ecc97
+verb	zh	仰賴	≤00ecc97
+verb	zh	呼叫(?!者|端|方)	≤00ecc97
+verb	zh	叫用	≤00ecc97
+verb	zh	調用	≤00ecc97
+verb	zh	打(?!包|算|開|進)	≤00ecc97; 12/11 加「進」：「打進來」是往這個服務來，不是它打出去
+verb	zh	用到	≤00ecc97
+verb	zh	使用(?!者|方|端)	≤00ecc97; 12/11 排除「使用者」：那是角色名詞
+verb	zh	靠	≤00ecc97
+verb	zh	(?<!牽)連(?!鎖|帶|同|續)	≤00ecc97
+verb	zh	存取	≤00ecc97
+verb	zh	讀取	≤00ecc97
+verb	zh	寫入	≤00ecc97
+verb	zh	需要	≤00ecc97
+verb	en	\bcall(s|ing|ed)?\b	≤00ecc97
+verb	en	\bhit(s|ting)?\b	≤00ecc97
+verb	en	\buse(s|d)?\b	≤00ecc97
+verb	en	\busing\b	≤00ecc97
+verb	en	\bdepend(s|ing|ed)?\b	≤00ecc97
+verb	en	\brel(y|ies|ying|ied)\b	≤00ecc97
+verb	en	\breach(es|ing|ed)?\b	≤00ecc97
+verb	en	\btalk(s|ing|ed)?\b	≤00ecc97
+verb	en	\bconsum(e|es|ing|ed)\b	≤00ecc97
+verb	en	\binvok(e|es|ing|ed)\b	≤00ecc97
+verb	en	\bneed(s|ed)?\b	≤00ecc97
+verb	en	\baccess(es|ing|ed)?\b	≤00ecc97
+verb	en	\bconnect(s|ing|ed)?\b	≤00ecc97
+verb	en	\bsend(s|ing)?\b	≤00ecc97
+verb	en	\bsent\b	≤00ecc97
+verb	zh	送(出)?請求	12/11 平行集（12/10 測試集，看過後改當開發集）
+verb	en	\brout(e|es|ed|ing)\b	12/11 單元測試的改寫句（route traffic to X）
+verb	zh	發(送|出)?請求	12/11 平行集（12/10 測試集，看過後改當開發集）
+passive-aux	zh	被	≤00ecc97
+passive-aux	en	\b(is|are|was|were|be|being|been|gets?|got)\b	≤00ecc97
+not-only	zh	不是只(有|看)?	≤00ecc97
+not-only	zh	不只有?是?	≤00ecc97
+not-only	zh	不僅	≤00ecc97
+not-only	zh	不單	≤00ecc97
+not-only	zh	不光是?	≤00ecc97
+not-only	en	\bnot (just|only|merely)\b	≤00ecc97
+negation	zh	除了	≤00ecc97
+negation	zh	而不是	≤00ecc97
+negation	zh	不是	≤00ecc97
+negation	zh	並非	≤00ecc97
+negation	zh	不要	≤00ecc97
+negation	zh	不用	≤00ecc97
+negation	zh	不需要	≤00ecc97
+negation	zh	不必	≤00ecc97
+negation	zh	不算	≤00ecc97
+negation	zh	不含	≤00ecc97
+negation	zh	不包括	≤00ecc97
+negation	zh	不包含	≤00ecc97
+negation	zh	別	≤00ecc97
+negation	zh	排除	≤00ecc97
+negation	zh	跳過	≤00ecc97
+negation	zh	免了	≤00ecc97
+negation	zh	略過	≤00ecc97
+negation	en	\bskip(ping)?\b	≤00ecc97
+negation	en	\bnot\b	≤00ecc97
+negation	en	\bnever mind\b	≤00ecc97
+negation	en	\brather than\b	≤00ecc97
+negation	en	\binstead of\b	≤00ecc97
+negation	en	\bexcluding\b	≤00ecc97
+negation	en	\bexcept\b	≤00ecc97
+negation	en	\bignore\b	≤00ecc97
+negation	en	\bignoring\b	≤00ecc97
+negation	en	\bwithout\b	≤00ecc97
+negation	en	\bno need\b	≤00ecc97
+negation	en	\bdon'?t\b	≤00ecc97
+negation	en	\bdo not\b	≤00ecc97
+negation	en	\bleave out\b	≤00ecc97
+negation	en	\bnothing\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	zh	先不管	≤00ecc97
+negation-end	zh	不管	≤00ecc97
+negation-end	zh	不算	≤00ecc97
+negation-end	zh	除外	≤00ecc97
+negation-end	zh	跳過	≤00ecc97
+negation-end	zh	不用了?	≤00ecc97
+negation-end	zh	不要了?	≤00ecc97
+negation-end	zh	免了	≤00ecc97
+negation-end	zh	排除	≤00ecc97
+negation-end	zh	不計	≤00ecc97
+negation-end	zh	不考慮	≤00ecc97
+negation-end	zh	先不看	≤00ecc97
+negation-end	zh	不看	≤00ecc97
+negation-end	zh	不需要	≤00ecc97
+negation-end	zh	就不用了?	≤00ecc97
+negation-end	en	\baside\b	≤00ecc97
+negation-end	en	\bexcluded\b	≤00ecc97
+negation-end	en	\bnot needed\b	≤00ecc97
+negation-end	en	\bskipped\b	≤00ecc97
+double-negation	zh	漏	≤00ecc97
+double-negation	zh	遺漏	≤00ecc97
+double-negation	zh	忘	≤00ecc97
+double-negation	zh	少了	≤00ecc97
+double-negation	en	miss	≤00ecc97
+double-negation	en	forget	≤00ecc97
+double-negation	en	omit	≤00ecc97
+double-negation	en	leave out	≤00ecc97
+toward	zh	往	≤00ecc97
+toward	zh	向	≤00ecc97
+toward	zh	朝	≤00ecc97
+# ---- 12/11 新增：判斷「服務坐在呼叫方還是被呼叫方」的句型 ----
+# copula：等同句「X 是…的客戶端」「X is a client of」——X 自己就是那個角色（角色名詞在 terms.tsv／colloquial.tsv 的 role-caller／role-callee）。
+copula-zh	zh	是(?!不是|否)	12/11 平行集（12/10 測試集，看過後改當開發集）
+copula-zh	zh	為(?!了|何|什麼|啥)	12/11 平行集（12/10 測試集，看過後改當開發集）
+copula-zh	zh	算是	12/11 平行集（12/10 測試集，看過後改當開發集）
+copula-zh	zh	作為	12/11 平行集（12/10 測試集，看過後改當開發集）
+copula-zh	zh	扮演	12/11 平行集（12/10 測試集，看過後改當開發集）
+copula-zh	zh	屬於	12/11 平行集（12/10 測試集，看過後改當開發集）
+copula-en	en	\b(is|are|was|were)\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+copula-en	en	\b(acts|serves|works) as\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+# other-subject：服務和動詞之間另有主詞（we need、我要），動詞的主詞就不是這個服務。
+other-subject	en	\b(we|i|you|they)\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+other-subject	zh	我們	12/11 平行集（12/10 測試集，看過後改當開發集）
+other-subject	zh	你們	12/11 平行集（12/10 測試集，看過後改當開發集）
+other-subject	zh	我	12/11 平行集（12/10 測試集，看過後改當開發集）
+other-subject	zh	你	12/11 平行集（12/10 測試集，看過後改當開發集）
+other-subject	zh	大家	12/11 平行集（12/10 測試集，看過後改當開發集）
+# object-noun：動詞後面先接受詞再接服務也算服務是被呼叫方（send requests to X、送請求到 X）。
+object-noun	zh	請求	12/11 平行集（12/10 測試集，看過後改當開發集）
+object-noun	zh	流量	12/11 平行集（12/10 測試集，看過後改當開發集）
+object-noun	en	\brequests?\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+object-noun	en	\bcalls?\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+object-noun	en	\btraffic\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+# terminus：呼叫鏈「停在」這個服務（a chain that ends at X）：服務是被呼叫方。
+terminus	en	\b(ends?|ending|lands?|arriv(e|es|ing)|terminat(e|es|ing)) (at|in)\b	12/11 平行集（12/10 測試集，看過後改當開發集）

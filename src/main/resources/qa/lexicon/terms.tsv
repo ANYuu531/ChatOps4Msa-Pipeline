@@ -1,0 +1,125 @@
+# 軟工用語字典：有出處的術語，每個詞標好它指哪一邊（方向）或多遠（範圍）。
+# 欄位：category<TAB>lang<TAB>pattern<TAB>source
+# category：up＝問的是呼叫這個服務的（上游）；down＝這個服務呼叫的；both＝兩邊都要；impact＝這個服務壞掉或變更（受害的是呼叫方）；
+#   startup＝這個服務啟動要先有的（它呼叫的）；one-hop＝只要直接一層；transitive＝整條鏈；
+#   role-caller／role-callee＝指「呼叫方」或「被呼叫方」的角色名詞，方向看句型（X 的客戶端＝上游；X 是…的客戶端＝下游）。
+# source 縮寫：
+#   callgraph   Ryder, "Constructing the Call Graph of a Program", IEEE TSE 1979（caller／callee）
+#   fan         Henry & Kafura, "Software Structure Metrics Based on Information Flow", IEEE TSE 1981（fan-in／fan-out）
+#   coupling    Martin, "OO Design Quality Metrics: An Analysis of Dependencies", 1994（afferent／efferent coupling）
+#   cdc         Robinson, "Consumer-Driven Contracts: A Service Evolution Pattern", 2006；Pact 文件（consumer／provider）
+#   clientserver ISO/IEC/IEEE 24765 系統與軟體工程詞彙（client）
+#   maven       Apache Maven, "Introduction to the Dependency Mechanism"（direct／transitive dependency、dependency tree）
+#   pkg         套件管理器的 dependents／reverse dependencies（npm dependents、Debian apt-cache rdepends）
+#   mesh        Istio／Envoy 流量方向（inbound／outbound）
+#   cia         Bohner & Arnold, "Software Change Impact Analysis", IEEE CS Press 1996（impact、ripple effect）
+#   awswa       AWS Well-Architected, Reliability Pillar, fault isolation（blast radius）
+#   graph       圖論（adjacent、neighbour、hop）
+#   ops         維運通用詞（outage、failure、downtime）
+#   ≤00ecc97    2026-12-09 凍結前就在規則裡
+# 上游／下游有兩種用法：中文維運多半指請求的來向（上游＝呼叫方），Envoy 與 DDD 的 context map 相反（upstream＝被呼叫方、被依賴的一方）。
+#   本系統沿用前者（開發集與校準集都是這樣標的），論文要寫明。
+category	lang	pattern	source
+up	zh	上游	≤00ecc97; 用法見上
+role-caller	zh	呼叫端	≤00ecc97; callgraph
+role-caller	zh	呼叫者	≤00ecc97; callgraph
+role-caller	zh	呼叫方	≤00ecc97; callgraph
+up	en	\bupstream\b	≤00ecc97; 用法見上
+role-caller	en	\bcallers?\b	≤00ecc97; callgraph
+role-caller	en	\bdependents\b	≤00ecc97; pkg
+role-caller	en	\bconsumers?\b	≤00ecc97; cdc
+role-caller	en	\bclients?\b	≤00ecc97; clientserver
+up	en	\binbound\b	≤00ecc97; mesh
+up	en	\bincoming\b	≤00ecc97; mesh
+up	en	fan[- ]?in	≤00ecc97; fan
+down	zh	下游	≤00ecc97; 用法見上
+role-callee	zh	被呼叫端	≤00ecc97; callgraph
+down	en	\bdownstream\b	≤00ecc97; 用法見上
+role-callee	en	\bcallees?\b	≤00ecc97; callgraph
+down	en	\bdependenc(ies|y list)\b	≤00ecc97; maven
+down	en	\boutbound\b	≤00ecc97; mesh
+down	en	\boutgoing\b	≤00ecc97; mesh
+down	en	fan[- ]?out	≤00ecc97; fan
+both	zh	上下游	≤00ecc97
+both	zh	雙向	≤00ecc97
+both	en	\bup(stream)?\s*(and|&|/)\s*down(stream)?\b	≤00ecc97
+both	en	\bcallers? and callees?\b	≤00ecc97; callgraph
+both	en	\bincoming and outgoing\b	≤00ecc97; mesh
+both	en	\binbound and outbound\b	≤00ecc97; mesh
+impact	zh	故障	≤00ecc97; ops
+impact	zh	停機	≤00ecc97; ops
+impact	zh	當機	≤00ecc97; ops
+impact	zh	下線	≤00ecc97; ops
+impact	zh	升級	≤00ecc97; ops
+impact	zh	影響	≤00ecc97; cia
+impact	en	\bfail(s|ed|ure)?\b	≤00ecc97; ops
+impact	en	\boutage\b	≤00ecc97; ops
+impact	en	blast radius	≤00ecc97; awswa
+impact	en	\bimpact(ed)?\b	≤00ecc97; cia
+impact	en	\bupgrade\b	≤00ecc97; ops
+impact	en	\bdeprecate	≤00ecc97; ops
+startup	zh	前置	≤00ecc97
+startup	en	\bprerequisites?\b	≤00ecc97
+startup	en	\bboot(s|ing)?\b	≤00ecc97
+one-hop	zh	一跳	≤00ecc97; graph
+one-hop	zh	單跳	≤00ecc97; graph
+one-hop	zh	相鄰	≤00ecc97; graph
+one-hop	zh	鄰居	≤00ecc97; graph
+one-hop	en	\bdirectly\b	≤00ecc97; maven
+one-hop	en	\bdirect\b(?!\s+(and|or|\+|&|/)\s+indirect)	≤00ecc97; maven
+one-hop	en	\bimmediate(ly)?\b	≤00ecc97
+one-hop	en	\bone[- ]hop\b	≤00ecc97; graph
+one-hop	en	\bsingle[- ]hop\b	≤00ecc97; graph
+one-hop	en	\bfirst[- ](level|hop|layer|degree)\b	≤00ecc97; graph
+one-hop	en	\bnext hop\b	≤00ecc97; graph
+one-hop	en	\badjacent\b	≤00ecc97; graph
+one-hop	en	\bneighbou?rs?\b	≤00ecc97; graph
+one-hop	en	\b1[- ]hop\b	≤00ecc97; graph
+transitive	zh	間接	≤00ecc97; maven
+transitive	zh	遞移	≤00ecc97; maven
+transitive	zh	遞迴	≤00ecc97
+transitive	en	\btransitive(ly)?\b	≤00ecc97; maven
+transitive	en	\bindirect(ly)?\b	≤00ecc97; maven
+transitive	en	\bdependency tree\b	≤00ecc97; maven
+transitive	en	\brecursive(ly)?\b	≤00ecc97
+transitive	en	\bcascad	≤00ecc97; cia
+transitive	en	blast radius	≤00ecc97; awswa
+transitive	en	\bend[- ]to[- ]end\b	≤00ecc97
+# ---- 12/11 新增 ----
+role-caller	zh	客戶端	clientserver
+role-caller	zh	用戶端	clientserver
+role-caller	zh	消費者	cdc
+role-caller	zh	消費端	cdc
+role-caller	zh	消費方	cdc
+role-callee	zh	被呼叫者	callgraph
+role-callee	zh	被呼叫方	callgraph
+role-callee	zh	提供者	cdc
+role-callee	zh	提供方	cdc
+role-callee	zh	提供端	cdc
+role-callee	en	\bproviders?\b	cdc
+# dependency-noun：只在等同句用（X 是…的依賴、X is a dependency of）：X 是被依賴的一方。
+dependency-noun	zh	依賴	maven
+dependency-noun	zh	相依	maven
+dependency-noun	en	\bdependenc(y|ies)\b	maven
+dependency-noun	en	\bdeps?\b	maven
+up	zh	扇入	fan
+up	zh	傳入耦合	coupling
+up	en	\bafferent\b	coupling
+up	en	\breverse dependenc(y|ies)\b	pkg
+up	en	\brdepends\b	pkg
+up	zh	反向(依賴|相依)	pkg
+down	zh	扇出	fan
+down	zh	傳出耦合	coupling
+down	en	\befferent\b	coupling
+transitive	zh	(相依|依賴)樹	maven
+transitive	zh	傳遞(性)?(依賴|相依)	maven（中譯）
+transitive	zh	(呼叫|依賴|相依)鏈	callgraph
+transitive	en	\bcall chains?\b	callgraph
+transitive	en	\bdependency chains?\b	maven
+transitive	en	\bripple effects?\b	cia
+transitive	zh	漣漪效應	cia
+impact	en	\bripple effects?\b	cia
+impact	zh	漣漪效應	cia
+impact	en	\bchange impact\b	cia
+impact	en	\boffline\b	ops
+impact	en	\bmaintenance\b	ops

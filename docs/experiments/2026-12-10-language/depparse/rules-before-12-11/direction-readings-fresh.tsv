@@ -1,0 +1,61 @@
+project	expected	mentions	direction	scope	why	question	note
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; down word; one-hop	我要改 ledgerwriter 的連線設定，想先確認這個服務自己會直接去打哪些下游	
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	Looking at frontend on its own, what does it reach out to directly when handling requests?	
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	up word; one-hop	balancereader 的 API 我想改欄位，上游有哪些服務直接在用，要先通知人	
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	failure/change; up word; one-hop	I'm about to change the contacts API contract, so which services are its direct consumers?	
+bank-of-anthos	impact-of	1	UP	UNKNOWN	failure/change; failure/change	假如 ledger-db 半夜掛掉，整個系統會有哪些地方跟著一起出事	
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain	If userservice falls over during the release, what's the full blast radius across the system?	
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up	transactionhistory 要起得來的話，哪些東西得先在線上跑著才行	
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up	What has to be up and healthy already before balancereader will boot cleanly?	
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		frontend 送出的請求是經過哪些服務才走到 ledger-db 的	
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		Trace the route for me from userservice down to accounts-db, hop by hop	
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		新叢集要從零把整套系統架起來，各個元件應該照什麼先後順序上	
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		Rebuilding the whole environment from scratch tomorrow, what sequence should I bring everything up in?	
+bank-of-anthos	db-users	0	UNKNOWN	UNKNOWN		系統裡面有連資料庫在讀寫的服務是哪幾個，幫我列一下	
+bank-of-anthos	db-users	0	UNKNOWN	UNKNOWN		Give me a rundown of the services that hold a database connection, and which database each one talks to	
+bank-of-anthos	externals	0	UNKNOWN	UNKNOWN		我要寫防火牆的對外規則，這套系統會連到叢集外面的哪些主機	
+bank-of-anthos	externals	0	UNKNOWN	UNKNOWN		Does anything in this system phone out to third-party hosts beyond the cluster boundary? List them	
+bank-of-anthos	async	0	UNKNOWN	UNKNOWN		服務之間有沒有不是直接打 API、而是透過佇列或事件在傳訊息的地方	
+bank-of-anthos	async	0	UNKNOWN	UNKNOWN		Is there any messaging going on between services here, like a broker, topics or event streams?	
+bank-of-anthos	observed-edges	0	UNKNOWN	UNKNOWN		哪些相依關係是真的在執行期流量裡量到的，不是只從程式碼推出來的	
+bank-of-anthos	observed-edges	0	UNKNOWN	UNKNOWN		Out of all the edges in the graph, which ones did you actually witness in live traffic?	
+bank-of-anthos	uncovered	0	UNKNOWN	UNKNOWN		有宣告但是這次跑流量完全沒打到的相依關係有哪些	
+bank-of-anthos	uncovered	0	UNKNOWN	UNKNOWN		Which declared dependencies never got exercised by any request during the traffic run?	
+bank-of-anthos	mentioned-only	0	UNKNOWN	UNKNOWN		有沒有只有文件上寫到、可是程式碼裡根本找不到依據的相依關係	
+bank-of-anthos	mentioned-only	0	UNKNOWN	UNKNOWN		Are there dependencies that the README claims exist but nothing in the code backs up?	
+bank-of-anthos	undeployed	0	UNKNOWN	UNKNOWN		程式碼裡看得到、可是叢集上實際沒有在跑的元件有哪些	
+bank-of-anthos	undeployed	0	UNKNOWN	UNKNOWN		Anything that shows up in the repo or the graph but isn't actually running in the cluster right now?	
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		ledgerwriter 的 p99 延遲最近大概是幾毫秒	
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		contacts 這個服務當初是誰寫的，現在歸哪個團隊維護	
+bank-of-anthos	none	1	DOWN	UNKNOWN	service is the subject	How often should the JWT signing key that userservice uses be rotated?	
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		Roughly what does it cost per month to run accounts-db on a managed cloud database?	
+train-ticket	dependencies-of	1	UNKNOWN	UNKNOWN		ts-preserve-service 在處理訂票的時候，自己會直接去找哪些其他服務幫忙	
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	down word; service is the subject	List the downstream services that ts-travel-plan-service talks to first-hand, not counting anything further down the chain	
+train-ticket	dependents-of	1	UNKNOWN	UNKNOWN		ts-station-service 的回傳格式要改，有哪些服務是直接吃這個服務的資料	
+train-ticket	dependents-of	1	UP	ONE_HOP	failure/change; one-hop; up word; one-hop	Whose code breaks immediately if I rename an endpoint on ts-price-service, meaning only its direct upstream clients?	
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain; chain	ts-order-service 要是整個倒了，連帶會被拖下水的服務有哪些，間接的也要算	
+train-ticket	impact-of	1	UNKNOWN	TRANSITIVE	chain	Suppose ts-auth-service is out for an hour, what ends up broken further up the chain, including indirectly?	
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up	要讓 ts-rebook-service 順利啟動，事前哪些服務一定要先活著	
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up	Which prerequisites need to be running first so that ts-cancel-service can come up without crash-looping?	
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-travel-service 跟 ts-route-service 之間是怎麼接起來的，中間有沒有經過別的服務	
+train-ticket	path	2	UNKNOWN	UNKNOWN		Is there a chain of calls linking ts-food-service to ts-station-service, and if so what are the hops?	
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		全部服務要重新部署一輪，哪個先上哪個後上，給我一個排法	
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		What's a safe rollout ordering for the entire stack so nothing starts before the things it needs?	
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		想盤點一下資料庫的使用狀況，有哪些服務背後接了資料庫	
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		Which of the services are stateful in the sense that they read from or write to a database?	
+train-ticket	externals	0	UNKNOWN	UNKNOWN		這個系統有沒有往叢集外的網域送請求，對外的位址有哪些	
+train-ticket	externals	0	UNKNOWN	UNKNOWN		What outbound destinations outside our cluster does this system depend on?	
+train-ticket	async	0	UNKNOWN	UNKNOWN		系統裡有用到訊息代理或佇列嗎，哪些服務是靠發事件互相溝通的	
+train-ticket	async	0	UNKNOWN	UNKNOWN		Show me the asynchronous links in this system, meaning who publishes to a queue and who consumes from it	
+train-ticket	observed-edges	0	UNKNOWN	UNKNOWN		實際跑流量的時候，真的有看到哪些服務之間在互相呼叫	
+train-ticket	observed-edges	0	UNKNOWN	UNKNOWN		Which service-to-service calls are confirmed by runtime telemetry rather than inferred statically?	
+train-ticket	uncovered	0	UNKNOWN	UNKNOWN		圖上有畫出來、但測試流量一次都沒經過的線是哪幾條	
+train-ticket	uncovered	0	UNKNOWN	UNKNOWN		Where are the coverage gaps, i.e. dependencies that are declared but saw zero traffic?	
+train-ticket	mentioned-only	0	UNKNOWN	UNKNOWN		哪些相依關係純粹是文件裡提到而已，程式碼沒有任何證據支持	
+train-ticket	mentioned-only	0	UNKNOWN	UNKNOWN		List the links whose only source is the documentation, with no trace of them in the source code	
+train-ticket	undeployed	0	UNKNOWN	UNKNOWN		有哪些服務在程式碼裡明明存在，叢集上卻沒有部署起來	
+train-ticket	undeployed	0	UNKNOWN	UNKNOWN		Which components are defined in the codebase yet have no workload live in the cluster?	
+train-ticket	none	1	UNKNOWN	UNKNOWN		ts-seat-service 是用什麼程式語言寫的，框架是哪一套	
+train-ticket	none	1	UNKNOWN	UNKNOWN		ts-payment-service 昨天的平均回應時間是多少，有沒有超過 SLA	
+train-ticket	none	1	UNKNOWN	UNKNOWN		How many replicas should ts-notification-service run to handle peak holiday load?	
+train-ticket	none	0	UNKNOWN	UNKNOWN		What's the weather forecast for Taipei this weekend?	

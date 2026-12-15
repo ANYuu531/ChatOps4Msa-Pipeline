@@ -1,0 +1,103 @@
+project	expected	mentions	direction	scope	why	question	note
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	down word; service is the subject	ledgerwriter 往下會連到哪些元件？	
+sock-shop	dependencies-of	1	UNKNOWN	UNKNOWN		orders 會對哪些服務發出請求？	
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	service is the subject	ts-preserve-service 送出的呼叫都落在哪些服務？	
+bank-of-anthos	dependencies-of	1	DOWN	UNKNOWN	service is the subject	list everything frontend sends requests to	
+sock-shop	dependencies-of	1	DOWN	UNKNOWN	service is the subject	which backends does front-end rely on?	front-end is both an id and a role word
+train-ticket	dependencies-of	1	DOWN	UNKNOWN	down word	what are the outgoing calls of ts-travel-service?	
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		balancereader 的請求是從哪些服務來的？	
+sock-shop	dependents-of	1	UP	UNKNOWN	service is the object	有哪些服務會去呼叫 payment？	
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	ts-station-service 是被哪些服務呼叫的？	
+bank-of-anthos	dependents-of	1	UNKNOWN	UNKNOWN		name the services that send requests into userservice	
+sock-shop	dependents-of	1	UP	UNKNOWN	up word	who are the consumers of the catalogue API?	
+train-ticket	dependents-of	1	UP	UNKNOWN	service is the object	which services end up calling ts-order-service?	
+bank-of-anthos	impact-of	2	UNKNOWN	UNKNOWN		accounts-db 當機的話，前端哪些功能會受牽連？	names two nodes (accounts-db, and frontend via 前端)
+sock-shop	impact-of	1	UP	TRANSITIVE	failure/change; failure/change; chain	carts 如果升級改壞了，連帶會壞掉哪些服務？	
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	ts-basic-service 一旦無法回應，會拖垮哪些服務？	
+bank-of-anthos	impact-of	1	UNKNOWN	UNKNOWN		if ledger-db went offline, which services would feel it?	
+sock-shop	impact-of	1	UP	UNKNOWN	failure/change	what is the fallout of a user service outage?	"user" is a sock-shop node id
+train-ticket	impact-of	1	UP	UNKNOWN	failure/change	how far does a failure in ts-seat-service propagate?	
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up; start-up	balancereader 開起來之前，哪些依賴要先就緒？	
+sock-shop	startup-needs	1	UNKNOWN	UNKNOWN		shipping 要能正常啟動，事先得具備什麼？	
+train-ticket	startup-needs	1	UNKNOWN	UNKNOWN		ts-security-service 上線前必須先確認哪些服務可用？	
+bank-of-anthos	startup-needs	1	UNKNOWN	UNKNOWN		before starting transactionhistory, what needs to be healthy?	
+sock-shop	startup-needs	1	DOWN	UNKNOWN	start-up	what does queue-master require to be available at boot?	
+train-ticket	startup-needs	1	UNKNOWN	UNKNOWN		for ts-rebook-service to come up cleanly, which services must already be up?	
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		從 istio-ingressgateway 進來的請求要怎樣才會走到 accounts-db？	
+sock-shop	path	2	UNKNOWN	UNKNOWN		front-end 和 shipping 之間隔了幾個服務？	
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-cancel-service 有沒有辦法間接呼叫到 ts-station-service？	
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		trace the hops between contacts and accounts-db	
+sock-shop	path	2	UNKNOWN	UNKNOWN		is orders connected to payment, directly or through something else?	
+train-ticket	path	2	UNKNOWN	UNKNOWN		what chain of calls leads from ts-preserve-service to ts-price-service?	
+bank-of-anthos	uncovered	0	UNKNOWN	UNKNOWN		這次導流量後還有幾條宣告的邊是空的？	
+sock-shop	uncovered	0	UNKNOWN	UNKNOWN		覆蓋率算出來幾趴？	
+train-ticket	uncovered	0	UNKNOWN	UNKNOWN		有哪些依賴關係目前還缺流量佐證？	
+bank-of-anthos	uncovered	0	UNKNOWN	UNKNOWN		which dependencies are still waiting for a request to cross them?	
+sock-shop	uncovered	0	UNKNOWN	UNKNOWN		what share of the declared edges did the load test actually hit?	
+train-ticket	uncovered	0	UNKNOWN	UNKNOWN		give me the edges no request has touched yet	
+bank-of-anthos	observed-edges	0	UNKNOWN	UNKNOWN		Istio 監測到有請求經過的依賴是哪幾條？	
+sock-shop	observed-edges	0	UNKNOWN	UNKNOWN		列出實際跑流量時真的有發生的呼叫	
+train-ticket	observed-edges	0	UNKNOWN	UNKNOWN		有哪些依賴是經過實測確認存在的？	
+bank-of-anthos	observed-edges	0	UNKNOWN	UNKNOWN		show the edges backed by live mesh telemetry	
+sock-shop	observed-edges	0	UNKNOWN	UNKNOWN		which calls did the service mesh record during the run?	
+train-ticket	observed-edges	0	UNKNOWN	UNKNOWN		which of the arrows are solid, i.e. verified at runtime?	
+bank-of-anthos	db-users	0	UNKNOWN	UNKNOWN		哪幾個服務背後有掛資料庫？	
+sock-shop	db-users	0	UNKNOWN	UNKNOWN		有哪些服務是直接連 MongoDB 或 MySQL 的？	
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		哪些微服務有自己的資料表？	
+bank-of-anthos	db-users	2	UNKNOWN	UNKNOWN		which services open connections to accounts-db or ledger-db?	names two db nodes; the intent takes no argument
+sock-shop	db-users	0	UNKNOWN	UNKNOWN		list the services that keep state in a database	
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		where does data get persisted, and by which services?	
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		要從零把整套系統架起來，順序該怎麼安排？	
+sock-shop	deploy-order	0	UNKNOWN	UNKNOWN		上 k8s 的時候哪些服務應該排在最後部署？	
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		按依賴關係，服務要分幾批依序上線？	
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		give me a rollout sequence that respects the dependencies	
+sock-shop	deploy-order	0	UNKNOWN	UNKNOWN		in which order should the manifests be applied?	
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		what's a safe bring-up sequence for all the services?	
+bank-of-anthos	undeployed	0	UNKNOWN	UNKNOWN		圖上有、但叢集裡根本沒跑起來的是哪些？	
+sock-shop	undeployed	0	UNKNOWN	UNKNOWN		有沒有服務被引用了卻沒有 Pod？	
+train-ticket	undeployed	0	UNKNOWN	UNKNOWN		程式碼裡提到但實際沒部署上去的元件有哪些？	
+bank-of-anthos	undeployed	0	UNKNOWN	UNKNOWN		are there services the graph knows about that have no running deployment?	
+sock-shop	undeployed	0	UNKNOWN	UNKNOWN		what is missing from the namespace compared to the code?	
+train-ticket	undeployed	0	UNKNOWN	UNKNOWN		which components exist in the repo but were never deployed?	
+bank-of-anthos	externals	0	UNKNOWN	UNKNOWN		系統有沒有對叢集外的網址發請求？	
+sock-shop	externals	0	UNKNOWN	UNKNOWN		付款會不會打到外部的金流 API？	
+train-ticket	externals	0	UNKNOWN	UNKNOWN		有沒有需要開 ServiceEntry 才能連的外部服務？	
+bank-of-anthos	externals	0	UNKNOWN	UNKNOWN		does anything leave the cluster to reach an internet host?	
+sock-shop	externals	0	UNKNOWN	UNKNOWN		list the third-party endpoints the system relies on	
+train-ticket	externals	0	UNKNOWN	UNKNOWN		which calls go out to hosts outside the mesh?	
+bank-of-anthos	async	0	UNKNOWN	UNKNOWN		服務之間有沒有用 pub/sub 在傳事件？	
+sock-shop	async	1	UNKNOWN	UNKNOWN		誰把訊息丟進 rabbitmq、誰從裡面拿？	names the rabbitmq node
+train-ticket	async	0	UNKNOWN	UNKNOWN		有哪些溝通是非同步、不等回應的？	
+bank-of-anthos	async	0	UNKNOWN	UNKNOWN		do any services talk through a queue instead of HTTP?	
+sock-shop	async	1	UNKNOWN	UNKNOWN		how does queue-master get its work, via a broker?	
+train-ticket	async	0	UNKNOWN	UNKNOWN		which services emit or listen for events?	
+bank-of-anthos	mentioned-only	0	UNKNOWN	UNKNOWN		哪些邊只有 DeepWiki 說有、程式碼找不到？	
+sock-shop	mentioned-only	0	UNKNOWN	UNKNOWN		那些用點線畫的依賴代表什麼、有幾條？	
+train-ticket	mentioned-only	0	UNKNOWN	UNKNOWN		有沒有依賴是純粹文件推測出來、沒有實證的？	
+bank-of-anthos	mentioned-only	0	UNKNOWN	UNKNOWN		which edges come only from the documentation layer?	
+sock-shop	mentioned-only	0	UNKNOWN	UNKNOWN		show me the dotted, unconfirmed edges	
+train-ticket	mentioned-only	0	UNKNOWN	UNKNOWN		are any dependencies based on docs alone rather than code?	
+bank-of-anthos	about-report	0	UNKNOWN	UNKNOWN		這份報告是用哪些資料來源寫出來的？	
+sock-shop	about-report	0	UNKNOWN	UNKNOWN		報告裡哪個收集步驟失敗了？	
+train-ticket	about-report	0	UNKNOWN	UNKNOWN		這次分析是靜態分析還是有跑叢集？	
+bank-of-anthos	about-report	0	UNKNOWN	UNKNOWN		what caveats should I keep in mind when reading this report?	
+sock-shop	about-report	0	UNKNOWN	UNKNOWN		did this analysis actually drive traffic against a live cluster?	
+train-ticket	about-report	0	UNKNOWN	UNKNOWN		which parts of this report were written by the LLM and which by code?	
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		frontend 平均回應時間是多少毫秒？	latency is not in the graph
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		what programming language is ledgerwriter written in?	
+sock-shop	none	1	DOWN	UNKNOWN	service is the subject	carts 的 CPU 使用率高不高？	
+sock-shop	none	1	UNKNOWN	UNKNOWN		how do I scale orders to five replicas?	an operation, not a question about the report
+train-ticket	none	0	UNKNOWN	UNKNOWN		幫我寫一個訂票的單元測試	
+train-ticket	none	0	UNKNOWN	UNKNOWN		what license is this project released under?	
+bank-of-anthos	none	0	UNKNOWN	UNKNOWN		今天天氣如何？	off-topic
+sock-shop	none	0	UNKNOWN	UNKNOWN		explain what a microservice is	off-topic
+train-ticket	none	1	UNKNOWN	UNKNOWN		ts-auth-service 的 JWT 金鑰多久輪替一次？	
+bank-of-anthos	none	0	UNKNOWN	UNKNOWN		can you translate the report into Japanese?	
+sock-shop	subgraph	0	UNKNOWN	UNKNOWN		結帳時會碰到哪些服務？畫成圖給我	business flow; not on the graph as such
+sock-shop	subgraph	2	UNKNOWN	UNKNOWN		give me a picture of only orders, payment and what connects them	
+bank-of-anthos	subgraph	0	UNKNOWN	UNKNOWN		只把跟轉帳有關的服務畫成一張小圖	
+bank-of-anthos	subgraph	1	UNKNOWN	ONE_HOP	one-hop	render ledgerwriter together with everything one hop away as a small graph	
+train-ticket	subgraph	0	UNKNOWN	UNKNOWN		把訂票流程相關的節點抽出來畫一張圖	
+train-ticket	subgraph	3	UNKNOWN	UNKNOWN		show me a diagram of just ts-preserve-service, ts-seat-service and ts-order-service	names three nodes
+sock-shop	subgraph	1	DOWN	UNKNOWN	service is the subject	只看 carts 附近兩層的依賴圖	
+train-ticket	subgraph	1	UNKNOWN	UNKNOWN		can you crop the dependency graph to the payment flow?	"payment" resolves to ts-payment-service

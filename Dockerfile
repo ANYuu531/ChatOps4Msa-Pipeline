@@ -9,6 +9,9 @@ COPY pom.xml .
 # Best-effort dependency prefetch for layer caching; never fail the build on it
 # (dependency:go-offline is famously incomplete — package below fetches the rest).
 RUN mvn -B -DskipTests dependency:go-offline || true
+# The CoreNLP models jar (~470 MB) is only unpacked from, not a dependency, so go-offline skips it; fetch it here
+# so a code-only change does not download it again (the build keeps two English model files, ~27 MB).
+RUN mvn -B dependency:get -Dartifact=edu.stanford.nlp:stanford-corenlp:4.6.0:jar:models || true
 COPY src ./src
 RUN mvn -B -DskipTests clean package
 

@@ -111,6 +111,51 @@ public class DirectionScopeTest {
         reads("X 的 deps 全展開，transitive 的也要", "startup-needs");
     }
 
+    /**
+     * 2026-12-11, the dictionaries and the role/copula/stranded-by rules. Paraphrases written for the rule, not the
+     * parallel-set sentences that showed the gap (those are replayed in DirectionScopeReplayTest).
+     */
+    @Test
+    void rolesDecideTheSideByTheSentence() {
+        // A caller role: "X 的客戶端" asks for X's callers; "X 是…的客戶端" makes X the caller.
+        reads("X 的消費者有哪些", "dependents-of");
+        reads("X 是哪幾個服務的使用者", "dependencies-of");
+        reads("which services is X a consumer of", "dependencies-of");
+        reads("list the users of X", "dependents-of");
+        // A callee role, or X as somebody's dependency.
+        reads("X 是誰的依賴", "dependents-of");
+        reads("X is a dependency of which services", "dependents-of");
+        reads("X 是哪些服務的提供者", "dependents-of");
+        // Not a copula: 被 after 是, or 為了.
+        reads("X 是被哪些服務呼叫的", "dependents-of");
+        reads("X 為了正常運作需要哪些服務", "dependencies-of");
+    }
+
+    @Test
+    void passiveWithTheAgentLeftOpen() {
+        reads("who is X used by", "dependents-of");
+        reads("what is X depended on by", "dependents-of");
+        reads("哪些服務會發請求到 X", "dependents-of");
+        reads("X 會送出請求給誰", "dependencies-of");
+        reads("which services route traffic to X", "dependents-of");
+        // Another subject before the verb: the verb is not X's.
+        reads("X 下線前我需要知道誰在呼叫它", "dependents-of");
+        reads("every call chain that ends in X", "impact-of");
+    }
+
+    @Test
+    void termsAndChatWords() {
+        reads("X 的扇出有哪些", "dependencies-of");
+        reads("X 的扇入有哪些", "dependents-of");
+        reads("what is the afferent coupling of X", "dependents-of");
+        reads("reverse dependencies of X", "dependents-of");
+        reads("X 呼叫哪些服務？間接的之後再說", "dependencies-of");
+        reads("what does X call, indirect ones can wait", "dependencies-of");
+        reads("X 依賴的服務，還有它們的依賴", "startup-needs");
+        reads("who calls X, and who calls those in turn", "impact-of");
+        reads("X 往外只走一步會碰到誰", "dependencies-of");
+    }
+
     @Test
     void silentWhenTheWordsDoNotDecide() {
         assertTrue(DirectionScope.readMasked("直接告訴我 X 的狀況").silent(), DirectionScope.readMasked("直接告訴我 X 的狀況").toString());

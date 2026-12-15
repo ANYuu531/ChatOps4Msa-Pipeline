@@ -44,9 +44,19 @@ public class DirectionScopeReplayTest {
     void readings() throws Exception {
         String which = System.getProperty("qa.direction.readings", "");
         assumeTrue(!which.isBlank(), "set -Dqa.direction.readings=parallel");
-        Map<String, String> res = Map.of("parallel", CalibrationSupport.PARALLEL_RESOURCE, "direction", CalibrationSupport.DIRECTION_RESOURCE,
-                "capability", CalibrationSupport.CAPABILITY_RESOURCE);
-        String resource = res.get(which.trim());
+        // Comma-separated: one file per set. Every hold-out can be dumped (2026-12-11: before and after a rule change,
+        // to diff every reading that moved).
+        for (String name : which.split(",")) dumpReadings(name.trim());
+    }
+
+    private static final Map<String, String> ALL_SETS = Map.of("parallel", CalibrationSupport.PARALLEL_RESOURCE,
+            "direction", CalibrationSupport.DIRECTION_RESOURCE, "capability", CalibrationSupport.CAPABILITY_RESOURCE,
+            "calibration", CalibrationSupport.HOLDOUT_RESOURCE, "fresh", CalibrationSupport.FRESH_HOLDOUT_RESOURCE,
+            "hard", CalibrationSupport.HARD_HOLDOUT_RESOURCE, "hard2", CalibrationSupport.HARD2_HOLDOUT_RESOURCE,
+            "hard3", CalibrationSupport.HARD3_HOLDOUT_RESOURCE);
+
+    private static void dumpReadings(String which) throws Exception {
+        String resource = ALL_SETS.get(which);
         if (resource == null) throw new IllegalArgumentException("unknown set: " + which);
         StringBuilder sb = new StringBuilder("project\texpected\tmentions\tdirection\tscope\twhy\tquestion\tnote\n");
         for (CalibrationSupport.HoldoutRow r : CalibrationSupport.loadHoldout(resource)) {
@@ -206,6 +216,9 @@ public class DirectionScopeReplayTest {
             d[12] = oldOk ? 0 : 1;
             d[13] = newOk ? 0 : 1;
             for (Tally t : byCap == null ? List.of(all) : List.of(all, byCap)) add(t, d);
+            // 2026-12-11: the parallel set also by language (note lang=zh|en).
+            String lang = field(r.getOrDefault("note", ""), "lang");
+            if (lang != null) add(tallies.computeIfAbsent("lang " + lang, k -> new Tally()), d);
         }
         StringBuilder sb = new StringBuilder("## " + csv + "\n\n");
         sb.append("| group | rows | router answered | router wrong old → new | deferred | rewrite accepted old → new | accepted wrong old → new | needs the judge | planner wrong old → new | final wrong old → new |\n");

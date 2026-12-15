@@ -36,6 +36,15 @@ import java.util.regex.Pattern;
  * scope. When the cues disagree, or the question names no service or more than one, the reading
  * is {@link Direction#UNKNOWN} / {@link Scope#UNKNOWN} and nothing is overridden.
  *
+ * <p>The words come from three dictionaries ({@link DirectionLexicon}: sentence structure, software-engineering
+ * terms with a source, chat phrasings); the code keeps only the structure rules — where the service stands, the
+ * copula with a role noun ("X 是…的客戶端" makes X the caller), a stranded "by", another subject before the verb,
+ * and the longest term winning over the shorter one inside it (2026-12-11).
+ *
+ * <p>Who is subject, object or agent: for an English question the dependency parse decides ({@link DirectionParser},
+ * Stanford CoreNLP), the hand-written structure rules ({@link #RULES}) only where the parse finds nothing; Chinese and
+ * mixed questions use the rules (2026-12-15).
+ *
  * <p>The reading only ever moves an intent <em>within</em> these four ({@link #orient}): the
  * embedding still decides that the question is about one service's neighbours, and how sure
  * the router is. It is applied in three places: the router's decision, a gate on the
@@ -87,78 +96,78 @@ public final class DirectionScope {
      */
     private static final Pattern CLAUSE_BREAK = Pattern.compile("[，,。;；!！?？、\n]|\\s+but\\s+|但是|但|而是|(?<=\\p{IsHan})\\s+(?=\\p{IsHan})");
     /** "不只 / not just": not a negation — it widens the scope. Taken out before negations are looked for. */
-    private static final Pattern NOT_ONLY = Pattern.compile("不是只(有|看)?|不只有?是?|不僅|不單|不光是?|\\bnot (just|only|merely)\\b");
-    private static final Pattern NEGATION = Pattern.compile(
-            "除了|而不是|不是|並非|不要|不用|不需要|不必|不算|不含|不包括|不包含|別|排除|跳過|免了|略過"
-            + "|\\bskip(ping)?\\b|\\bnot\\b|\\bnever mind\\b|\\brather than\\b|\\binstead of\\b|\\bexcluding\\b|\\bexcept\\b"
-            + "|\\bignore\\b|\\bignoring\\b|\\bwithout\\b|\\bno need\\b|\\bdon'?t\\b|\\bdo not\\b|\\bleave out\\b");
+    private static final Pattern NOT_ONLY = Pattern.compile(DirectionLexicon.alternation("not-only"));
+    private static final Pattern NEGATION = Pattern.compile(DirectionLexicon.alternation("negation"));
     /** A clause that ends in a negation ("呼叫它的那些先不管", "宣告的不算", "the indirect ones aside") is negated as a whole. */
-    private static final Pattern NEGATED_CLAUSE = Pattern.compile(
-            "(先不管|不管|不算|除外|跳過|不用了?|不要了?|免了|排除|不計|不考慮|先不看|不看|不需要|就不用了?|\\baside\\b|\\bexcluded\\b|\\bnot needed\\b|\\bskipped\\b)\\s*$");
+    private static final Pattern NEGATED_CLAUSE = Pattern.compile("(" + DirectionLexicon.alternation("negation-end") + ")\\s*$");
     /** "不要漏掉間接的", "don't miss the indirect ones": the negation lands on leaving out — the cue counts as asked for. */
-    private static final Pattern DOUBLE_NEGATION = Pattern.compile("^\\s*(漏|遺漏|忘|少了|miss|forget|omit|leave out)");
+    private static final Pattern DOUBLE_NEGATION = Pattern.compile("^\\s*(" + DirectionLexicon.alternation("double-negation") + ")");
 
     // ---- direction ------------------------------------------------------------------------
 
     /** Verbs of calling / depending. 連 not when it starts 連鎖 / 連帶 (a chain, not a connection). */
-    private static final String VERB = "(依賴|依靠|仰賴|呼叫(?!者|端|方)|叫用|調用|打(?!包|算|開)|用到|使用|靠|(?<!牽)連(?!鎖|帶|同|續)|存取|讀取|寫入|需要"
-            + "|\\bcall(s|ing|ed)?\\b|\\bhit(s|ting)?\\b|\\buse(s|d)?\\b|\\busing\\b|\\bdepend(s|ing|ed)?\\b|\\brel(y|ies|ying|ied)\\b"
-            + "|\\breach(es|ing|ed)?\\b|\\btalk(s|ing|ed)?\\b|\\bconsum(e|es|ing|ed)\\b|\\binvok(e|es|ing|ed)\\b"
-            + "|\\bneed(s|ed)?\\b|\\baccess(es|ing|ed)?\\b|\\bconnect(s|ing|ed)?\\b|\\bsend(s|ing)?\\b|\\bsent\\b)";
+    private static final String VERB = "(" + DirectionLexicon.alternation("verb") + ")";
     private static final Pattern VERB_P = Pattern.compile(VERB);
     /** Right after a verb, the service is its object: "呼叫 §", "call 到 §", "depends on §", "reaches out to §". */
-    private static final Pattern OBJECT_AFTER = Pattern.compile("^\\s*(到|了|進|來|過|給|向)?\\s*(into|to|on|upon|out to|up|in)?\\s*" + SELF);
+    private static final Pattern OBJECT_AFTER = Pattern.compile("^\\s*((" + DirectionLexicon.alternation("object-noun")
+            + ")\\s*)?(到|了|進|來|過|給|向)?\\s*(into|to|on|upon|out to|up|in)?\\s*" + SELF);
+    /** "what is § called by?", "who is § depended on by": a participle with a stranded "by" — the service is the one called (2026-12-11). */
+    private static final Pattern STRANDED_BY = Pattern.compile("^\\s*(on|upon|to|in)?\\s*by\\b(?!\\s*" + SELF + ")");
+    /** "before we take § offline we need…", "§ 下線前我要…": another subject between the service and the verb (2026-12-11). */
+    private static final Pattern OTHER_SUBJECT = Pattern.compile(DirectionLexicon.alternation("other-subject"));
+    /** "a call chain that ends at §": the service is where the calls arrive (2026-12-11). */
+    private static final Pattern TERMINUS = Pattern.compile("(" + DirectionLexicon.alternation("terminus") + ")\\s*" + SELF);
     /** Between the service and a participle: an auxiliary or 被 makes the service the one acted on. */
-    private static final Pattern PASSIVE_AUX = Pattern.compile("被|\\b(is|are|was|were|be|being|been|gets?|got)\\b");
+    private static final Pattern PASSIVE_AUX = Pattern.compile(DirectionLexicon.alternation("passive-aux"));
     private static final Pattern PARTICIPLE = Pattern.compile("(ed|hit|sent)$");
     /** "by §" / "被 § 呼叫": the service is the agent — it does the calling. */
     private static final Pattern AGENT = Pattern.compile("\\bby\\s+" + SELF + "|被\\s*" + SELF);
     /** "往 § 連過來", "向 § 發請求": the service is where the call goes, whatever verb follows (fresh test, 2026-12-09). */
-    private static final Pattern TOWARD = Pattern.compile("(往|向|朝)\\s*$");
+    private static final Pattern TOWARD = Pattern.compile("(" + DirectionLexicon.alternation("toward") + ")\\s*$");
     /** "把 § 當 deps", "把 § 當成依賴": others treat the service as their dependency (fresh test, 2026-12-09). */
     private static final Pattern TREATED_AS_DEPENDENCY = Pattern.compile("把\\s*" + SELF + "\\s*當(成|作)?\\s*(deps?\\b|dependenc(y|ies)|依賴|相依)");
     /** "對 § 的依賴", "dependencies on §": others' dependence on the service. */
     private static final Pattern DEPENDENCE_ON = Pattern.compile("對\\s*" + SELF + "\\s*的?\\s*(依賴|相依)|dependenc(y|ies|e)\\s+on\\s+" + SELF);
 
-    private static final Pattern UP_WORDS = Pattern.compile(
-            "上游|上一層|往上|呼叫端|呼叫者|呼叫方|來源端|誰在用|\\bupstream\\b|\\bcallers?\\b|\\bdependents\\b|\\bconsumers?\\b|\\bclients?\\b"
-            + "|\\binbound\\b|\\bincoming\\b|fan[- ]?in|打進來|呼叫進來|進來");
-    private static final Pattern DOWN_WORDS = Pattern.compile(
-            "下游|下一層|往下|底下|被呼叫端|\\bdownstream\\b|\\bcallees?\\b|\\bdeps\\b|\\bdependenc(ies|y list)\\b|\\bdependanc(y|ies)\\b|\\boutbound\\b|\\boutgoing\\b"
-            + "|fan[- ]?out|打出去|出去");
+    /**
+     * Role nouns (2026-12-11): a caller role (客戶端, 使用者, client, consumer) or a callee role (提供者, provider,
+     * callee). Which side the question asks for depends on the sentence: "§ 的客戶端", "the clients of §" ask for the
+     * service's callers; "§ 是哪些服務的客戶端", "§ is a client of which services" make the service the caller, so
+     * they ask for what it calls. The second form is the copula, read first.
+     */
+    private static final String ROLE_CALLER = DirectionLexicon.alternation("role-caller");
+    private static final String ROLE_CALLEE = DirectionLexicon.alternation("role-callee");
+    private static final Pattern UP_WORDS = Pattern.compile(DirectionLexicon.alternation("up") + "|" + ROLE_CALLER);
+    private static final Pattern DOWN_WORDS = Pattern.compile(DirectionLexicon.alternation("down") + "|" + ROLE_CALLEE);
+    private static final Pattern COPULA_CALLER = copula(ROLE_CALLER);
+    /** "§ 是哪些服務的依賴", "§ is a dependency of which services": the service is the one depended on. */
+    private static final Pattern COPULA_CALLEE = copula(ROLE_CALLEE + "|" + DirectionLexicon.alternation("dependency-noun"));
     /** Both sides at once ("上下游", "in and out"): no single direction. */
-    private static final Pattern BOTH_WORDS = Pattern.compile(
-            "上下游|上下層|上下兩?邊|進出|雙向|兩個方向|\\bup(stream)?\\s*(and|&|/)\\s*down(stream)?\\b|\\bin\\s*(and|&|/)\\s*out\\b|\\bboth (directions|ways|sides)\\b"
-            + "|\\bcallers? and callees?\\b|\\bincoming and outgoing\\b|\\binbound and outbound\\b");
+    private static final Pattern BOTH_WORDS = Pattern.compile(DirectionLexicon.alternation("both"));
     /** "§ 的依賴" / "§'s dependencies": what the service depends on. */
     private static final Pattern OWN_DEPENDENCIES = Pattern.compile(SELF + "\\s*(的|'s)\\s*(直接|direct|全部|所有|all|full|whole|entire|complete)?\\s*(依賴|相依|dependencies|dependency|deps)");
     /** Failure or change of the service: the ones hurt are its callers. */
-    private static final Pattern IMPACT = Pattern.compile(
-            "掛了|掛掉|掛點|壞掉|壞了|倒了|倒掉|牽連|故障|出問題|出事|停掉|停機|當機|下線|改了|改動|修改|升級|波及|受影響|影響|拖垮|連鎖"
-            + "|\\bgoes down\\b|\\bgo down\\b|\\bis down\\b|\\bdies\\b|\\bfail(s|ed|ure)?\\b|\\boutage\\b|\\bbreaks?\\b|blast radius"
-            + "|\\baffected\\b|\\bimpact(ed)?\\b|\\bchange(s|d)?\\b|\\bupgrade\\b|\\bdeprecate");
+    private static final Pattern IMPACT = Pattern.compile(DirectionLexicon.alternation("impact"));
     /** Start-up of the service: what it needs is what it calls. */
-    private static final Pattern STARTUP = Pattern.compile(
-            "(啟動|開機|起來|開起來|跑起來|拉起來|就緒|能動|能用|運作)(之)?前|啟動時|先起|先開|先跑|起得來|才能(跑|起|啟動|運作|動|用)|能運作|前置|開機"
-            + "|(得|要|必須|需要|應該)先(有|把|起|開|跑|啟動|就緒|活著|準備好?|上線|部署|在跑|拉起)"
-            + "|\\bprerequisites?\\b|\\bbefore (it|" + SELF + ") (can )?(start|boot|work|run|come)|\\bboot(s|ing)?\\b|\\bstart(s|ing)? up\\b"
-            + "|\\bto start\\b|\\bbring(ing)? up\\b|\\bup first\\b|\\brunning first\\b|\\bmust be (up|running)\\b");
+    private static final Pattern STARTUP = Pattern.compile(DirectionLexicon.alternation("startup"));
 
     // ---- scope ----------------------------------------------------------------------------
 
     /** "直接" only as a scope word: followed by a verb of calling, 的, or a side ("直接告訴我" is not a scope). */
     private static final Pattern ONE_HOP = Pattern.compile(
             "直接(?!間接|或間接|跟間接|和間接|與間接|加間接)(的|地)?\\s*(會|有|在)?\\s*(來|去)?\\s*(依賴|依靠|呼叫|打|用|靠|連|相依|call|hit|use|上游|下游|caller|callee|dep|關係|鄰居|服務|service|svc|就好|那層|一層|$)"
-            + "|一跳|單跳|一層|第一層|下一層|上一層|相鄰|鄰居|只看直接|直接的"
-            + "|\\bdirectly\\b|\\bdirect\\b(?!\\s+(and|or|\\+|&|/)\\s+indirect)|\\bimmediate(ly)?\\b|\\bone[- ]hop\\b|\\bsingle[- ]hop\\b|\\bfirst[- ](level|hop|layer|degree)\\b"
-            + "|\\bnext hop\\b|\\badjacent\\b|\\bneighbou?rs?\\b|\\b1[- ]hop\\b");
-    private static final Pattern TRANSITIVE = Pattern.compile(
-            "間接|一路|整條|整串|整個鏈|整個依賴鏈|全部的?(上游|下游|依賴|相依)|所有的?(上游|下游|層)|連鎖|連帶|遞移|層層|遞迴|一層一層|所有層|完整的?(鏈|依賴)"
-            + "|\\btransitive(ly)?\\b|\\bindirect(ly)?\\b|\\ball the way\\b|\\bwhole chain\\b|\\bentire chain\\b|\\bfull (chain|closure|tree|blast radius|set)\\b"
-            + "|再(呼叫|叫|靠|依賴|用|打|連|call|hit)|\\bdependency tree\\b|\\bthrough (other|intermediate|another)\\b"
-            + "|\\brecursive(ly)?\\b|\\bcascad|blast radius|\\bend[- ]to[- ]end\\b|\\bevery (layer|level|hop)\\b|\\ball (layers|levels|hops)\\b|拖垮|波及");
+            + "|" + DirectionLexicon.alternation("one-hop"));
+    private static final Pattern TRANSITIVE = Pattern.compile(DirectionLexicon.alternation("transitive"));
 
     private DirectionScope() {
+    }
+
+    /** "§ 是[…的]ROLE", "§ is (a|the|one of the) ROLE", "is § a ROLE": the service is that role. */
+    private static Pattern copula(String role) {
+        String article = "(?:(?:a|an|the|one of the|one of|also an?)\\s+)?";
+        return Pattern.compile(SELF + "\\s*(?:" + DirectionLexicon.alternation("copula-zh") + ")\\s*(?:[^§，,。?？]{0,14}?的\\s*)?(?:" + role + ")"
+                + "|" + SELF + "\\s+(?:" + DirectionLexicon.alternation("copula-en") + ")\\s+" + article + "(?:" + role + ")"
+                + "|\\b(?:is|are|was|were)\\s+" + SELF + "\\s+" + article + "(?:" + role + ")");
     }
 
     /** The reading of a question about the nodes it names; silent unless it names exactly one. */
@@ -171,8 +180,85 @@ public final class DirectionScope {
         return readMasked(masked);
     }
 
+    /**
+     * The structure step of the direction reading: which part the one service (written {@code §}) plays in a
+     * clause. {@link #RULES} is the hand-written one; a test swaps in a dependency parser to compare the two
+     * with the same dictionaries (2026-12-15).
+     */
+    interface Structure {
+        /** The service named as a role ("X is a client of …"); true settles the clause, side words included. */
+        boolean role(Clause clause, Set<Direction> out, List<String> why);
+
+        /** The service as subject, object or agent of the clause's relation verbs. */
+        void verbs(Clause clause, Set<Direction> out, List<String> why);
+    }
+
+    /**
+     * One clause (or its positive part), lower-cased, the service written {@code §}.
+     *
+     * @param text  as the rules read it: an "it" that stands for the service is {@code §} too
+     * @param plain as a parser reads it: a pronoun stays a pronoun when the clause names the service itself
+     *              ("expand what X depends on and list it all": that "it" is the list); only in a clause that
+     *              names the service through "it" alone is the pronoun {@code §} (2026-12-15)
+     * @param end   the break that closed the clause ("?", "，", "" at the end): a parser needs the "?"
+     */
+    record Clause(String text, String plain, String end) {
+    }
+
+    /** The hand-written structure rules. */
+    static final Structure RULES = new Structure() {
+        @Override
+        public boolean role(Clause c, Set<Direction> out, List<String> why) {
+            String clause = c.text();
+            if (COPULA_CALLER.matcher(clause).find()) { out.add(Direction.DOWN); why.add("service is the caller role"); return true; }
+            if (COPULA_CALLEE.matcher(clause).find()) { out.add(Direction.UP); why.add("service is the callee role"); return true; }
+            return false;
+        }
+
+        @Override
+        public void verbs(Clause c, Set<Direction> out, List<String> why) {
+            String clause = c.text();
+            if (AGENT.matcher(clause).find()) { out.add(Direction.DOWN); why.add("agent"); return; }
+            if (TERMINUS.matcher(clause).find()) { out.add(Direction.UP); why.add("chain ends at the service"); }
+            // Each verb: the service right after it is its object (the callee); a service before it, with
+            // no 被 or passive participle between, is its subject (the caller).
+            boolean subject = false, object = false;
+            Matcher v = VERB_P.matcher(clause);
+            while (v.find()) {
+                String after = clause.substring(v.end(), Math.min(clause.length(), v.end() + 24));
+                if (OBJECT_AFTER.matcher(after).find()) { object = true; continue; }
+                int self = clause.lastIndexOf(SELF, v.start());
+                if (self < 0) continue;
+                if (TOWARD.matcher(clause.substring(0, self)).find()) { object = true; continue; }
+                if (PARTICIPLE.matcher(v.group()).find() && STRANDED_BY.matcher(after).find()) { object = true; continue; }
+                String between = clause.substring(self + 1, v.start());
+                if (OTHER_SUBJECT.matcher(between).find()) continue;
+                boolean passive = between.contains("被") || (PASSIVE_AUX.matcher(between).find() && PARTICIPLE.matcher(v.group()).find());
+                if (passive) object = true; else subject = true;
+            }
+            if (object) { out.add(Direction.UP); why.add("service is the object"); }
+            if (subject) { out.add(Direction.DOWN); why.add("service is the subject"); }
+        }
+    };
+
     /** The reading of a question whose one service is written X (as {@link GraphGrounding#maskMentions} leaves it). */
     static Reading readMasked(String masked) {
+        return readMasked(masked, structureFor(masked));
+    }
+
+    private static final Pattern HAN = Pattern.compile("\\p{IsHan}");
+
+    /**
+     * English questions: the dependency parser, the rules where it finds nothing ({@link DirectionParser}, 2026-12-15).
+     * Chinese and mixed questions, or no parser models: the rules.
+     */
+    static Structure structureFor(String masked) {
+        if (masked == null || HAN.matcher(masked).find()) return RULES;
+        return DirectionParser.enabled() ? DirectionParser.PARSER_THEN_RULES : RULES;
+    }
+
+    /** {@link #readMasked(String)} with another structure step; the dictionaries and the scope reading stay. */
+    static Reading readMasked(String masked, Structure structure) {
         if (masked == null) return SILENT;
         String s = masked.replaceAll("(?<![A-Za-z])X(?![A-Za-z])", SELF).toLowerCase(Locale.ROOT);
         if (!s.contains(SELF)) return SILENT;
@@ -183,37 +269,39 @@ public final class DirectionScope {
         List<String> why = new ArrayList<>();
 
         boolean named = false;
-        for (String clause : CLAUSE_BREAK.split(s)) {
+        // The clauses with the break that closed each (same split as CLAUSE_BREAK.split; blanks are skipped).
+        List<String[]> parts = new ArrayList<>();
+        Matcher br = CLAUSE_BREAK.matcher(s);
+        int start = 0;
+        while (br.find()) { parts.add(new String[]{s.substring(start, br.start()), br.group()}); start = br.end(); }
+        parts.add(new String[]{s.substring(start), ""});
+        for (String[] part : parts) {
+            String clause = part[0], end = part[1];
             if (clause.isBlank()) continue;
+            String plain = clause.contains(SELF) ? clause : null;
             // "if I change X, which services call it" — an "it" after the service is the service.
             // Replaced per clause, after splitting: "直接打它 它自己往外呼叫的" splits between the two 它.
             int first = named ? -1 : clause.indexOf(SELF);
             if (named) clause = clause.replaceAll("\\bit\\b|它(?!們)", SELF);
             else if (first >= 0) clause = clause.substring(0, first + 1) + clause.substring(first + 1).replaceAll("\\bit\\b|它(?!們)", SELF);
             if (clause.contains(SELF)) named = true;
+            if (plain == null) plain = clause;
             // "不只直接的", "not just the direct callers": the whole chain; what follows the marker is
             // the scope being exceeded, so it counts for direction only.
             Matcher only = NOT_ONLY.matcher(clause);
             if (only.find()) {
                 scopes.add(Scope.TRANSITIVE);
                 why.add("not-only");
-                direction(clause.substring(0, only.start()) + " " + clause.substring(only.end()), dirs, why);
+                Matcher onlyPlain = NOT_ONLY.matcher(plain);
+                String plainPart = onlyPlain.find() ? plain.substring(0, onlyPlain.start()) + " " + plain.substring(onlyPlain.end()) : null;
+                String textPart = clause.substring(0, only.start()) + " " + clause.substring(only.end());
+                direction(new Clause(textPart, plainPart == null ? textPart : plainPart, end), dirs, why, structure);
                 scope(clause.substring(0, only.start()), scopes, why, false);
                 continue;
             }
-            String positive = clause, negated = "";
-            Matcher neg = NEGATION.matcher(clause);
-            if (NEGATED_CLAUSE.matcher(clause).find()) {
-                positive = "";
-                negated = clause;
-            } else if (neg.find()) {
-                String rest = clause.substring(neg.end());
-                if (!DOUBLE_NEGATION.matcher(rest).find()) {
-                    positive = clause.substring(0, neg.start());
-                    negated = rest;
-                }
-            }
-            direction(positive, dirs, why);
+            String[] split = negation(clause);
+            String positive = split[0], negated = split[1];
+            direction(new Clause(positive, plain.equals(clause) ? positive : negation(plain)[0], end), dirs, why, structure);
             scope(positive, scopes, why, false);
             scope(negated, scopes, why, true);
         }
@@ -225,35 +313,48 @@ public final class DirectionScope {
         return new Reading(d, sc, String.join("; ", why));
     }
 
-    private static void direction(String clause, Set<Direction> out, List<String> why) {
+    /** {positive part, negated part}: before / after a negation (not a double one); all negated when it ends negated. */
+    private static String[] negation(String clause) {
+        if (NEGATED_CLAUSE.matcher(clause).find()) return new String[]{"", clause};
+        Matcher neg = NEGATION.matcher(clause);
+        if (neg.find()) {
+            String rest = clause.substring(neg.end());
+            if (!DOUBLE_NEGATION.matcher(rest).find()) return new String[]{clause.substring(0, neg.start()), rest};
+        }
+        return new String[]{clause, ""};
+    }
+
+    private static void direction(Clause c, Set<Direction> out, List<String> why, Structure structure) {
+        String clause = c.text();
         if (clause.isBlank()) return;
+        if (clause.contains(SELF) && structure.role(c, out, why)) return;
         if (BOTH_WORDS.matcher(clause).find()) { out.add(Direction.UP); out.add(Direction.DOWN); why.add("both sides"); return; }
-        if (UP_WORDS.matcher(clause).find()) { out.add(Direction.UP); why.add("up word"); }
+        // Longest term wins (2026-12-11): "reverse dependencies" is an up term; the "dependencies" inside it is not a down word.
+        List<int[]> up = spans(UP_WORDS, clause), down = spans(DOWN_WORDS, clause);
+        boolean upWord = up.stream().anyMatch(a -> down.stream().noneMatch(b -> inside(a, b)));
+        boolean downWord = down.stream().anyMatch(b -> up.stream().noneMatch(a -> inside(b, a)));
+        if (upWord) { out.add(Direction.UP); why.add("up word"); }
         if (TREATED_AS_DEPENDENCY.matcher(clause).find()) { out.add(Direction.UP); why.add("treated as a dependency"); }
         else if (DEPENDENCE_ON.matcher(clause).find()) { out.add(Direction.UP); why.add("dependence on"); }
         else if (OWN_DEPENDENCIES.matcher(clause).find()) { out.add(Direction.DOWN); why.add("its dependencies"); }
-        else if (DOWN_WORDS.matcher(clause).find()) { out.add(Direction.DOWN); why.add("down word"); }
+        else if (downWord) { out.add(Direction.DOWN); why.add("down word"); }
         if (IMPACT.matcher(clause).find()) { out.add(Direction.UP); why.add("failure/change"); }
         if (STARTUP.matcher(clause).find()) { out.add(Direction.DOWN); why.add("start-up"); }
 
         if (!clause.contains(SELF)) return;
-        if (AGENT.matcher(clause).find()) { out.add(Direction.DOWN); why.add("agent"); return; }
-        // Each verb: the service right after it is its object (the callee); a service before it, with
-        // no 被 or passive participle between, is its subject (the caller).
-        boolean subject = false, object = false;
-        Matcher v = VERB_P.matcher(clause);
-        while (v.find()) {
-            String after = clause.substring(v.end(), Math.min(clause.length(), v.end() + 14));
-            if (OBJECT_AFTER.matcher(after).find()) { object = true; continue; }
-            int self = clause.lastIndexOf(SELF, v.start());
-            if (self < 0) continue;
-            if (TOWARD.matcher(clause.substring(0, self)).find()) { object = true; continue; }
-            String between = clause.substring(self + 1, v.start());
-            boolean passive = between.contains("被") || (PASSIVE_AUX.matcher(between).find() && PARTICIPLE.matcher(v.group()).find());
-            if (passive) object = true; else subject = true;
-        }
-        if (object) { out.add(Direction.UP); why.add("service is the object"); }
-        if (subject) { out.add(Direction.DOWN); why.add("service is the subject"); }
+        structure.verbs(c, out, why);
+    }
+
+    private static List<int[]> spans(Pattern p, String clause) {
+        List<int[]> out = new ArrayList<>();
+        Matcher m = p.matcher(clause);
+        while (m.find()) if (m.end() > m.start()) out.add(new int[]{m.start(), m.end()});
+        return out;
+    }
+
+    /** True when span a lies inside span b and is shorter. */
+    private static boolean inside(int[] a, int[] b) {
+        return b[0] <= a[0] && a[1] <= b[1] && (b[1] - b[0]) > (a[1] - a[0]);
     }
 
     private static void scope(String clause, Set<Scope> out, List<String> why, boolean negated) {

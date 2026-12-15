@@ -62,6 +62,201 @@
 
 `score_pipeline.py` 會算各組各語言的路由有把握錯幾句、規劃器錯幾句、最後錯幾句，再做配對比較。配對有三種：中文對英文、中文原句對翻成英文、翻成英文對原本就寫英文。最後列出翻譯後由錯變對、由對變錯的句子，可以人工檢查有沒有把方向翻反。
 
+## 機器 B 結果（12/11 讀完，460335d）
+
+完整數字在 `results/scores.md`。最後答案的算法：路由有把握就用路由的意圖，否則用採用的改寫，再不然用規劃器的意圖。
+
+**1. 中文本來就比英文準，不是英文比較好。** 同一題同一組服務，各 364 句：
+
+| 能力 | 中文最後錯 | 英文最後錯 | 只有中文對／只有英文對 | McNemar p |
+|---|---|---|---|---|
+| 方向 | 8 | 8 | 4／4 | 1.00 |
+| 範圍 | 16 | 20 | 14／10 | 0.54 |
+| 方向＋範圍 | 0 | 6 | 6／0 | 0.031 |
+| 不該答（near-miss） | 26 | 34 | 9／1 | 0.021 |
+| 合計 | 50 | 68 | 33／15 | 0.013 |
+
+離線規則層看到「英文方向較好」，到完整流程就不見了：英文路由有把握的句子比較多（62 對 40），但被動和角色句型直接答錯 8 句（what services is X called by?、X is a client of which services?）。英文多錯的主要在規劃器：範圍句的「indirect ones don't count」「in turn」，還有「which services connect to it directly」被當成資料庫使用者（db-users）。
+
+**2. 中文先翻成英文再判，變差。** 50 → 67 錯（只有原句對 32、只有翻譯後對 15，p = 0.019），方向＋範圍 0 → 12 錯。翻成英文和原本就寫英文差不多（p = 1.00），所以差別出在英文，不是出在翻譯品質。
+
+**3. 翻成法文，大幅變差。** 中文 50 → 116、英文 68 → 99 錯，範圍最嚴重（中文範圍 16 → 50）。翻譯本身就會把角色翻反，例如「transactionhistory 依賴哪些服務？間接的不算」→「Quels services dépendent directement de transactionhistory ?」（意思變成「哪些服務依賴 transactionhistory」），這正是文獻提醒的翻譯會調換語意角色。範圍詞也翻掉了：「間接的不算」變成 directement，規劃器再把它讀成 impact-of 或 dependents-of。
+
+**4. 一致性：不一致確實比較常錯，但當門用幾乎沒有幫助。**
+
+| | 版本一致 | 版本不一致 |
+|---|---|---|
+| 中文句（原文／英譯／法譯）錯誤率 | 20／252 = 7.9% | 30／112 = 26.8% |
+| 英文句（原文／法譯）錯誤率 | 38／285 = 13.3% | 30／79 = 38.0% |
+
+拿來當門（路由有把握但版本不一致，就改由規劃器回答）：
+
+- 中文：路由有把握 91 句、錯 12 句 → 留下 71 句、錯 4 句（5.6%）。但被擋下的 8 句錯答，規劃器只救回 2 句，最後錯誤 50 → 48。
+- 中文只比英譯（不跑法文）：50 → 49。
+- 英文：68 → 69（多錯 1 句）。
+
+每句要多兩次翻譯呼叫，最後只少錯 2 句。所以結論是：一致性可以當「這句有歧義」的訊號，例如回覆時加一句「這題可能有兩種讀法」，或改成問人；但不適合當自動回答的門，因為擋下來之後沒有更好的人接手。
+
+**5. 字典值不值得做：** 把方向、範圍、方向＋範圍三類（中英各 297 句）的最後答案，按判定規則讀得怎樣來分：
+
+| 規則讀到的 | 中文最後對／錯 | 英文最後對／錯 |
+|---|---|---|
+| 讀對 | 226／12 | 224／6 |
+| 沒判定 | 47／8 | 39／12 |
+| 讀錯 | 0／4 | 0／16 |
+
+- 規則讀錯的句子全部答錯，英文 16 句全是兩種句型：被動 / 角色（called by、is a client of）和句尾否定（don't count）。這要補的是句型規則，不是字。
+- 規則沒判定的句子，大部分路由和規劃器會接住（中文 47／55、英文 39／51）。補字最多能救中文 8 句、英文 12 句。
+- 規則讀對但最後還是錯的（中文 12 句），是路由有把握答了別的意圖，或規則只讀到一軸、無法決定意圖，跟字典無關。
+
+所以維持原本的建議：不做知識圖譜；詞表檔可以做（為了論文能列出規則），補字的效果有限，要補的話先補英文的兩個句型。
+
+## 12/11：三份字典＋句型規則
+
+老師 12/10 問要不要做字典。機器 B 結果出來後決定：做三份字典，並改成從句子結構判斷方向。
+
+**三份字典**（`src/main/resources/qa/lexicon/`，每列是 類別、語言、正規表示式、來源）：
+
+| 檔案 | 內容 | 來源怎麼寫 |
+|---|---|---|
+| `grammar.tsv` 句型字典 | 關係動詞（呼叫、依賴、送請求、call、route…）、被動標記、否定詞、句尾否定、等同句的「是／is」、句中另一個主詞（we、我）、受詞名詞（請求、traffic） | 第一次在哪一批句子看到 |
+| `terms.tsv` 軟工用語字典 | caller／callee、client、consumer／provider、fan-in／fan-out（扇入／扇出）、afferent／efferent、反向依賴、transitive dependency、相依樹、呼叫鏈、blast radius、ripple effect… | 文獻或業界文件（Ryder 1979、Henry & Kafura 1981、Martin 1994、Robinson 2006／Pact、Maven、Bohner & Arnold 1996、AWS Well-Architected、Istio） |
+| `colloquial.tsv` 口語字典 | 掛了、一路、往外、只走一步、第一手、依賴的依賴、之後再說；in turn、can wait、don't count、one step、further up… | 第一次在哪一批句子看到 |
+
+原本寫死在程式裡的詞全部搬進字典。搬完先在 8 組題目（2,056 句）上比對，讀法一字不差，再加新東西。
+
+**新的句型規則**（寫在程式裡，詞從字典來）：
+
+- 角色名詞看句型：「X 的客戶端」「the clients of X」問 X 的呼叫方（往上）；「X 是哪些服務的客戶端」「X is a client of which services」是 X 自己當呼叫方（往下）。「X 是…的依賴」「X is a dependency of」是 X 被依賴（往上）。
+- 句尾的 by：「what services is X called by?」X 是被呼叫的一方。
+- 服務和動詞之間有別的主詞（before we take X offline we need…），那個動詞不算 X 的。
+- 呼叫鏈停在 X（a call chain that ends at X）：X 是被呼叫方。
+- 長詞優先：「reverse dependencies」是往上，裡面的「dependencies」不再算往下。
+
+**結果**（規則層，本機；平行集現在是開發集）：
+
+| 題組 | 方向 對／錯／沒判定 | 範圍 對／錯／沒判定 |
+|---|---|---|
+| 平行集 728 | 514／12／68 → 586／0／8 | 297／8／289 → 370／0／224 |
+| 其他 7 組（校準、開發、12/9 測試） | 沒有一句變錯；校準集方向多讀對 4 句、12/9 測試集範圍多讀對 8 句 | |
+
+用機器 B 已經跑好的結果離線重播（路由、改寫、規劃器不重跑，只換判定規則）：
+
+| | 改前最後錯 | 改後最後錯 |
+|---|---|---|
+| 平行集 中文 364 | 50 | 38 |
+| 平行集 英文 364 | 68 | 41 |
+| 方向題 214 | 16 | 0 |
+| 範圍題 226 | 36 | 16 |
+| 不該答的題 134 | 60 | 60 |
+| 校準集、開發集、12/9 測試集 | 都不變 | |
+
+- 中英差距從 18 句縮小到 3 句：英文原本多錯的，大多就是句型（called by、is a client of、don't count）。
+- 另有 8 句英文的改寫因為判定改了而要重新判斷意思，重播算不出，要機器 B。
+- 不該答的題沒變，那些錯不在方向、範圍，字典幫不上。
+- **這些都是開發集的數字**：平行集看過才補的詞，不能當測試成績。乾淨的數字要再盲寫一批新句子，寫的人不能看字典。
+- 單元測試另寫了 25 句改寫句（不是平行集的句子）。其中「route traffic to X」一開始讀不出來，因為 route 不在動詞表。字典永遠會缺字，這也是要再盲寫一批的原因。
+
+## 12/15：句型規則換成句法分析器（英文）
+
+問題：手寫的句型規則能不能交給現成的 NLP 工具，不用 LLM？語意角色標註的工具都是 Python，或已經停止維護（AllenNLP 2022 年底停）。Java 能直接用的是 Stanford CoreNLP 的依存句法分析（4.6.0，英文是 Universal Dependencies，用 enhanced++ 版）。它會標出主詞、受詞、被動句的主詞、by 後面的施事者，我們要的就是這幾樣。
+
+**怎麼比**：`DirectionScope` 的句型判斷抽成可替換的一步（`DirectionScope.Structure`），現行規則是 `RULES`。抽出來後 8 組 2,056 句讀法一字不差。比較測試 `DependencyParseComparisonTest` 換成 CoreNLP 版，兩邊用同一套字典（動詞、角色名詞、方向詞、範圍詞），只差句型怎麼判斷。CoreNLP 版的判斷：
+
+- X 是關係動詞的主詞 → 往下；受詞或被動句主詞 → 往上；by 後面 → 往下；to／on／with 後面 → 往上
+- X 是角色名詞的主詞（X is a client of…）→ 看角色
+- 「calls to X」「requests from X」、呼叫鏈停在 X
+
+只比方向，範圍兩邊一樣。只看英文、而且預期是四種意圖之一的句子，8 組共 568 句。
+
+```
+mvn -o -q test -Dtest='DependencyParseComparisonTest#compare' -Dqa.depparse=parallel,direction,capability,calibration,fresh,hard,hard2,hard3
+python3 docs/experiments/2026-12-10-language/depparse/score_depparse.py target/qa-calibration/depparse-compare.tsv docs/experiments/2026-12-10-language/depparse/rules-before-12-11
+```
+
+（第一次比較時 CoreNLP 放在 `-Pdepparse` profile；接進正式系統後不用了，見下一節。下表是第一次比較的結果，`compare-plain.tsv`、`compare-wh.tsv`。）
+
+**結果**（方向：對／錯／沒判定）：
+
+| 題組 | 句數 | 12/11 前的規則 | 現在的規則 | CoreNLP | CoreNLP＋疑問詞補問號 |
+|---|---|---|---|---|---|
+| 平行集 | 297 | 263／8／26 | 295／0／2 | 281／0／16 | 283／0／14 |
+| 其他 7 組 | 271 | 241／0／30 | 244／0／27 | 223／0／48 | 231／0／40 |
+| 合計 | 568 | 504／8／56 | 539／0／29 | 504／0／64 | 514／0／54 |
+
+- **CoreNLP 一句都沒讀錯**，只是沒判定的比較多。
+- **12/11 前的規則在平行集讀錯 8 句，CoreNLP 不用調就全對**：
+  - 4 句「what services is X called by?」，它標成被動句主詞；
+  - 4 句「X is a client of which services?」，它看出 X 是 client 的主詞。
+
+  這 8 句正是 12/11 要手寫「句尾 by」「等同句」兩條規則才修好的。
+- **跟現在的規則比，CoreNLP 少讀對 35 句**（補問號版少 25 句）。CoreNLP 沒調過，現在的規則是看過這些句子才寫的，所以這個差距高估了規則的優勢。
+- 「疑問詞補問號」是看完第一輪結果才加的變體，只用來說明前處理能救回多少，不算正式成績。
+
+**CoreNLP 讀不出來、現在的規則讀對的句子**（補問號版共 26 句；另有 1 句是反過來，所以淨差 25 句；同一題換不同服務分開算）：
+
+| 原因 | 句數 | 例子 |
+|---|---|---|
+| 沒有問號或是短語，動詞被當成名詞 | 12 | what X calls、everything X needs、X talks to which services directly |
+| end up calling 斷錯 | 5 | what does X end up calling、which services end up calling X |
+| 名詞所有格（我們沒有對應這種結構） | 4 | follow X's calls all the way down |
+| 我們把「it」換成服務名，句中多出第二個 X | 4 | expand what X depends on … and list it all |
+| 其他 | 1 | list what X calls on its own, not its callers… |
+
+讀不出來只會沒判定，不會讀錯，交給路由和規劃器。
+
+**結論**：
+- 句型這一塊可以不用 LLM，交給現成的句法分析器。它在沒看過的句子上不比手寫規則差：在平行集上，12/11 前的規則讀錯 8 句、沒判定 26 句；CoreNLP 是 0 和 16。
+- 它的弱點是口語：沒標點的短句、名詞動詞同形（calls、needs、talks）。
+- 軟工用語和口語字典還是要留。
+- 都是英文的結果；中文要另外測 CoreNLP 的中文模型。
+- 公平性有一個保留：兩邊共用的字典，有一部分詞是從平行集補的。
+
+## 12/15：英文改以 CoreNLP 為主，接進正式系統
+
+使用者同意「CoreNLP 為主、規則備援」，分四步做：
+
+1. **英文句子先用 CoreNLP，讀不出來再用規則**（`DirectionParser`）。中文和中英混合的句子仍用規則（有任何中文字就算）。可以用 `-Dqa.direction.parser=rules` 關掉；模型不在 classpath 時也自動退回規則。
+2. **it 不再一律換成服務名**：給 CoreNLP 的版本保留原本的 it（`DirectionScope.Clause.plain`）。服務名本身在句中有角色時，it 就當一般代名詞，例如「list it all」「as it needs to be migrated」；服務名只是所有格之類、沒有角色時，例如「reading X's code — which services does it call?」，才把後面的 it 當成服務。規則那一側照舊。
+3. **正式套件**：CoreNLP 4.6.0 改成一般相依套件。建置時用 `maven-dependency-plugin unpack`，從模型包只抽出英文詞性模型和英文句法模型兩個檔（約 27 MB）放進 jar。打包後 jar 117 MB。啟動時在背景載入模型（`ReportQaService` 建構時，約 1.5 秒），每句分析約 1.5 毫秒。
+4. **本機離線重播機器 B 的結果**：見下表。
+
+做的過程中加了兩個保護，都是單元測試的改寫句「what is X depended on by」逼出來的。CoreNLP 把這句的 X 斷成主動句主詞（往下），連帶讀錯：
+
+- **句尾的 by**：動詞是過去分詞或過去式，後面接一個沒有受詞的 by，就當被動句。
+- **兩邊核對**：同一個子句，CoreNLP 和規則都有讀法但不一樣時，兩邊都記下來。這樣整句的讀法會變成沒判定，交給路由和規劃器，不硬選一邊。
+
+**規則層**（英文 568 句，方向：對／錯／沒判定；`compare-final.tsv`）：
+
+| | 對／錯／沒判定 |
+|---|---|
+| 只用現在的規則 | 539／0／29 |
+| 只用 CoreNLP（最終版） | 508／0／60 |
+| CoreNLP 為主、規則備援、兩邊核對（正式採用） | 539／0／29 |
+
+跟只用規則比，8 組 2,056 句的讀法只有兩句不同：
+- 多讀對「who calls ts-station-serivce directly」：服務名拼錯，規則沒讀出來；
+- 少讀對 hard2 的「list what X calls on its own, not its callers…」：CoreNLP 讀成往上，跟規則不一致，變成沒判定。
+
+中文句子的讀法一句都沒變。
+
+**離線重播機器 B 的結果**（路由、改寫、規劃器照舊，只換判定；最後答錯）：
+
+| 結果檔 | 只用規則 | CoreNLP 為主 |
+|---|---|---|
+| 平行集原生 728 | 79 | 79 |
+| 平行集中文先翻英文 728 | 104 | 100 |
+| 　其中中文題 364 | 63 | 59 |
+| 　其中方向＋範圍題 154 | 11 | 7 |
+| 12/9 測試集 446、校準 102、能力 474、新模板 60、hard／hard2／hard3 各 90 | 不變 | 不變 |
+
+翻成英文那組少錯的 4 句，都是「Please list all services that directly or indirectly depend on the X database, as it needs to be migrated」。規則把「it needs」的 it 當成服務，讀成往下，把規劃器原本對的 impact-of 改成 startup-needs。CoreNLP 那側把這個 it 當代名詞，兩邊不一致就不判定，規劃器的答案留下來。
+
+**還沒驗的**：
+- 改寫句要重新判斷意思的部分，要機器 B 重跑。
+- 實際啟動 bot、在 Discord 問英文問題，還沒試過。
+- 數字都是開發集的：英文的盲寫新句子還沒有。
+
 ## 一致性分析（12/10 加）
 
 文獻裡和「轉法文求精確」最接近的做法，不是換成某一種語言，而是**比對多個語言版本**：
@@ -106,3 +301,4 @@
 - `direction-readings-parallel.tsv`、`score_readings.py` → `readings-score.md`：規則層的離線結果
 - `run-on-machine-b.sh`、`score_pipeline.py`：機器 B 跑完整流程與一致性分析
 - `literature-french.md`：法文與翻譯的文獻
+- `depparse/`：12/15 CoreNLP 對照（第一次比較 `compare-plain.tsv`、補問號變體 `compare-wh.tsv`、正式版 `compare-final.tsv`、12/11 前規則的讀法 `rules-before-12-11/`、`score_depparse.py`）

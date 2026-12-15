@@ -1,0 +1,134 @@
+# 口語說法字典：沒有正式出處、使用者聊天時會講的說法；分類同 terms.tsv。
+# 欄位：category<TAB>lang<TAB>pattern<TAB>source
+# source 寫第一次在哪一批句子看到：≤00ecc97 = 2026-12-09 凍結前就在規則裡（capability／hard／hard2／hard3 開發集、12/9 測試後修正）。
+# 從測試集看到才加的詞，那一批就變成開發集，要另外盲寫一批新句子才能報乾淨的數字。
+category	lang	pattern	source
+up	zh	上一層	≤00ecc97
+up	zh	往上	≤00ecc97
+up	zh	來源端	≤00ecc97
+up	zh	誰在用	≤00ecc97
+up	zh	打進來	≤00ecc97
+up	zh	呼叫進來	≤00ecc97
+up	zh	進來	≤00ecc97
+down	zh	下一層	≤00ecc97
+down	zh	往下	≤00ecc97
+down	zh	底下	≤00ecc97
+down	en	\bdeps\b	≤00ecc97
+down	en	\bdependanc(y|ies)\b	≤00ecc97; 常見拼錯
+down	zh	打出去	≤00ecc97
+down	zh	出去	≤00ecc97
+both	zh	上下層	≤00ecc97
+both	zh	上下兩?邊	≤00ecc97
+both	zh	進出	≤00ecc97
+both	zh	兩個方向	≤00ecc97
+both	en	\bin\s*(and|&|/)\s*out\b	≤00ecc97
+both	en	\bboth (directions|ways|sides)\b	≤00ecc97
+impact	zh	掛了	≤00ecc97
+impact	zh	掛掉	≤00ecc97
+impact	zh	掛點	≤00ecc97
+impact	zh	壞掉	≤00ecc97
+impact	zh	壞了	≤00ecc97
+impact	zh	倒了	≤00ecc97
+impact	zh	倒掉	≤00ecc97
+impact	zh	牽連	≤00ecc97
+impact	zh	出問題	≤00ecc97
+impact	zh	出事	≤00ecc97
+impact	zh	停掉	≤00ecc97
+impact	zh	改了	≤00ecc97
+impact	zh	改動	≤00ecc97
+impact	zh	修改	≤00ecc97
+impact	zh	波及	≤00ecc97
+impact	zh	受影響	≤00ecc97
+impact	zh	拖垮	≤00ecc97
+impact	zh	連鎖	≤00ecc97
+impact	en	\bgoes down\b	≤00ecc97
+impact	en	\bgo down\b	≤00ecc97
+impact	en	\bis down\b	≤00ecc97
+impact	en	\bdies\b	≤00ecc97
+impact	en	\bbreaks?\b	≤00ecc97
+impact	en	\baffected\b	≤00ecc97
+impact	en	\bchange(s|d)?\b	≤00ecc97
+startup	zh	(啟動|開機|起來|開起來|跑起來|拉起來|就緒|能動|能用|運作)(之)?前	≤00ecc97
+startup	zh	啟動時	≤00ecc97
+startup	zh	先起	≤00ecc97
+startup	zh	先開	≤00ecc97
+startup	zh	先跑	≤00ecc97
+startup	zh	起得來	≤00ecc97
+startup	zh	才能(跑|起|啟動|運作|動|用)	≤00ecc97
+startup	zh	能運作	≤00ecc97
+startup	zh	開機	≤00ecc97
+startup	zh	(得|要|必須|需要|應該)先(有|把|起|開|跑|啟動|就緒|活著|準備好?|上線|部署|在跑|拉起)	≤00ecc97
+startup	en	\bbefore (it|§) (can )?(start|boot|work|run|come)	≤00ecc97
+startup	en	\bstart(s|ing)? up\b	≤00ecc97
+startup	en	\bto start\b	≤00ecc97
+startup	en	\bbring(ing)? up\b	≤00ecc97
+startup	en	\bup first\b	≤00ecc97
+startup	en	\brunning first\b	≤00ecc97
+startup	en	\bmust be (up|running)\b	≤00ecc97
+one-hop	zh	一層	≤00ecc97
+one-hop	zh	第一層	≤00ecc97
+one-hop	zh	下一層	≤00ecc97
+one-hop	zh	上一層	≤00ecc97
+one-hop	zh	只看直接	≤00ecc97
+one-hop	zh	直接的	≤00ecc97
+transitive	zh	一路	≤00ecc97
+transitive	zh	整條	≤00ecc97
+transitive	zh	整串	≤00ecc97
+transitive	zh	整個鏈	≤00ecc97
+transitive	zh	整個依賴鏈	≤00ecc97
+transitive	zh	全部的?(上游|下游|依賴|相依)	≤00ecc97
+transitive	zh	所有的?(上游|下游|層)	≤00ecc97
+transitive	zh	連鎖	≤00ecc97
+transitive	zh	連帶	≤00ecc97
+transitive	zh	層層	≤00ecc97
+transitive	zh	一層一層	≤00ecc97
+transitive	zh	所有層	≤00ecc97
+transitive	zh	完整的?(鏈|依賴)	≤00ecc97
+transitive	en	\ball the way\b	≤00ecc97
+transitive	en	\bwhole chain\b	≤00ecc97
+transitive	en	\bentire chain\b	≤00ecc97
+transitive	en	\bfull (chain|closure|tree|blast radius|set)\b	≤00ecc97
+transitive	zh	再(呼叫|叫|靠|依賴|用|打|連|call|hit)	≤00ecc97
+transitive	en	\bthrough (other|intermediate|another)\b	≤00ecc97
+transitive	en	\bevery (layer|level|hop)\b	≤00ecc97
+transitive	en	\ball (layers|levels|hops)\b	≤00ecc97
+transitive	zh	拖垮	≤00ecc97
+transitive	zh	波及	≤00ecc97
+# ---- 12/11 新增（來源：12/11 平行集（12/10 測試集，看過後改當開發集））----
+role-caller	zh	使用者	12/11 平行集（12/10 測試集，看過後改當開發集）
+role-caller	zh	使用方	12/11 平行集（12/10 測試集，看過後改當開發集）
+role-caller	en	\busers?\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+down	zh	往外	12/11 平行集（12/10 測試集，看過後改當開發集）
+down	zh	向外	12/11 平行集（12/10 測試集，看過後改當開發集）
+down	en	\boutward\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+down	en	\bgoing out from\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	zh	之後再說	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	zh	晚點再說	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	zh	再說	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	en	\bcan wait\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	en	\bdo(es)?n'?t count\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	en	\bdo(es)? not count\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	en	\bnot counted\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	en	\bnot included\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+negation-end	en	\bleft out\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+one-hop	zh	(?<!進)一步	12/11 平行集（12/10 測試集，看過後改當開發集）
+one-hop	en	\bone step\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+one-hop	en	\bone level\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+one-hop	zh	第一手	12/11 平行集（12/10 測試集，看過後改當開發集）
+one-hop	en	\bfirst[- ]?hand\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+one-hop	en	\bright (above|below)\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\bin turn\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	zh	依賴的依賴	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	zh	相依的相依	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\bdependencies of (its |their |those |the )?dependencies\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\btheir (own )?dependencies\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	zh	(那些|它們|這些)(服務)?的(依賴|相依)	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	zh	(經過|透過)(其他|其它|別的|中間)的?服務	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\bfurther (up|down|out|back|in)\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\bgo(ing)? deeper\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\bdeeper\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\bexpand(ing)? further\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	en	\bchains?\b	12/11 平行集（12/10 測試集，看過後改當開發集）
+transitive	zh	鏈上	12/11 平行集（12/10 測試集，看過後改當開發集）
+startup	zh	要能(跑|起|啟動|運作|動)	12/11 平行集（12/10 測試集，看過後改當開發集）
+startup	en	\bfor § to (run|start|boot|work|come up)\b	12/11 平行集（12/10 測試集，看過後改當開發集）

@@ -15,6 +15,7 @@
     <description>ChatOps4Msa</description>
     <properties>
         <java.version>17</java.version>
+        <corenlp.version>4.6.0</corenlp.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -221,6 +222,20 @@
             <artifactId>jackson-annotations</artifactId>
             <version>2.15.0</version>
         </dependency>
+        <!-- English dependency parse for the direction reading (DirectionParser, 2026-12-15). Only the code jar is a
+             dependency; the two English model files come from the models jar at build time (below). -->
+        <dependency>
+            <groupId>edu.stanford.nlp</groupId>
+            <artifactId>stanford-corenlp</artifactId>
+            <version>${corenlp.version}</version>
+            <exclusions>
+                <exclusion><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId></exclusion>
+                <exclusion><groupId>junit</groupId><artifactId>junit</artifactId></exclusion>
+                <exclusion><groupId>com.pholser</groupId><artifactId>junit-quickcheck-core</artifactId></exclusion>
+                <exclusion><groupId>com.pholser</groupId><artifactId>junit-quickcheck-generators</artifactId></exclusion>
+                <exclusion><groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId></exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
 
     <repositories>
@@ -239,6 +254,31 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
             <plugin>
+                <!-- The CoreNLP models jar is ~470 MB; DirectionParser needs two English files (~27 MB) from it. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>corenlp-english-models</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>unpack</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>edu.stanford.nlp</groupId>
+                                    <artifactId>stanford-corenlp</artifactId>
+                                    <version>${corenlp.version}</version>
+                                    <classifier>models</classifier>
+                                    <type>jar</type>
+                                    <includes>edu/stanford/nlp/models/pos-tagger/english-left3words-distsim.tagger*,edu/stanford/nlp/models/parser/nndep/english_UD.gz</includes>
+                                    <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
@@ -248,5 +288,6 @@
             </plugin>
         </plugins>
     </build>
+
 
 </project>

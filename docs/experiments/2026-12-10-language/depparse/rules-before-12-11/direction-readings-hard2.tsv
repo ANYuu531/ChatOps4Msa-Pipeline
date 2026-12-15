@@ -1,0 +1,91 @@
+project	expected	mentions	direction	scope	why	question	note
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	等等要改 ledgerwriter 的設定 先幫我看它自己直接呼叫了哪幾個服務就好	zh, goal-first
+bank-of-anthos	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop; down word	what does userservice call directly, i dont care who calls it, just its own downstream	contrast (excludes dependents), en
+bank-of-anthos	dependencies-of	0	UNKNOWN	UNKNOWN		欸 frontned 的 deps 列一下 只要直接那層 下游的下游不用	contrast (excludes transitive), misspelled, mixed
+bank-of-anthos	dependents-of	1	UP	UNKNOWN	up word; service is the object	誰在打 balancereader 我要的是上游呼叫者 不是整個影響範圍	contrast (excludes impact), zh
+bank-of-anthos	dependents-of	0	UNKNOWN	UNKNOWN		planning to restart ledgerwritter tonight, which svcs actualy call into it	misspelled, en, typo, goal-first
+bank-of-anthos	dependents-of	1	UP	ONE_HOP	service is the object; one-hop	待會要幫 contacts 加驗證 先確認有哪些服務會直接呼叫它	zh, goal-first
+bank-of-anthos	impact-of	1	UP	TRANSITIVE	failure/change; chain; not-only	假如 accounts-db 掛了 連帶會倒的全部列出來 不是只有直接接它的那幾個	contrast (excludes direct only), zh
+bank-of-anthos	impact-of	1	UNKNOWN	TRANSITIVE	failure/change; chain; down word; chain; direction cues disagree	blast radius of ledger-db going down pls, everything downstream incl the indirect stuff	en
+bank-of-anthos	impact-of	0	UNKNOWN	UNKNOWN		要升級 transactionhistroy 想知道 impact 會擴到哪 間接的也算	misspelled, mixed, goal-first
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up	叢集冷啟動 frontend 要能動之前得先把哪些東西拉起來	zh, goal-first
+bank-of-anthos	startup-needs	1	DOWN	UNKNOWN	start-up; start-up	what has to be up before ledgerwriter works, i mean its prerequisites not the things that depend on it	contrast (excludes dependents), en
+bank-of-anthos	startup-needs	0	UNKNOWN	UNKNOWN		user-service 開起來之前要先就緒的服務有哪些 資料庫也算進去	misspelled, zh
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		frontend 到 ledger-db 中間經過幾跳 走哪一條路	zh
+bank-of-anthos	path	2	UNKNOWN	UNKNOWN		is there any route from contacts to balancereader at all, and if yes which hops	en
+bank-of-anthos	path	1	UNKNOWN	UNKNOWN		istio-ingressgateway 怎麼走到 transaction-history 幫我把中間的 hop 列出來	misspelled, mixed
+bank-of-anthos	uncovered	0	UNKNOWN	UNKNOWN		程式碼裡有宣告但這次跑流量完全沒走到的邊有哪些 有跑過的不用列	contrast (excludes observed), zh
+bank-of-anthos	uncovered	0	UNKNOWN	UNKNOWN		which declared deps never saw a single request during the run, want to know what our load test missed	en, goal-first
+bank-of-anthos	uncovered	0	UNKNOWN	UNKNOWN		balance-reader 那些 config 寫了卻沒被 traffic 打到的 dependancies 給我 執行期真的有走的跳過	contrast (excludes observed), misspelled, mixed, typo
+bank-of-anthos	observed-edges	0	UNKNOWN	UNKNOWN		只要執行期網格真的看到有流量的呼叫 宣告在設定檔裡的不算	contrast (excludes declared), zh
+bank-of-anthos	observed-edges	0	UNKNOWN	UNKNOWN		show me the calls that realy happened at runtime, not the ones that are just sitting in the code	contrast (excludes declared), en, typo
+bank-of-anthos	observed-edges	0	UNKNOWN	UNKNOWN		這次流量側錄到實際有在跑的呼叫有哪些 附上次數	zh
+bank-of-anthos	db-users	2	UNKNOWN	UNKNOWN		哪幾個服務會去碰 accounts-db 和 ledger-db 要排備份先確認	zh, goal-first
+bank-of-anthos	db-users	1	UP	ONE_HOP	service is the object; one-hop	who talks to ledger db directly, planning a schema migration next week	misspelled, en, goal-first
+bank-of-anthos	db-users	0	UNKNOWN	UNKNOWN		有用到 db 的 svc 有哪些 不管是哪一顆都要	mixed
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		幫我排一下部屬順序 哪個先起哪個後起	zh, homophone slip
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		in what order should i bring these services up on a fresh k8s cluster	en
+bank-of-anthos	deploy-order	0	UNKNOWN	UNKNOWN		要寫 helm hook 給我建議的 deploy 先後就好 不是問誰依賴誰	contrast (excludes dependencies), mixed, goal-first
+bank-of-anthos	undeployed	0	UNKNOWN	UNKNOWN		程式碼有提到可是叢集裡根本沒在跑的服務是哪些 有跑的我自己看得到	contrast (excludes running), zh
+bank-of-anthos	undeployed	0	UNKNOWN	UNKNOWN		anything referenced in config that isnt actualy running in the cluster right now	en, typo
+bank-of-anthos	undeployed	0	UNKNOWN	UNKNOWN		報告說 contact 沒部署是真的嗎 還有哪些服務也是沒跑起來的	misspelled, zh
+bank-of-anthos	externals	0	UNKNOWN	UNKNOWN		系統有打到叢集外面的主機嗎 內部服務之間的呼叫不算	contrast (excludes internal), zh
+bank-of-anthos	externals	0	UNKNOWN	UNKNOWN		any third party hosts this thing calls out to, need it for the egress firewall rule	en, goal-first
+bank-of-anthos	externals	0	UNKNOWN	UNKNOWN		btw 有沒有 external 的 endpoint 像 github 或外部 api 那種	mixed
+bank-of-anthos	async	0	UNKNOWN	UNKNOWN		這套有用到訊息佇列或事件嗎 哪些服務之間是非同步溝通	zh
+bank-of-anthos	async	0	UNKNOWN	UNKNOWN		any async messaging between services, im not asking about the http calls	contrast (excludes sync), en
+bank-of-anthos	async	1	DOWN	UNKNOWN	service is the subject	ledgerwriter 跟 transactionhistoy 之間是發事件還是同步呼叫	misspelled, zh
+bank-of-anthos	mentioned-only	0	UNKNOWN	UNKNOWN		只出現在文件裡 程式碼跟設定都找不到證據的依賴有哪些 有程式碼佐證的略過	contrast (excludes code evidence), zh
+bank-of-anthos	mentioned-only	0	UNKNOWN	UNKNOWN		which deps show up only in the readme with nothing backing them in code or config	en
+bank-of-anthos	mentioned-only	0	UNKNOWN	UNKNOWN		doc 裡寫的那些依賴 哪幾條其實沒有 code 或 config 撐著	mixed
+bank-of-anthos	none	0	UNKNOWN	UNKNOWN		幫我把這份報告翻成英文 要貼給國外同事	zh, imperative (translate)
+bank-of-anthos	none	0	UNKNOWN	UNKNOWN		can you shorten the report to three bullet points for standup	en, imperative (shorten)
+bank-of-anthos	none	2	UNKNOWN	UNKNOWN		寫一個 NetworkPolicy 把 frontend 到 accounts-db 的流量鎖起來	mixed, imperative (write code)
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		scale the userservice deployment to 3 replicas pls	en, imperative (operate)
+bank-of-anthos	none	1	UNKNOWN	UNKNOWN		frontend 的延遲大概多少 尖峰的時候	zh, latency
+bank-of-anthos	none	0	UNKNOWN	UNKNOWN		thx that's all for now	en, small talk
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; one-hop	ts-order-sevice 直接依賴哪些服務 下週要改它的介面	misspelled, zh, goal-first
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	service is the subject; down word; one-hop	list what ts-preserve-service calls on its own, not its callers, downstream one hop only	contrast (excludes dependents), en
+train-ticket	dependencies-of	1	DOWN	ONE_HOP	its dependencies; one-hop	ts-travel-service 的 deps 有哪些 直接呼叫到的就好	mixed
+train-ticket	dependents-of	1	UP	ONE_HOP	service is the object; one-hop; negated chain	哪些服務直接呼叫 ts-station-service 只要直接打它的 不用整串連鎖影響	contrast (excludes impact), zh
+train-ticket	dependents-of	1	UP	UNKNOWN	failure/change	who depends on ts-basic-servce, want to know before i change its response format	misspelled, en, goal-first
+train-ticket	dependents-of	1	UP	UNKNOWN	up word; service is the object	ts-seat-service 的上游是誰 哪幾個會來呼叫它	zh
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain; chain	如果 ts-auth-service 掉了 整條鏈會波及到哪裡 包含間接的	zh
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain; negated one-hop	full blast radius if ts-config-servise breaks, dont stop at the direct dependents	contrast (excludes direct only), misspelled, en
+train-ticket	impact-of	1	UP	TRANSITIVE	failure/change; chain	ts-gateway-service 重啟的話 impact 會擴到哪些 svc 間接的也要	mixed, goal-first
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up; start-up	ts-preserve-service 開起來之前要先跑哪些 問的是它的前置條件 不是誰靠它	contrast (excludes dependents), zh
+train-ticket	startup-needs	1	UNKNOWN	TRANSITIVE	chain	what needs to be running before ts-travel-plan-service can serve anything, whole chain	en
+train-ticket	startup-needs	1	DOWN	UNKNOWN	start-up	ts-order-other-sevice 啟動前要先就緒的東西有哪些	misspelled, zh
+train-ticket	path	2	UNKNOWN	UNKNOWN		ts-ui-dashboard 要怎麼走到 ts-payment-service 中間經過哪幾個	zh
+train-ticket	path	1	DOWN	UNKNOWN	service is the subject	does ts-rebook-service ever reach ts-inside-paymentservice, and through what hops	misspelled, en
+train-ticket	path	2	UNKNOWN	UNKNOWN		從 ts-gateway-service 到 ts-food-delivery-service 有 path 嗎 幾跳	mixed
+train-ticket	uncovered	0	UNKNOWN	UNKNOWN		設定裡宣告了但這次流量完全沒碰到的依賴列給我 有被打到的那些跳過	contrast (excludes observed), zh
+train-ticket	uncovered	0	UNKNOWN	UNKNOWN		which edges did our traffic run leave untouched, trying to find test coverage gaps	en, goal-first
+train-ticket	uncovered	1	DOWN	UNKNOWN	service is the subject	ts-cancel-servce 宣告的依賴裡哪幾條執行期沒走過	misspelled, zh
+train-ticket	observed-edges	0	UNKNOWN	UNKNOWN		給我側車實際錄到有請求的邊 光寫在設定裡的那種不要	contrast (excludes declared), zh
+train-ticket	observed-edges	0	UNKNOWN	UNKNOWN		only the calls with actual traffic during the run pls, skip whatever is merely declared	contrast (excludes declared), en
+train-ticket	observed-edges	1	DOWN	UNKNOWN	down word; service is the subject	ts-travel-service 在 runtime 實際打出去的 call 有哪些 有 count 的	mixed
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		哪些服務有接資料庫 要評估資料庫搬家	zh, goal-first
+train-ticket	db-users	0	UNKNOWN	UNKNOWN		which services hit a datastore, mongo or mysql whatever, need the list for backups	en, goal-first
+train-ticket	db-users	2	UNKNOWN	UNKNOWN		ts-order-service 跟 ts-order other service 是不是共用同一顆資料庫 誰在用	misspelled, zh
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		這四十幾個服務要怎麼排部屬順序	zh, homophone slip
+train-ticket	deploy-order	1	UNKNOWN	UNKNOWN		give me a recommended bring-up order for the whole system, not the dependency list, the actual sequence	contrast (excludes dependencies), en
+train-ticket	deploy-order	0	UNKNOWN	UNKNOWN		用 argocd sync wave 要怎麼分 給我 deploy 的先後	mixed, goal-first
+train-ticket	undeployed	0	UNKNOWN	UNKNOWN		程式碼有引用但叢集裡沒跑起來的服務有哪些 在跑的那些我已經知道了	contrast (excludes running), zh
+train-ticket	undeployed	1	UNKNOWN	UNKNOWN		is ts-avatar-servic actually deployed or just referenced somewhere, and what else is missing	misspelled, en
+train-ticket	undeployed	1	UNKNOWN	UNKNOWN		哪些 svc 只存在 config 裡 k8s 上根本沒有對應的 pod	mixed
+train-ticket	externals	0	UNKNOWN	UNKNOWN		有沒有呼叫到叢集外部的主機 服務彼此之間的不算	contrast (excludes internal), zh
+train-ticket	externals	1	DOWN	UNKNOWN	service is the subject	does train ticket call anything outside the cluster, third party apis or whatever	en
+train-ticket	externals	0	UNKNOWN	UNKNOWN		ts-notifcation-service 寄信是打外面的郵件主機嗎 還有哪些外部位址	misspelled, zh
+train-ticket	async	0	UNKNOWN	UNKNOWN		有哪些服務之間是走訊息佇列非同步溝通的	zh
+train-ticket	async	0	UNKNOWN	UNKNOWN		which pairs talk through a broker or events, leave out the plain synchronous rest calls	contrast (excludes sync), en
+train-ticket	async	1	DOWN	UNKNOWN	service is the subject	ts-food-delivery-servce 是用 mq 收訂單還是同步 call 非同步的邊有哪些	misspelled, mixed
+train-ticket	mentioned-only	0	UNKNOWN	UNKNOWN		哪幾條相依只有維基在講 程式碼跟設定裡一條證據都沒有 有證據的別列	contrast (excludes code evidence), zh
+train-ticket	mentioned-only	1	DOWN	UNKNOWN	down word	which deps exist only in the documentation with zero backing in code or config	en
+train-ticket	mentioned-only	1	DOWN	UNKNOWN	service is the subject	文件說 ts-news-service 會呼叫別人 這種只有文件提到的依賴有哪幾條	zh
+train-ticket	none	0	UNKNOWN	UNKNOWN		把這份報告濃縮成一段放進週報	zh, imperative (shorten)
+train-ticket	none	0	UNKNOWN	UNKNOWN		paste the report into an email to my manager	en, imperative (email)
+train-ticket	none	1	UNKNOWN	UNKNOWN		ts-train-service 是用什麼語言寫的	zh, language of a service
+train-ticket	none	1	UNKNOWN	UNKNOWN		write me a k8s cronjob that restarts ts-ui-dashboard nightly	en, imperative (write code)
+train-ticket	none	0	UNKNOWN	UNKNOWN		跑這一套一個月雲端費用大概多少	zh, cost
+train-ticket	none	0	UNKNOWN	UNKNOWN		ok thanks, nothing else for today	en, small talk

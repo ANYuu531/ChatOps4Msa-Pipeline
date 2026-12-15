@@ -1,0 +1,569 @@
+set	expected	rules_dir	rules_why	parse_dir	parse_why	question	note
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does balancereader call?	cap=direction;item=p001;group=g01;lang=en;inst=ba-g01-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	which services call balancereader?	cap=direction;item=p002;group=g01;lang=en;inst=ba-g01-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ledger-db call?	cap=direction;item=p001;group=g01;lang=en;inst=ba-g01-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	which services call ledger-db?	cap=direction;item=p002;group=g01;lang=en;inst=ba-g01-2
+parallel	dependencies-of	DOWN	agent	DOWN	parse: agent (agent)	what services are called by contacts?	cap=direction;item=p003;group=g02;lang=en;inst=ba-g02-1
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	what services is contacts called by?	cap=direction;item=p004;group=g02;lang=en;inst=ba-g02-1
+parallel	dependencies-of	DOWN	agent	DOWN	parse: agent (agent)	what services are called by balancereader?	cap=direction;item=p003;group=g02;lang=en;inst=ba-g02-2
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	what services is balancereader called by?	cap=direction;item=p004;group=g02;lang=en;inst=ba-g02-2
+parallel	dependents-of	UP	up word	UP	up word	who are userservice's callers?	cap=direction;item=p005;group=g03;lang=en;inst=ba-g03-1
+parallel	dependencies-of	DOWN	down word	DOWN	down word	who are userservice's callees?	cap=direction;item=p006;group=g03;lang=en;inst=ba-g03-1
+parallel	dependents-of	UP	up word	UP	up word	who are transactionhistory's callers?	cap=direction;item=p005;group=g03;lang=en;inst=ba-g03-2
+parallel	dependencies-of	DOWN	down word	DOWN	down word	who are transactionhistory's callees?	cap=direction;item=p006;group=g03;lang=en;inst=ba-g03-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what services does contacts connect to	cap=direction;item=p007;group=g04;lang=en;inst=ba-g04-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl to	what services connect to contacts	cap=direction;item=p008;group=g04;lang=en;inst=ba-g04-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	i want who frontend calls, not who calls frontend	cap=direction;item=p009;group=g05;lang=en;inst=ba-g05-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	i want who calls frontend, not who frontend calls	cap=direction;item=p010;group=g05;lang=en;inst=ba-g05-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	i want who userservice calls, not who calls userservice	cap=direction;item=p009;group=g05;lang=en;inst=ba-g05-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	i want who calls userservice, not who userservice calls	cap=direction;item=p010;group=g05;lang=en;inst=ba-g05-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ledger-db send requests to?	cap=direction;item=p012;group=-;lang=en;inst=ba-p012-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does accounts-db send requests to?	cap=direction;item=p012;group=-;lang=en;inst=ba-p012-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what other services does accounts-db use?	cap=direction;item=p013;group=-;lang=en;inst=ba-p013-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does accounts-db hit	cap=direction;item=p014;group=-;lang=en;inst=ba-p014-1
+parallel	dependencies-of	DOWN	service is the caller role	DOWN	parse: service is the caller role	transactionhistory is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=ba-p015-1
+parallel	dependencies-of	DOWN	service is the caller role	DOWN	parse: service is the caller role	accounts-db is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=ba-p015-2
+parallel	dependencies-of	DOWN	agent	DOWN	parse: agent (agent)	which services are depended on by ledgerwriter?	cap=direction;item=p016;group=-;lang=en;inst=ba-p016-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	list the services ledger-db calls	cap=direction;item=p017;group=-;lang=en;inst=ba-p017-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	list the services transactionhistory calls	cap=direction;item=p017;group=-;lang=en;inst=ba-p017-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	whose APIs does balancereader consume?	cap=direction;item=p018;group=-;lang=en;inst=ba-p018-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	whose APIs does ledger-db consume?	cap=direction;item=p018;group=-;lang=en;inst=ba-p018-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does accounts-db reach out to?	cap=direction;item=p019;group=-;lang=en;inst=ba-p019-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	reading ledger-db's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=ba-p020-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	reading contacts's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=ba-p020-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	who's calling contacts?	cap=direction;item=p021;group=-;lang=en;inst=ba-p021-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl on	what depends on balancereader?	cap=direction;item=p022;group=-;lang=en;inst=ba-p022-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl on	what depends on ledger-db?	cap=direction;item=p022;group=-;lang=en;inst=ba-p022-2
+parallel	dependents-of	UP	up word	UP	up word	which services are consumers of transactionhistory	cap=direction;item=p023;group=-;lang=en;inst=ba-p023-1
+parallel	dependents-of	UP	up word	UP	up word	which services are consumers of ledger-db	cap=direction;item=p023;group=-;lang=en;inst=ba-p023-2
+parallel	dependents-of	UP	up word	UP	up word	what are the clients of userservice?	cap=direction;item=p024;group=-;lang=en;inst=ba-p024-1
+parallel	dependents-of	UP	up word	UP	up word	what are the clients of ledgerwriter?	cap=direction;item=p024;group=-;lang=en;inst=ba-p024-2
+parallel	dependents-of	UP	service is the object	UP	parse: obl to	which services send requests to contacts?	cap=direction;item=p025;group=-;lang=en;inst=ba-p025-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl to	which services send requests to ledger-db?	cap=direction;item=p025;group=-;lang=en;inst=ba-p025-2
+parallel	dependents-of	UP	service is the object	UP	parse: obl on	what services rely on ledgerwriter?	cap=direction;item=p026;group=-;lang=en;inst=ba-p026-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	where does contacts's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=ba-p027-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	where does userservice's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=ba-p027-2
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	ledger-db is used by which services	cap=direction;item=p028;group=-;lang=en;inst=ba-p028-1
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	ledgerwriter is used by which services	cap=direction;item=p028;group=-;lang=en;inst=ba-p028-2
+parallel	dependents-of	UP	up word	UP	up word	what's the fan-in of ledgerwriter, which services?	cap=direction;item=p029;group=-;lang=en;inst=ba-p029-1
+parallel	dependents-of	UP	up word	UP	up word	what's the fan-in of balancereader, which services?	cap=direction;item=p029;group=-;lang=en;inst=ba-p029-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	ledgerwriter's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=ba-p030-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	transactionhistory's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=ba-p030-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop; one-hop	DOWN	parse: subject; one-hop; one-hop	what does accounts-db call directly? just the first level	cap=scope;item=p031;group=g06;lang=en;inst=ba-g06-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	what does accounts-db call? include everything those call in turn, all of it	cap=scope;item=p032;group=g06;lang=en;inst=ba-g06-1
+parallel	dependencies-of	DOWN	service is the subject; negated chain	DOWN	parse: subject; negated chain	what does transactionhistory depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=ba-g07-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	what does transactionhistory depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=ba-g07-1
+parallel	dependencies-of	DOWN	service is the subject; negated chain	DOWN	parse: subject; negated chain	what does frontend depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=ba-g07-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	what does frontend depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=ba-g07-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services call balancereader directly?	cap=scope;item=p035;group=g08;lang=en;inst=ba-g08-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: object; chain	which services call balancereader, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=ba-g08-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services call userservice directly?	cap=scope;item=p035;group=g08;lang=en;inst=ba-g08-2
+parallel	impact-of	UP	service is the object; chain	UP	parse: object; chain	which services call userservice, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=ba-g08-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	services that depend on ledger-db, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=ba-g09-1
+parallel	impact-of	UP	service is the object; not-only; chain	UP	parse: obl on; not-only; chain	services that depend on ledger-db, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=ba-g09-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	services that depend on userservice, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=ba-g09-2
+parallel	impact-of	UP	service is the object; not-only; chain	UP	parse: obl on; not-only; chain	services that depend on userservice, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=ba-g09-2
+parallel	dependencies-of	DOWN	its dependencies; one-hop	DOWN	its dependencies; one-hop	what are accounts-db's direct dependencies	cap=scope;item=p039;group=-;lang=en;inst=ba-p039-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	one hop only: who does transactionhistory call?	cap=scope;item=p040;group=-;lang=en;inst=ba-p040-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	one hop only: who does balancereader call?	cap=scope;item=p040;group=-;lang=en;inst=ba-p040-2
+parallel	dependencies-of	DOWN	service is the subject; negated chain	DOWN	parse: subject; negated chain	just the services balancereader hits itself, don't expand further	cap=scope;item=p041;group=-;lang=en;inst=ba-p041-1
+parallel	dependencies-of	DOWN	negated chain; down word; one-hop	DOWN	negated chain; down word; one-hop	not the whole dependency tree, i only want ledgerwriter's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=ba-p042-1
+parallel	dependencies-of	DOWN	negated chain; down word; one-hop	DOWN	negated chain; down word; one-hop	not the whole dependency tree, i only want userservice's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=ba-p042-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop; negated chain	DOWN	parse: subject; one-hop; negated chain	which services does transactionhistory call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=ba-p043-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop; negated chain	DOWN	parse: subject; one-hop; negated chain	which services does accounts-db call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=ba-p043-2
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	going out from balancereader one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=ba-p044-1
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	going out from frontend one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=ba-p044-2
+parallel	startup-needs	DOWN	its dependencies; chain; chain	DOWN	its dependencies; chain; chain	list accounts-db's full dependency tree, every level	cap=scope;item=p045;group=-;lang=en;inst=ba-p045-1
+parallel	startup-needs	DOWN	its dependencies; chain	DOWN	its dependencies; chain	accounts-db's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=ba-p046-1
+parallel	startup-needs	DOWN	its dependencies; chain	DOWN	its dependencies; chain	userservice's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=ba-p046-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	recursively find every service contacts uses	cap=scope;item=p047;group=-;lang=en;inst=ba-p047-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	recursively find every service balancereader uses	cap=scope;item=p047;group=-;lang=en;inst=ba-p047-2
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	if you follow userservice's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=ba-p048-1
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	if you follow contacts's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=ba-p048-2
+parallel	startup-needs	DOWN	not-only; service is the subject; service is the subject; chain	DOWN	not-only; parse: subject; parse: subject; chain	not only what balancereader calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=ba-p049-1
+parallel	startup-needs	DOWN	not-only; service is the subject; service is the subject; chain	DOWN	not-only; parse: subject; parse: subject; chain	not only what ledger-db calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=ba-p049-2
+parallel	startup-needs	DOWN	start-up	DOWN	start-up	for ledger-db to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=ba-p050-1
+parallel	startup-needs	DOWN	start-up	DOWN	start-up	for userservice to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=ba-p050-2
+parallel	dependents-of	UP	up word; one-hop; service is the object	UP	up word; one-hop; parse: object	only counting direct callers, who calls frontend?	cap=scope;item=p051;group=-;lang=en;inst=ba-p051-1
+parallel	dependents-of	UP	up word; one-hop; service is the object	UP	up word; one-hop; parse: object	only counting direct callers, who calls balancereader?	cap=scope;item=p051;group=-;lang=en;inst=ba-p051-2
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	ledger-db's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=ba-p052-1
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	userservice's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=ba-p052-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what depends on userservice directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=ba-p053-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what depends on contacts directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=ba-p053-2
+parallel	dependents-of	UP	one-hop; service is the object	UP	one-hop; parse: object	one level back only, who calls userservice	cap=scope;item=p054;group=-;lang=en;inst=ba-p054-1
+parallel	dependents-of	UP	one-hop; service is the object	UP	one-hop; parse: object	one level back only, who calls contacts	cap=scope;item=p054;group=-;lang=en;inst=ba-p054-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services hit userservice directly	cap=scope;item=p055;group=-;lang=en;inst=ba-p055-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services hit transactionhistory directly	cap=scope;item=p055;group=-;lang=en;inst=ba-p055-2
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	every service that depends on transactionhistory, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=ba-p056-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	every service that depends on ledger-db, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=ba-p056-2
+parallel	impact-of	UP	up word; up word; chain	UP	up word; up word; chain	callers of balancereader, and their callers, all the way back	cap=scope;item=p057;group=-;lang=en;inst=ba-p057-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	recursively list everything that depends on ledger-db	cap=scope;item=p058;group=-;lang=en;inst=ba-p058-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	recursively list everything that depends on contacts	cap=scope;item=p058;group=-;lang=en;inst=ba-p058-2
+parallel	impact-of	UP	not-only; up word; service is the object; chain	UP	not-only; up word; parse: object; chain	not just the direct callers of balancereader, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=ba-p059-1
+parallel	impact-of	UP	not-only; up word; service is the object; chain	UP	not-only; up word; parse: object; chain	not just the direct callers of frontend, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=ba-p059-2
+parallel	impact-of	UP	chain ends at the service; chain	UP	parse: chain ends at the service; chain	every service on any call chain that ends at userservice?	cap=scope;item=p060;group=-;lang=en;inst=ba-p060-1
+parallel	impact-of	UP	chain ends at the service; chain	UP	parse: chain ends at the service; chain	every service on any call chain that ends at balancereader?	cap=scope;item=p060;group=-;lang=en;inst=ba-p060-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop; negated chain	DOWN	parse: subject; one-hop; negated chain	changing userservice's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=ba-p061-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop; negated chain	DOWN	parse: subject; one-hop; negated chain	changing ledgerwriter's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=ba-p061-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	who does ledger-db itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=ba-p062-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	who does contacts itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=ba-p062-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	setting timeouts for ledger-db — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=ba-p063-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	setting timeouts for transactionhistory — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=ba-p063-2
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	starting from contacts, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=ba-p064-1
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	starting from frontend, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=ba-p064-2
+parallel	dependencies-of	DOWN	its dependencies; one-hop	DOWN	its dependencies; one-hop	what are frontend's direct dependencies? not the things that depend on frontend	cap=direction-scope;item=p065;group=-;lang=en;inst=ba-p065-1
+parallel	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	about to change balancereader's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=ba-p066-1
+parallel	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	about to change userservice's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=ba-p066-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what directly depends on ledger-db? i'm not asking what ledger-db depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=ba-p067-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what directly depends on balancereader? i'm not asking what balancereader depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=ba-p067-2
+parallel	dependents-of	UP	failure/change; service is the object; one-hop; negated chain	UP	failure/change; parse: object; one-hop; negated chain	before we take accounts-db offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=ba-p068-1
+parallel	dependents-of	UP	failure/change; service is the object; one-hop; negated chain	UP	failure/change; parse: object; one-hop; negated chain	before we take userservice offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=ba-p068-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl to; one-hop	we're migrating the accounts-db database, which services connect to it directly?	cap=direction-scope;item=p069;group=-;lang=en;inst=ba-p069-1
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	who are the callers right above userservice? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=ba-p070-1
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	who are the callers right above contacts? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=ba-p070-2
+parallel	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before bringing balancereader up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=ba-p071-1
+parallel	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before bringing contacts up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=ba-p071-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	ledger-db won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=ba-p072-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	frontend won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=ba-p072-2
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	the whole chain of what ledgerwriter calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=ba-p073-1
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	the whole chain of what frontend calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=ba-p073-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	spinning up ledger-db alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=ba-p074-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	spinning up balancereader alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=ba-p074-2
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	parse: subject; parse: obl on; chain; direction cues disagree	expand what balancereader depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=ba-p075-1
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	parse: subject; parse: obl on; chain; direction cues disagree	expand what ledgerwriter depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=ba-p075-2
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	if ledgerwriter goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=ba-p076-1
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	if balancereader goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=ba-p076-2
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	who's affected if frontend changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=ba-p077-1
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	who's affected if ledgerwriter changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=ba-p077-2
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	migrating the balancereader database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=ba-p078-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	migrating the userservice database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=ba-p078-2
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	ledgerwriter was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=ba-p079-1
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	contacts was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=ba-p079-2
+parallel	impact-of	UP	failure/change; service is the object; chain	UP	failure/change; parse: obl on; chain	planning maintenance on transactionhistory: what's every service in the chain that depends on it?	cap=direction-scope;item=p080;group=-;lang=en;inst=ba-p080-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ts-food-service call?	cap=direction;item=p001;group=g01;lang=en;inst=tr-g01-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	which services call ts-food-service?	cap=direction;item=p002;group=g01;lang=en;inst=tr-g01-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ts-price-service call?	cap=direction;item=p001;group=g01;lang=en;inst=tr-g01-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	which services call ts-price-service?	cap=direction;item=p002;group=g01;lang=en;inst=tr-g01-2
+parallel	dependencies-of	DOWN	agent	DOWN	parse: agent (agent)	what services are called by ts-config-service?	cap=direction;item=p003;group=g02;lang=en;inst=tr-g02-1
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	what services is ts-config-service called by?	cap=direction;item=p004;group=g02;lang=en;inst=tr-g02-1
+parallel	dependencies-of	DOWN	agent	DOWN	parse: agent (agent)	what services are called by ts-price-service?	cap=direction;item=p003;group=g02;lang=en;inst=tr-g02-2
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	what services is ts-price-service called by?	cap=direction;item=p004;group=g02;lang=en;inst=tr-g02-2
+parallel	dependents-of	UP	up word	UP	up word	who are ts-user-service's callers?	cap=direction;item=p005;group=g03;lang=en;inst=tr-g03-1
+parallel	dependencies-of	DOWN	down word	DOWN	down word	who are ts-user-service's callees?	cap=direction;item=p006;group=g03;lang=en;inst=tr-g03-1
+parallel	dependents-of	UP	up word	UP	up word	who are ts-basic-service's callers?	cap=direction;item=p005;group=g03;lang=en;inst=tr-g03-2
+parallel	dependencies-of	DOWN	down word	DOWN	down word	who are ts-basic-service's callees?	cap=direction;item=p006;group=g03;lang=en;inst=tr-g03-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what services does ts-config-service connect to	cap=direction;item=p007;group=g04;lang=en;inst=tr-g04-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl to	what services connect to ts-config-service	cap=direction;item=p008;group=g04;lang=en;inst=tr-g04-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what services does ts-auth-service connect to	cap=direction;item=p007;group=g04;lang=en;inst=tr-g04-2
+parallel	dependents-of	UP	service is the object	UP	parse: obl to	what services connect to ts-auth-service	cap=direction;item=p008;group=g04;lang=en;inst=tr-g04-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	i want who ts-seat-service calls, not who calls ts-seat-service	cap=direction;item=p009;group=g05;lang=en;inst=tr-g05-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	i want who calls ts-seat-service, not who ts-seat-service calls	cap=direction;item=p010;group=g05;lang=en;inst=tr-g05-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	i want who ts-preserve-service calls, not who calls ts-preserve-service	cap=direction;item=p009;group=g05;lang=en;inst=tr-g05-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	i want who calls ts-preserve-service, not who ts-preserve-service calls	cap=direction;item=p010;group=g05;lang=en;inst=tr-g05-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ts-payment-service send requests to?	cap=direction;item=p012;group=-;lang=en;inst=tr-p012-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ts-user-service send requests to?	cap=direction;item=p012;group=-;lang=en;inst=tr-p012-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what other services does ts-user-service use?	cap=direction;item=p013;group=-;lang=en;inst=tr-p013-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what other services does ts-payment-service use?	cap=direction;item=p013;group=-;lang=en;inst=tr-p013-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ts-payment-service hit	cap=direction;item=p014;group=-;lang=en;inst=tr-p014-1
+parallel	dependencies-of	DOWN	service is the caller role	DOWN	parse: service is the caller role	ts-gateway-service is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=tr-p015-1
+parallel	dependencies-of	DOWN	service is the caller role	DOWN	parse: service is the caller role	ts-route-service is a client of which services?	cap=direction;item=p015;group=-;lang=en;inst=tr-p015-2
+parallel	dependencies-of	DOWN	agent	DOWN	parse: agent (agent)	which services are depended on by ts-seat-service?	cap=direction;item=p016;group=-;lang=en;inst=tr-p016-1
+parallel	dependencies-of	DOWN	agent	DOWN	parse: agent (agent)	which services are depended on by ts-payment-service?	cap=direction;item=p016;group=-;lang=en;inst=tr-p016-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	list the services ts-order-service calls	cap=direction;item=p017;group=-;lang=en;inst=tr-p017-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	list the services ts-ui-dashboard calls	cap=direction;item=p017;group=-;lang=en;inst=tr-p017-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	whose APIs does ts-route-service consume?	cap=direction;item=p018;group=-;lang=en;inst=tr-p018-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	whose APIs does ts-user-service consume?	cap=direction;item=p018;group=-;lang=en;inst=tr-p018-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ts-payment-service reach out to?	cap=direction;item=p019;group=-;lang=en;inst=tr-p019-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which services does ts-price-service reach out to?	cap=direction;item=p019;group=-;lang=en;inst=tr-p019-2
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	reading ts-order-service's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=tr-p020-1
+parallel	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	reading ts-gateway-service's code — which services does it call?	cap=direction;item=p020;group=-;lang=en;inst=tr-p020-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	who's calling ts-auth-service?	cap=direction;item=p021;group=-;lang=en;inst=tr-p021-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	who's calling ts-config-service?	cap=direction;item=p021;group=-;lang=en;inst=tr-p021-2
+parallel	dependents-of	UP	service is the object	UP	parse: obl on	what depends on ts-preserve-service?	cap=direction;item=p022;group=-;lang=en;inst=tr-p022-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl on	what depends on ts-gateway-service?	cap=direction;item=p022;group=-;lang=en;inst=tr-p022-2
+parallel	dependents-of	UP	up word	UP	up word	which services are consumers of ts-travel-service	cap=direction;item=p023;group=-;lang=en;inst=tr-p023-1
+parallel	dependents-of	UP	up word	UP	up word	which services are consumers of ts-station-service	cap=direction;item=p023;group=-;lang=en;inst=tr-p023-2
+parallel	dependents-of	UP	up word	UP	up word	what are the clients of ts-basic-service?	cap=direction;item=p024;group=-;lang=en;inst=tr-p024-1
+parallel	dependents-of	UP	up word	UP	up word	what are the clients of ts-config-service?	cap=direction;item=p024;group=-;lang=en;inst=tr-p024-2
+parallel	dependents-of	UP	service is the object	UP	parse: obl to	which services send requests to ts-seat-service?	cap=direction;item=p025;group=-;lang=en;inst=tr-p025-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl to	which services send requests to ts-travel-service?	cap=direction;item=p025;group=-;lang=en;inst=tr-p025-2
+parallel	dependents-of	UP	service is the object	UP	parse: obl on	what services rely on ts-auth-service?	cap=direction;item=p026;group=-;lang=en;inst=tr-p026-1
+parallel	dependents-of	UP	service is the object	UP	parse: obl on	what services rely on ts-config-service?	cap=direction;item=p026;group=-;lang=en;inst=tr-p026-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	where does ts-payment-service's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=tr-p027-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	where does ts-gateway-service's traffic come from, which services call it?	cap=direction;item=p027;group=-;lang=en;inst=tr-p027-2
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	ts-ui-dashboard is used by which services	cap=direction;item=p028;group=-;lang=en;inst=tr-p028-1
+parallel	dependents-of	UP	service is the object	UP	parse: passive subject	ts-preserve-service is used by which services	cap=direction;item=p028;group=-;lang=en;inst=tr-p028-2
+parallel	dependents-of	UP	up word	UP	up word	what's the fan-in of ts-inside-payment-service, which services?	cap=direction;item=p029;group=-;lang=en;inst=tr-p029-1
+parallel	dependents-of	UP	up word	UP	up word	what's the fan-in of ts-auth-service, which services?	cap=direction;item=p029;group=-;lang=en;inst=tr-p029-2
+parallel	dependents-of	UP	service is the object	UP	parse: object	ts-food-service's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=tr-p030-1
+parallel	dependents-of	UP	service is the object	UP	parse: object	ts-preserve-service's API has been slow lately — which services are calling it?	cap=direction;item=p030;group=-;lang=en;inst=tr-p030-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop; one-hop	DOWN	parse: subject; one-hop; one-hop	what does ts-payment-service call directly? just the first level	cap=scope;item=p031;group=g06;lang=en;inst=tr-g06-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	what does ts-payment-service call? include everything those call in turn, all of it	cap=scope;item=p032;group=g06;lang=en;inst=tr-g06-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop; one-hop	DOWN	parse: subject; one-hop; one-hop	what does ts-food-service call directly? just the first level	cap=scope;item=p031;group=g06;lang=en;inst=tr-g06-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	what does ts-food-service call? include everything those call in turn, all of it	cap=scope;item=p032;group=g06;lang=en;inst=tr-g06-2
+parallel	dependencies-of	DOWN	service is the subject; negated chain	DOWN	parse: subject; negated chain	what does ts-payment-service depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=tr-g07-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	what does ts-payment-service depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=tr-g07-1
+parallel	dependencies-of	DOWN	service is the subject; negated chain	DOWN	parse: subject; negated chain	what does ts-station-service depend on? indirect ones don't count	cap=scope;item=p033;group=g07;lang=en;inst=tr-g07-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	what does ts-station-service depend on? count the indirect ones too	cap=scope;item=p034;group=g07;lang=en;inst=tr-g07-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services call ts-basic-service directly?	cap=scope;item=p035;group=g08;lang=en;inst=tr-g08-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: object; chain	which services call ts-basic-service, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=tr-g08-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services call ts-notification-service directly?	cap=scope;item=p035;group=g08;lang=en;inst=tr-g08-2
+parallel	impact-of	UP	service is the object; chain	UP	parse: object; chain	which services call ts-notification-service, directly or indirectly?	cap=scope;item=p036;group=g08;lang=en;inst=tr-g08-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	services that depend on ts-route-service, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=tr-g09-1
+parallel	impact-of	UP	service is the object; not-only; chain	UP	parse: obl on; not-only; chain	services that depend on ts-route-service, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=tr-g09-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	services that depend on ts-payment-service, just the direct ones	cap=scope;item=p037;group=g09;lang=en;inst=tr-g09-2
+parallel	impact-of	UP	service is the object; not-only; chain	UP	parse: obl on; not-only; chain	services that depend on ts-payment-service, not just the direct ones, the whole chain	cap=scope;item=p038;group=g09;lang=en;inst=tr-g09-2
+parallel	dependencies-of	DOWN	its dependencies; one-hop	DOWN	its dependencies; one-hop	what are ts-order-service's direct dependencies	cap=scope;item=p039;group=-;lang=en;inst=tr-p039-1
+parallel	dependencies-of	DOWN	its dependencies; one-hop	DOWN	its dependencies; one-hop	what are ts-basic-service's direct dependencies	cap=scope;item=p039;group=-;lang=en;inst=tr-p039-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	one hop only: who does ts-config-service call?	cap=scope;item=p040;group=-;lang=en;inst=tr-p040-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	one hop only: who does ts-price-service call?	cap=scope;item=p040;group=-;lang=en;inst=tr-p040-2
+parallel	dependencies-of	DOWN	service is the subject; negated chain	DOWN	parse: subject; negated chain	just the services ts-seat-service hits itself, don't expand further	cap=scope;item=p041;group=-;lang=en;inst=tr-p041-1
+parallel	dependencies-of	DOWN	service is the subject; negated chain	DOWN	parse: subject; negated chain	just the services ts-route-service hits itself, don't expand further	cap=scope;item=p041;group=-;lang=en;inst=tr-p041-2
+parallel	dependencies-of	DOWN	negated chain; down word; one-hop	DOWN	negated chain; down word; one-hop	not the whole dependency tree, i only want ts-auth-service's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=tr-p042-1
+parallel	dependencies-of	DOWN	negated chain; down word; one-hop	DOWN	negated chain; down word; one-hop	not the whole dependency tree, i only want ts-config-service's immediate dependencies	cap=scope;item=p042;group=-;lang=en;inst=tr-p042-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop; negated chain	DOWN	parse: subject; one-hop; negated chain	which services does ts-seat-service call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=tr-p043-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop; negated chain	DOWN	parse: subject; one-hop; negated chain	which services does ts-payment-service call firsthand? ones reached through other services don't count	cap=scope;item=p043;group=-;lang=en;inst=tr-p043-2
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	going out from ts-seat-service one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=tr-p044-1
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	going out from ts-food-service one step only, which services do you hit?	cap=scope;item=p044;group=-;lang=en;inst=tr-p044-2
+parallel	startup-needs	DOWN	its dependencies; chain; chain	DOWN	its dependencies; chain; chain	list ts-food-service's full dependency tree, every level	cap=scope;item=p045;group=-;lang=en;inst=tr-p045-1
+parallel	startup-needs	DOWN	its dependencies; chain; chain	DOWN	its dependencies; chain; chain	list ts-basic-service's full dependency tree, every level	cap=scope;item=p045;group=-;lang=en;inst=tr-p045-2
+parallel	startup-needs	DOWN	its dependencies; chain	DOWN	its dependencies; chain	ts-route-service's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=tr-p046-1
+parallel	startup-needs	DOWN	its dependencies; chain	DOWN	its dependencies; chain	ts-ui-dashboard's dependencies and their dependencies as well, all of them	cap=scope;item=p046;group=-;lang=en;inst=tr-p046-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	recursively find every service ts-food-service uses	cap=scope;item=p047;group=-;lang=en;inst=tr-p047-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	recursively find every service ts-notification-service uses	cap=scope;item=p047;group=-;lang=en;inst=tr-p047-2
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	if you follow ts-station-service's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=tr-p048-1
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	if you follow ts-food-service's calls all the way down, which services end up involved?	cap=scope;item=p048;group=-;lang=en;inst=tr-p048-2
+parallel	startup-needs	DOWN	not-only; service is the subject; service is the subject; chain	DOWN	not-only; parse: subject; parse: subject; chain	not only what ts-basic-service calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=tr-p049-1
+parallel	startup-needs	DOWN	not-only; service is the subject; service is the subject; chain	DOWN	not-only; parse: subject; parse: subject; chain	not only what ts-auth-service calls directly, also what it uses indirectly through other services	cap=scope;item=p049;group=-;lang=en;inst=tr-p049-2
+parallel	startup-needs	DOWN	start-up	DOWN	start-up	for ts-travel-service to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=tr-p050-1
+parallel	startup-needs	DOWN	start-up	DOWN	start-up	for ts-gateway-service to run, what's everything that has to exist behind it?	cap=scope;item=p050;group=-;lang=en;inst=tr-p050-2
+parallel	dependents-of	UP	up word; one-hop; service is the object	UP	up word; one-hop; parse: object	only counting direct callers, who calls ts-config-service?	cap=scope;item=p051;group=-;lang=en;inst=tr-p051-1
+parallel	dependents-of	UP	up word; one-hop; service is the object	UP	up word; one-hop; parse: object	only counting direct callers, who calls ts-inside-payment-service?	cap=scope;item=p051;group=-;lang=en;inst=tr-p051-2
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	ts-seat-service's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=tr-p052-1
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	ts-station-service's direct callers, ignore the indirect ones for now	cap=scope;item=p052;group=-;lang=en;inst=tr-p052-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what depends on ts-gateway-service directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=tr-p053-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what depends on ts-config-service directly? going through something else doesn't count	cap=scope;item=p053;group=-;lang=en;inst=tr-p053-2
+parallel	dependents-of	UP	one-hop; service is the object	UP	one-hop; parse: object	one level back only, who calls ts-travel-service	cap=scope;item=p054;group=-;lang=en;inst=tr-p054-1
+parallel	dependents-of	UP	one-hop; service is the object	UP	one-hop; parse: object	one level back only, who calls ts-inside-payment-service	cap=scope;item=p054;group=-;lang=en;inst=tr-p054-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services hit ts-route-service directly	cap=scope;item=p055;group=-;lang=en;inst=tr-p055-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	which services hit ts-station-service directly	cap=scope;item=p055;group=-;lang=en;inst=tr-p055-2
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	every service that depends on ts-price-service, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=tr-p056-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	every service that depends on ts-route-service, directly or indirectly	cap=scope;item=p056;group=-;lang=en;inst=tr-p056-2
+parallel	impact-of	UP	up word; up word; chain	UP	up word; up word; chain	callers of ts-preserve-service, and their callers, all the way back	cap=scope;item=p057;group=-;lang=en;inst=tr-p057-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	recursively list everything that depends on ts-payment-service	cap=scope;item=p058;group=-;lang=en;inst=tr-p058-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	recursively list everything that depends on ts-seat-service	cap=scope;item=p058;group=-;lang=en;inst=tr-p058-2
+parallel	impact-of	UP	not-only; up word; service is the object; chain	UP	not-only; up word; parse: object; chain	not just the direct callers of ts-food-service, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=tr-p059-1
+parallel	impact-of	UP	not-only; up word; service is the object; chain	UP	not-only; up word; parse: object; chain	not just the direct callers of ts-inside-payment-service, include the ones that reach it through other services	cap=scope;item=p059;group=-;lang=en;inst=tr-p059-2
+parallel	impact-of	UP	chain ends at the service; chain	UP	parse: chain ends at the service; chain	every service on any call chain that ends at ts-basic-service?	cap=scope;item=p060;group=-;lang=en;inst=tr-p060-1
+parallel	impact-of	UP	chain ends at the service; chain	UP	parse: chain ends at the service; chain	every service on any call chain that ends at ts-seat-service?	cap=scope;item=p060;group=-;lang=en;inst=tr-p060-2
+parallel	dependencies-of	UNKNOWN		UNKNOWN		changing ts-cancel-service's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=tr-p061-1
+parallel	dependencies-of	UNKNOWN		UNKNOWN		changing ts-gateway-service's config, just want to confirm which services it calls directly, no need to go deeper	cap=direction-scope;item=p061;group=-;lang=en;inst=tr-p061-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	who does ts-payment-service itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=tr-p062-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	who does ts-order-service itself call? direct only, not who calls it	cap=direction-scope;item=p062;group=-;lang=en;inst=tr-p062-2
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	setting timeouts for ts-food-service — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=tr-p063-1
+parallel	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	setting timeouts for ts-price-service — what services does it connect out to directly	cap=direction-scope;item=p063;group=-;lang=en;inst=tr-p063-2
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	starting from ts-user-service, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=tr-p064-1
+parallel	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	starting from ts-notification-service, one step outward, which services? not the reverse direction	cap=direction-scope;item=p064;group=-;lang=en;inst=tr-p064-2
+parallel	dependencies-of	DOWN	its dependencies; one-hop	DOWN	its dependencies; one-hop	what are ts-config-service's direct dependencies? not the things that depend on ts-config-service	cap=direction-scope;item=p065;group=-;lang=en;inst=tr-p065-1
+parallel	dependencies-of	DOWN	its dependencies; one-hop	DOWN	its dependencies; one-hop	what are ts-gateway-service's direct dependencies? not the things that depend on ts-gateway-service	cap=direction-scope;item=p065;group=-;lang=en;inst=tr-p065-2
+parallel	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	about to change ts-travel-service's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=tr-p066-1
+parallel	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	about to change ts-price-service's API — which services call it directly?	cap=direction-scope;item=p066;group=-;lang=en;inst=tr-p066-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what directly depends on ts-inside-payment-service? i'm not asking what ts-inside-payment-service depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=tr-p067-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	what directly depends on ts-seat-service? i'm not asking what ts-seat-service depends on	cap=direction-scope;item=p067;group=-;lang=en;inst=tr-p067-2
+parallel	dependents-of	UP	failure/change; service is the object; one-hop; negated chain	UP	failure/change; parse: object; one-hop; negated chain	before we take ts-seat-service offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=tr-p068-1
+parallel	dependents-of	UP	failure/change; service is the object; one-hop; negated chain	UP	failure/change; parse: object; one-hop; negated chain	before we take ts-inside-payment-service offline we need to ping the teams that call it directly, which services? indirect ones can wait	cap=direction-scope;item=p068;group=-;lang=en;inst=tr-p068-2
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl to; one-hop	we're migrating the ts-notification-service database, which services connect to it directly?	cap=direction-scope;item=p069;group=-;lang=en;inst=tr-p069-1
+parallel	dependents-of	UP	service is the object; one-hop	UP	parse: obl to; one-hop	we're migrating the ts-price-service database, which services connect to it directly?	cap=direction-scope;item=p069;group=-;lang=en;inst=tr-p069-2
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	who are the callers right above ts-user-service? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=tr-p070-1
+parallel	dependents-of	UP	up word; one-hop; negated chain	UP	up word; one-hop; negated chain	who are the callers right above ts-cancel-service? nothing further up	cap=direction-scope;item=p070;group=-;lang=en;inst=tr-p070-2
+parallel	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before bringing ts-gateway-service up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=tr-p071-1
+parallel	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before bringing ts-config-service up on its own, what needs to be running first? dependencies of dependencies count	cap=direction-scope;item=p071;group=-;lang=en;inst=tr-p071-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	ts-route-service won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=tr-p072-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	ts-inside-payment-service won't start. which services does it depend on all the way down? i want to check each one is alive	cap=direction-scope;item=p072;group=-;lang=en;inst=tr-p072-2
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	the whole chain of what ts-gateway-service calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=tr-p073-1
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	the whole chain of what ts-user-service calls, not the ones calling it	cap=direction-scope;item=p073;group=-;lang=en;inst=tr-p073-2
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	spinning up ts-inside-payment-service alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=tr-p074-1
+parallel	startup-needs	DOWN	service is the subject; chain	DOWN	parse: subject; chain	spinning up ts-user-service alone in a test env, need to bring along everything it needs directly and indirectly, which services	cap=direction-scope;item=p074;group=-;lang=en;inst=tr-p074-2
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	parse: subject; parse: obl on; chain; direction cues disagree	expand what ts-inside-payment-service depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=tr-p075-1
+parallel	startup-needs	DOWN	service is the subject; chain	UNKNOWN	parse: subject; parse: obl on; chain; direction cues disagree	expand what ts-config-service depends on recursively and list it all, not what depends on it	cap=direction-scope;item=p075;group=-;lang=en;inst=tr-p075-2
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	if ts-user-service goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=tr-p076-1
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	if ts-order-service goes down, which services get hit, including indirectly?	cap=direction-scope;item=p076;group=-;lang=en;inst=tr-p076-2
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	who's affected if ts-order-service changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=tr-p077-1
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	who's affected if ts-food-service changes its API? trace back all the way, not the stuff it calls	cap=direction-scope;item=p077;group=-;lang=en;inst=tr-p077-2
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	migrating the ts-price-service database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=tr-p078-1
+parallel	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	migrating the ts-route-service database, list every service that relies on it directly or indirectly	cap=direction-scope;item=p078;group=-;lang=en;inst=tr-p078-2
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	ts-notification-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=tr-p079-1
+parallel	impact-of	UP	failure/change; chain	UP	failure/change; chain	ts-seat-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?	cap=direction-scope;item=p079;group=-;lang=en;inst=tr-p079-2
+parallel	impact-of	UP	failure/change; service is the object; chain	UP	failure/change; parse: obl on; chain	planning maintenance on ts-config-service: what's every service in the chain that depends on it?	cap=direction-scope;item=p080;group=-;lang=en;inst=tr-p080-1
+parallel	impact-of	UP	failure/change; service is the object; chain	UP	failure/change; parse: obl on; chain	planning maintenance on ts-travel-service: what's every service in the chain that depends on it?	cap=direction-scope;item=p080;group=-;lang=en;inst=tr-p080-2
+direction	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who is contacts calling?	cap=direction;test=DIR;group=ba-d009-1;tpl=f017;lang=en
+direction	dependents-of	UP	service is the object	UP	parse: object	who is calling contacts?	cap=direction;test=DIR;group=ba-d009-1;tpl=f018;lang=en
+direction	dependents-of	UP	up word; one-hop	UP	up word; one-hop	list the direct callers of ledger-db	cap=direction;test=DIR;group=ba-d010-1;tpl=f019;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list the direct callees of ledger-db	cap=direction;test=DIR;group=ba-d010-1;tpl=f020;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does balancereader talk to directly	cap=direction;test=DIR;group=ba-d011-1;tpl=f021;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl to; one-hop	what talks to balancereader directly	cap=direction;test=DIR;group=ba-d011-1;tpl=f022;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does contacts talk to directly	cap=direction;test=DIR;group=ba-d011-2;tpl=f021;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl to; one-hop	what talks to contacts directly	cap=direction;test=DIR;group=ba-d011-2;tpl=f022;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	show userservice's outbound dependencies, one hop only	cap=direction;test=DIR;group=ba-d012-1;tpl=f023;lang=en
+direction	dependents-of	UNKNOWN	up word; down word; one-hop; direction cues disagree	UNKNOWN	up word; down word; one-hop; direction cues disagree	show userservice's inbound dependencies, one hop only	cap=direction;test=DIR;group=ba-d012-1;tpl=f024;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	show accounts-db's outbound dependencies, one hop only	cap=direction;test=DIR;group=ba-d012-2;tpl=f023;lang=en
+direction	dependents-of	UNKNOWN	up word; down word; one-hop; direction cues disagree	UNKNOWN	up word; down word; one-hop; direction cues disagree	show accounts-db's inbound dependencies, one hop only	cap=direction;test=DIR;group=ba-d012-2;tpl=f024;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	which services does transactionhistory rely on directly	cap=direction;test=DIR;group=ba-d013-1;tpl=f025;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	which services rely on transactionhistory directly	cap=direction;test=DIR;group=ba-d013-1;tpl=f026;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls ledger-db directly?	cap=scope;test=DIR;group=ba-d023-1;tpl=f045;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: object; chain	who calls ledger-db, directly or indirectly?	cap=scope;test=DIR;group=ba-d023-1;tpl=f046;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls balancereader directly?	cap=scope;test=DIR;group=ba-d023-2;tpl=f045;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: object; chain	who calls balancereader, directly or indirectly?	cap=scope;test=DIR;group=ba-d023-2;tpl=f046;lang=en
+direction	dependents-of	UP	failure/change; service is the object; one-hop; one-hop	UP	failure/change; parse: object; one-hop; one-hop	if I change balancereader's API, which services call it directly, first hop only	cap=scope;test=DIR;group=ba-d024-1;tpl=f047;lang=en
+direction	impact-of	UP	failure/change; not-only	UP	failure/change; not-only	if I change balancereader's API, which services get hit, not just the direct ones	cap=scope;test=DIR;group=ba-d024-1;tpl=f048;lang=en
+direction	dependents-of	UP	failure/change; service is the object; one-hop; one-hop	UP	failure/change; parse: object; one-hop; one-hop	if I change frontend's API, which services call it directly, first hop only	cap=scope;test=DIR;group=ba-d024-2;tpl=f047;lang=en
+direction	impact-of	UP	failure/change; not-only	UP	failure/change; not-only	if I change frontend's API, which services get hit, not just the direct ones	cap=scope;test=DIR;group=ba-d024-2;tpl=f048;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who depends on transactionhistory one level up	cap=scope;test=DIR;group=ba-d025-1;tpl=f049;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	who depends on transactionhistory all the way up the chain	cap=scope;test=DIR;group=ba-d025-1;tpl=f050;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who depends on userservice one level up	cap=scope;test=DIR;group=ba-d025-2;tpl=f049;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	who depends on userservice all the way up the chain	cap=scope;test=DIR;group=ba-d025-2;tpl=f050;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does ledger-db call directly?	cap=scope;test=DIR;group=ba-d032-1;tpl=f063;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	what does ledger-db end up calling, directly or through other services?	cap=scope;test=DIR;group=ba-d032-1;tpl=f064;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does accounts-db call directly?	cap=scope;test=DIR;group=ba-d032-2;tpl=f063;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	what does accounts-db end up calling, directly or through other services?	cap=scope;test=DIR;group=ba-d032-2;tpl=f064;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list accounts-db's immediate dependencies	cap=scope;test=DIR;group=ba-d033-1;tpl=f065;lang=en
+direction	startup-needs	DOWN	its dependencies; chain	DOWN	its dependencies; chain	list accounts-db's full dependency tree	cap=scope;test=DIR;group=ba-d033-1;tpl=f066;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list ledgerwriter's immediate dependencies	cap=scope;test=DIR;group=ba-d033-2;tpl=f065;lang=en
+direction	startup-needs	DOWN	its dependencies; chain	DOWN	its dependencies; chain	list ledgerwriter's full dependency tree	cap=scope;test=DIR;group=ba-d033-2;tpl=f066;lang=en
+direction	dependencies-of	DOWN	start-up; one-hop	DOWN	start-up; one-hop	which services must be up for balancereader to work, just its own direct ones	cap=scope;test=DIR;group=ba-d034-1;tpl=f067;lang=en
+direction	startup-needs	DOWN	start-up	DOWN	start-up	which services must be up for balancereader to work, including what those services need	cap=scope;test=DIR;group=ba-d034-1;tpl=f068;lang=en
+direction	dependencies-of	DOWN	start-up; one-hop	DOWN	start-up; one-hop	which services must be up for contacts to work, just its own direct ones	cap=scope;test=DIR;group=ba-d034-2;tpl=f067;lang=en
+direction	startup-needs	DOWN	start-up	DOWN	start-up	which services must be up for contacts to work, including what those services need	cap=scope;test=DIR;group=ba-d034-2;tpl=f068;lang=en
+direction	dependencies-of	UNKNOWN	negated chain	UNKNOWN	negated chain	skip the indirect ones: what does frontend hit directly, not who hits it	cap=direction-scope;test=MFT;group=-;tpl=f075;lang=en
+direction	dependencies-of	DOWN	negated chain; service is the subject	DOWN	negated chain; parse: subject	not the full tree and not the callers, just the services userservice itself depends on	cap=direction-scope;test=MFT;group=-;tpl=f078;lang=en
+direction	dependencies-of	DOWN	negated chain; service is the subject	DOWN	negated chain; parse: subject	not the full tree and not the callers, just the services balancereader itself depends on	cap=direction-scope;test=MFT;group=-;tpl=f078;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who's directly hitting transactionhistory? I don't need what transactionhistory calls	cap=direction-scope;test=MFT;group=-;tpl=f081;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who's directly hitting accounts-db? I don't need what accounts-db calls	cap=direction-scope;test=MFT;group=-;tpl=f081;lang=en
+direction	impact-of	UP	failure/change; failure/change; not-only; up word; chain	UP	failure/change; failure/change; not-only; up word; chain	if transactionhistory goes down, who breaks? not just the direct callers, everyone up the chain	cap=direction-scope;test=MFT;group=-;tpl=f087;lang=en
+direction	impact-of	UP	failure/change; failure/change; not-only; up word; chain	UP	failure/change; failure/change; not-only; up word; chain	if ledgerwriter goes down, who breaks? not just the direct callers, everyone up the chain	cap=direction-scope;test=MFT;group=-;tpl=f087;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	everything that transitively depends on ledger-db (not what ledger-db depends on)	cap=direction-scope;test=MFT;group=-;tpl=f088;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	everything that transitively depends on balancereader (not what balancereader depends on)	cap=direction-scope;test=MFT;group=-;tpl=f088;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	give me everything ledgerwriter needs, recursively, not the services that need ledgerwriter	cap=direction-scope;test=MFT;group=-;tpl=f093;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	give me everything transactionhistory needs, recursively, not the services that need transactionhistory	cap=direction-scope;test=MFT;group=-;tpl=f093;lang=en
+direction	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before booting userservice, what has to be up? include dependencies of dependencies	cap=direction-scope;test=MFT;group=-;tpl=f094;lang=en
+direction	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before booting transactionhistory, what has to be up? include dependencies of dependencies	cap=direction-scope;test=MFT;group=-;tpl=f094;lang=en
+direction	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who is ts-config-service calling?	cap=direction;test=DIR;group=tr-d009-1;tpl=f017;lang=en
+direction	dependents-of	UP	service is the object	UP	parse: object	who is calling ts-config-service?	cap=direction;test=DIR;group=tr-d009-1;tpl=f018;lang=en
+direction	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who is ts-food-service calling?	cap=direction;test=DIR;group=tr-d009-2;tpl=f017;lang=en
+direction	dependents-of	UP	service is the object	UP	parse: object	who is calling ts-food-service?	cap=direction;test=DIR;group=tr-d009-2;tpl=f018;lang=en
+direction	dependents-of	UP	up word; one-hop	UP	up word; one-hop	list the direct callers of ts-food-service	cap=direction;test=DIR;group=tr-d010-1;tpl=f019;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list the direct callees of ts-food-service	cap=direction;test=DIR;group=tr-d010-1;tpl=f020;lang=en
+direction	dependents-of	UP	up word; one-hop	UP	up word; one-hop	list the direct callers of ts-auth-service	cap=direction;test=DIR;group=tr-d010-2;tpl=f019;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list the direct callees of ts-auth-service	cap=direction;test=DIR;group=tr-d010-2;tpl=f020;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does ts-order-service talk to directly	cap=direction;test=DIR;group=tr-d011-1;tpl=f021;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl to; one-hop	what talks to ts-order-service directly	cap=direction;test=DIR;group=tr-d011-1;tpl=f022;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does ts-gateway-service talk to directly	cap=direction;test=DIR;group=tr-d011-2;tpl=f021;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl to; one-hop	what talks to ts-gateway-service directly	cap=direction;test=DIR;group=tr-d011-2;tpl=f022;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	show ts-ui-dashboard's outbound dependencies, one hop only	cap=direction;test=DIR;group=tr-d012-1;tpl=f023;lang=en
+direction	dependents-of	UNKNOWN	up word; down word; one-hop; direction cues disagree	UNKNOWN	up word; down word; one-hop; direction cues disagree	show ts-ui-dashboard's inbound dependencies, one hop only	cap=direction;test=DIR;group=tr-d012-1;tpl=f024;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	show ts-auth-service's outbound dependencies, one hop only	cap=direction;test=DIR;group=tr-d012-2;tpl=f023;lang=en
+direction	dependents-of	UNKNOWN	up word; down word; one-hop; direction cues disagree	UNKNOWN	up word; down word; one-hop; direction cues disagree	show ts-auth-service's inbound dependencies, one hop only	cap=direction;test=DIR;group=tr-d012-2;tpl=f024;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	which services does ts-basic-service rely on directly	cap=direction;test=DIR;group=tr-d013-1;tpl=f025;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	which services rely on ts-basic-service directly	cap=direction;test=DIR;group=tr-d013-1;tpl=f026;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	which services does ts-user-service rely on directly	cap=direction;test=DIR;group=tr-d013-2;tpl=f025;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	which services rely on ts-user-service directly	cap=direction;test=DIR;group=tr-d013-2;tpl=f026;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls ts-gateway-service directly?	cap=scope;test=DIR;group=tr-d023-1;tpl=f045;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: object; chain	who calls ts-gateway-service, directly or indirectly?	cap=scope;test=DIR;group=tr-d023-1;tpl=f046;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls ts-seat-service directly?	cap=scope;test=DIR;group=tr-d023-2;tpl=f045;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: object; chain	who calls ts-seat-service, directly or indirectly?	cap=scope;test=DIR;group=tr-d023-2;tpl=f046;lang=en
+direction	dependents-of	UP	failure/change; service is the object; one-hop; one-hop	UP	failure/change; parse: object; one-hop; one-hop	if I change ts-seat-service's API, which services call it directly, first hop only	cap=scope;test=DIR;group=tr-d024-1;tpl=f047;lang=en
+direction	impact-of	UP	failure/change; not-only	UP	failure/change; not-only	if I change ts-seat-service's API, which services get hit, not just the direct ones	cap=scope;test=DIR;group=tr-d024-1;tpl=f048;lang=en
+direction	dependents-of	UP	failure/change; service is the object; one-hop; one-hop	UP	failure/change; parse: object; one-hop; one-hop	if I change ts-notification-service's API, which services call it directly, first hop only	cap=scope;test=DIR;group=tr-d024-2;tpl=f047;lang=en
+direction	impact-of	UP	failure/change; not-only	UP	failure/change; not-only	if I change ts-notification-service's API, which services get hit, not just the direct ones	cap=scope;test=DIR;group=tr-d024-2;tpl=f048;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who depends on ts-travel-service one level up	cap=scope;test=DIR;group=tr-d025-1;tpl=f049;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	who depends on ts-travel-service all the way up the chain	cap=scope;test=DIR;group=tr-d025-1;tpl=f050;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who depends on ts-user-service one level up	cap=scope;test=DIR;group=tr-d025-2;tpl=f049;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	who depends on ts-user-service all the way up the chain	cap=scope;test=DIR;group=tr-d025-2;tpl=f050;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does ts-travel-service call directly?	cap=scope;test=DIR;group=tr-d032-1;tpl=f063;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	what does ts-travel-service end up calling, directly or through other services?	cap=scope;test=DIR;group=tr-d032-1;tpl=f064;lang=en
+direction	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does ts-config-service call directly?	cap=scope;test=DIR;group=tr-d032-2;tpl=f063;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	what does ts-config-service end up calling, directly or through other services?	cap=scope;test=DIR;group=tr-d032-2;tpl=f064;lang=en
+direction	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list ts-gateway-service's immediate dependencies	cap=scope;test=DIR;group=tr-d033-1;tpl=f065;lang=en
+direction	startup-needs	DOWN	its dependencies; chain	DOWN	its dependencies; chain	list ts-gateway-service's full dependency tree	cap=scope;test=DIR;group=tr-d033-1;tpl=f066;lang=en
+direction	dependencies-of	DOWN	start-up; one-hop	DOWN	start-up; one-hop	which services must be up for ts-user-service to work, just its own direct ones	cap=scope;test=DIR;group=tr-d034-1;tpl=f067;lang=en
+direction	startup-needs	DOWN	start-up	DOWN	start-up	which services must be up for ts-user-service to work, including what those services need	cap=scope;test=DIR;group=tr-d034-1;tpl=f068;lang=en
+direction	dependencies-of	DOWN	start-up; one-hop	DOWN	start-up; one-hop	which services must be up for ts-inside-payment-service to work, just its own direct ones	cap=scope;test=DIR;group=tr-d034-2;tpl=f067;lang=en
+direction	startup-needs	DOWN	start-up	DOWN	start-up	which services must be up for ts-inside-payment-service to work, including what those services need	cap=scope;test=DIR;group=tr-d034-2;tpl=f068;lang=en
+direction	dependencies-of	UNKNOWN	negated chain	UNKNOWN	negated chain	skip the indirect ones: what does ts-price-service hit directly, not who hits it	cap=direction-scope;test=MFT;group=-;tpl=f075;lang=en
+direction	dependencies-of	UNKNOWN	negated chain	UNKNOWN	negated chain	skip the indirect ones: what does ts-preserve-service hit directly, not who hits it	cap=direction-scope;test=MFT;group=-;tpl=f075;lang=en
+direction	dependencies-of	DOWN	negated chain; service is the subject	DOWN	negated chain; parse: subject	not the full tree and not the callers, just the services ts-seat-service itself depends on	cap=direction-scope;test=MFT;group=-;tpl=f078;lang=en
+direction	dependencies-of	DOWN	negated chain; service is the subject	DOWN	negated chain; parse: subject	not the full tree and not the callers, just the services ts-gateway-service itself depends on	cap=direction-scope;test=MFT;group=-;tpl=f078;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who's directly hitting ts-order-service? I don't need what ts-order-service calls	cap=direction-scope;test=MFT;group=-;tpl=f081;lang=en
+direction	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who's directly hitting ts-cancel-service? I don't need what ts-cancel-service calls	cap=direction-scope;test=MFT;group=-;tpl=f081;lang=en
+direction	impact-of	UP	failure/change; failure/change; not-only; up word; chain	UP	failure/change; failure/change; not-only; up word; chain	if ts-route-service goes down, who breaks? not just the direct callers, everyone up the chain	cap=direction-scope;test=MFT;group=-;tpl=f087;lang=en
+direction	impact-of	UP	failure/change; failure/change; not-only; up word; chain	UP	failure/change; failure/change; not-only; up word; chain	if ts-station-service goes down, who breaks? not just the direct callers, everyone up the chain	cap=direction-scope;test=MFT;group=-;tpl=f087;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	everything that transitively depends on ts-notification-service (not what ts-notification-service depends on)	cap=direction-scope;test=MFT;group=-;tpl=f088;lang=en
+direction	impact-of	UP	service is the object; chain	UP	parse: obl on; chain	everything that transitively depends on ts-station-service (not what ts-station-service depends on)	cap=direction-scope;test=MFT;group=-;tpl=f088;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	give me everything ts-config-service needs, recursively, not the services that need ts-config-service	cap=direction-scope;test=MFT;group=-;tpl=f093;lang=en
+direction	startup-needs	DOWN	service is the subject; chain	UNKNOWN	chain	give me everything ts-travel-service needs, recursively, not the services that need ts-travel-service	cap=direction-scope;test=MFT;group=-;tpl=f093;lang=en
+direction	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before booting ts-station-service, what has to be up? include dependencies of dependencies	cap=direction-scope;test=MFT;group=-;tpl=f094;lang=en
+direction	startup-needs	DOWN	start-up; down word; chain	DOWN	start-up; down word; chain	before booting ts-route-service, what has to be up? include dependencies of dependencies	cap=direction-scope;test=MFT;group=-;tpl=f094;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who does frontend call, not who calls frontend	cap=exclusion;test=DIR;group=ba-g011-1;tpl=t021;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who calls frontend, not who frontend calls	cap=exclusion;test=DIR;group=ba-g011-1;tpl=t022;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who does accounts-db call, not who calls accounts-db	cap=exclusion;test=DIR;group=ba-g011-2;tpl=t021;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who calls accounts-db, not who accounts-db calls	cap=exclusion;test=DIR;group=ba-g011-2;tpl=t022;lang=en
+capability	dependents-of	UP	service is the object; up word; one-hop; negated chain	UP	parse: obl on; up word; one-hop; negated chain	who depends on balancereader, direct callers only, skip the indirect chain	cap=exclusion;test=DIR;group=ba-g012-1;tpl=t023;lang=en
+capability	impact-of	UP	service is the object; chain; not-only; up word	UP	parse: obl on; chain; not-only; up word	who depends on balancereader across the whole chain, not just the direct callers	cap=exclusion;test=DIR;group=ba-g012-1;tpl=t024;lang=en
+capability	dependents-of	UP	service is the object; up word; one-hop; negated chain	UP	parse: obl on; up word; one-hop; negated chain	who depends on transactionhistory, direct callers only, skip the indirect chain	cap=exclusion;test=DIR;group=ba-g012-2;tpl=t023;lang=en
+capability	impact-of	UP	service is the object; chain; not-only; up word	UP	parse: obl on; chain; not-only; up word	who depends on transactionhistory across the whole chain, not just the direct callers	cap=exclusion;test=DIR;group=ba-g012-2;tpl=t024;lang=en
+capability	impact-of	UP	failure/change; chain; negated one-hop	UP	failure/change; chain; negated one-hop	if transactionhistory goes down what breaks all the way through, don't stop at the direct callers	cap=exclusion;test=MFT;group=-;tpl=t030;lang=en
+capability	impact-of	UP	failure/change; chain; negated one-hop	UP	failure/change; chain; negated one-hop	if balancereader goes down what breaks all the way through, don't stop at the direct callers	cap=exclusion;test=MFT;group=-;tpl=t030;lang=en
+capability	startup-needs	DOWN	start-up; not-only; down word	DOWN	start-up; not-only; down word	everything that has to be up before contacts starts, not only its direct deps	cap=exclusion;test=MFT;group=-;tpl=t032;lang=en
+capability	startup-needs	DOWN	start-up; not-only; down word	DOWN	start-up; not-only; down word	everything that has to be up before userservice starts, not only its direct deps	cap=exclusion;test=MFT;group=-;tpl=t032;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does ledger-db call inside the cluster, apart from external hosts	cap=exclusion;test=MFT;group=-;tpl=t034;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does ledgerwriter call inside the cluster, apart from external hosts	cap=exclusion;test=MFT;group=-;tpl=t034;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who is contacts calling	cap=direction;test=DIR;group=ba-g016-1;tpl=t047;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who is calling contacts	cap=direction;test=DIR;group=ba-g016-1;tpl=t048;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who is transactionhistory calling	cap=direction;test=DIR;group=ba-g016-2;tpl=t047;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who is calling transactionhistory	cap=direction;test=DIR;group=ba-g016-2;tpl=t048;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does contacts reach out to	cap=direction;test=DIR;group=ba-g017-1;tpl=t049;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: obl to	what reaches out to contacts	cap=direction;test=DIR;group=ba-g017-1;tpl=t050;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does ledgerwriter reach out to	cap=direction;test=DIR;group=ba-g017-2;tpl=t049;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: obl to	what reaches out to ledgerwriter	cap=direction;test=DIR;group=ba-g017-2;tpl=t050;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: passive subject	which svcs is balancereader being called by	cap=direction;test=MFT;group=-;tpl=t056;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: passive subject	which svcs is userservice being called by	cap=direction;test=MFT;group=-;tpl=t056;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	UNKNOWN	one-hop	userservice talks to which services directly	cap=direction;test=MFT;group=-;tpl=t059;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	UNKNOWN	one-hop	contacts talks to which services directly	cap=direction;test=MFT;group=-;tpl=t059;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who directly depends on contacts	cap=transitivity;test=DIR;group=ba-g021-1;tpl=t063;lang=en
+capability	impact-of	UP	service is the object; chain; chain	UP	parse: obl on; chain; chain	who transitively depends on contacts, all the way up	cap=transitivity;test=DIR;group=ba-g021-1;tpl=t064;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who directly depends on accounts-db	cap=transitivity;test=DIR;group=ba-g021-2;tpl=t063;lang=en
+capability	impact-of	UP	service is the object; chain; chain	UP	parse: obl on; chain; chain	who transitively depends on accounts-db, all the way up	cap=transitivity;test=DIR;group=ba-g021-2;tpl=t064;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does balancereader call directly	cap=transitivity;test=DIR;group=ba-g023-1;tpl=t067;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain; chain	DOWN	start-up; parse: subject; chain; chain	what does balancereader need running first, transitively, all the way down	cap=transitivity;test=DIR;group=ba-g023-1;tpl=t068;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does userservice call directly	cap=transitivity;test=DIR;group=ba-g023-2;tpl=t067;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain; chain	DOWN	start-up; parse: subject; chain; chain	what does userservice need running first, transitively, all the way down	cap=transitivity;test=DIR;group=ba-g023-2;tpl=t068;lang=en
+capability	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list frontend's one-hop deps	cap=transitivity;test=DIR;group=ba-g025-1;tpl=t071;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain	DOWN	start-up; chain	list every dep frontend needs before it can boot, indirect ones too	cap=transitivity;test=DIR;group=ba-g025-1;tpl=t072;lang=en
+capability	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list ledgerwriter's one-hop deps	cap=transitivity;test=DIR;group=ba-g025-2;tpl=t071;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain	DOWN	start-up; chain	list every dep ledgerwriter needs before it can boot, indirect ones too	cap=transitivity;test=DIR;group=ba-g025-2;tpl=t072;lang=en
+capability	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	if i change userservice, which services call it directly	cap=transitivity;test=DIR;group=ba-g028-1;tpl=t077;lang=en
+capability	impact-of	UP	failure/change; up word; failure/change; chain	UP	failure/change; up word; failure/change; chain	if i change userservice, what's the full blast radius including indirect callers	cap=transitivity;test=DIR;group=ba-g028-1;tpl=t078;lang=en
+capability	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	if i change userservice, which services call it directly	cap=transitivity;test=DIR;group=ba-g028-2;tpl=t077;lang=en
+capability	impact-of	UP	failure/change; up word; failure/change; chain	UP	failure/change; up word; failure/change; chain	if i change userservice, what's the full blast radius including indirect callers	cap=transitivity;test=DIR;group=ba-g028-2;tpl=t078;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls userservice directly	cap=typo;test=INV;group=ba-g030-1;tpl=t081;lang=en
+capability	dependents-of	UNKNOWN		UNKNOWN		who calls usesrervice directly	cap=typo;test=INV;group=ba-g030-1;tpl=t082;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls ledger-db directly	cap=typo;test=INV;group=ba-g030-2;tpl=t081;lang=en
+capability	dependents-of	UNKNOWN		UNKNOWN		who calls ldger-db directly	cap=typo;test=INV;group=ba-g030-2;tpl=t082;lang=en
+capability	startup-needs	DOWN	start-up	DOWN	start-up	what needs to be running before frontend can start	cap=typo;test=INV;group=ba-g032-1;tpl=t085;lang=en
+capability	startup-needs	UNKNOWN		UNKNOWN		what needs to be running before frnotend can start	cap=typo;test=INV;group=ba-g032-1;tpl=t086;lang=en
+capability	startup-needs	DOWN	start-up	DOWN	start-up	what needs to be running before transactionhistory can start	cap=typo;test=INV;group=ba-g032-2;tpl=t085;lang=en
+capability	startup-needs	UNKNOWN		UNKNOWN		what needs to be running before transactionistory can start	cap=typo;test=INV;group=ba-g032-2;tpl=t086;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependencies of contacts	cap=typo;test=INV;group=ba-g034-1;tpl=t089;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependancies of contacts	cap=typo;test=INV;group=ba-g034-1;tpl=t090;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependencies of ledger-db	cap=typo;test=INV;group=ba-g034-2;tpl=t089;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependancies of ledger-db	cap=typo;test=INV;group=ba-g034-2;tpl=t090;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	which services does contacts call directly	cap=language;test=INV;group=ba-g047-1;tpl=t134;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	which services does ledgerwriter call directly	cap=language;test=INV;group=ba-g047-2;tpl=t134;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	which services call accounts-db	cap=language;test=INV;group=ba-g048-1;tpl=t137;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	which services call balancereader	cap=language;test=INV;group=ba-g048-2;tpl=t137;lang=en
+capability	impact-of	UP	failure/change; failure/change	UP	failure/change; failure/change	if accounts-db fails, which services are affected	cap=language;test=INV;group=ba-g049-1;tpl=t140;lang=en
+capability	impact-of	UP	failure/change; failure/change	UP	failure/change; failure/change	if accounts-db fails, which services are affected	cap=language;test=INV;group=ba-g049-2;tpl=t140;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who does ts-inside-payment-service call, not who calls ts-inside-payment-service	cap=exclusion;test=DIR;group=tr-g011-1;tpl=t021;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who calls ts-inside-payment-service, not who ts-inside-payment-service calls	cap=exclusion;test=DIR;group=tr-g011-1;tpl=t022;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who does ts-order-service call, not who calls ts-order-service	cap=exclusion;test=DIR;group=tr-g011-2;tpl=t021;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who calls ts-order-service, not who ts-order-service calls	cap=exclusion;test=DIR;group=tr-g011-2;tpl=t022;lang=en
+capability	dependents-of	UP	service is the object; up word; one-hop; negated chain	UP	parse: obl on; up word; one-hop; negated chain	who depends on ts-preserve-service, direct callers only, skip the indirect chain	cap=exclusion;test=DIR;group=tr-g012-1;tpl=t023;lang=en
+capability	impact-of	UP	service is the object; chain; not-only; up word	UP	parse: obl on; chain; not-only; up word	who depends on ts-preserve-service across the whole chain, not just the direct callers	cap=exclusion;test=DIR;group=tr-g012-1;tpl=t024;lang=en
+capability	dependents-of	UP	service is the object; up word; one-hop; negated chain	UP	parse: obl on; up word; one-hop; negated chain	who depends on ts-notification-service, direct callers only, skip the indirect chain	cap=exclusion;test=DIR;group=tr-g012-2;tpl=t023;lang=en
+capability	impact-of	UP	service is the object; chain; not-only; up word	UP	parse: obl on; chain; not-only; up word	who depends on ts-notification-service across the whole chain, not just the direct callers	cap=exclusion;test=DIR;group=tr-g012-2;tpl=t024;lang=en
+capability	impact-of	UP	failure/change; chain; negated one-hop	UP	failure/change; chain; negated one-hop	if ts-gateway-service goes down what breaks all the way through, don't stop at the direct callers	cap=exclusion;test=MFT;group=-;tpl=t030;lang=en
+capability	impact-of	UP	failure/change; chain; negated one-hop	UP	failure/change; chain; negated one-hop	if ts-price-service goes down what breaks all the way through, don't stop at the direct callers	cap=exclusion;test=MFT;group=-;tpl=t030;lang=en
+capability	startup-needs	DOWN	start-up; not-only; down word	DOWN	start-up; not-only; down word	everything that has to be up before ts-notification-service starts, not only its direct deps	cap=exclusion;test=MFT;group=-;tpl=t032;lang=en
+capability	startup-needs	DOWN	start-up; not-only; down word	DOWN	start-up; not-only; down word	everything that has to be up before ts-user-service starts, not only its direct deps	cap=exclusion;test=MFT;group=-;tpl=t032;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does ts-inside-payment-service call inside the cluster, apart from external hosts	cap=exclusion;test=MFT;group=-;tpl=t034;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does ts-auth-service call inside the cluster, apart from external hosts	cap=exclusion;test=MFT;group=-;tpl=t034;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who is ts-ui-dashboard calling	cap=direction;test=DIR;group=tr-g016-1;tpl=t047;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who is calling ts-ui-dashboard	cap=direction;test=DIR;group=tr-g016-1;tpl=t048;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	who is ts-payment-service calling	cap=direction;test=DIR;group=tr-g016-2;tpl=t047;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	who is calling ts-payment-service	cap=direction;test=DIR;group=tr-g016-2;tpl=t048;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does ts-gateway-service reach out to	cap=direction;test=DIR;group=tr-g017-1;tpl=t049;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: obl to	what reaches out to ts-gateway-service	cap=direction;test=DIR;group=tr-g017-1;tpl=t050;lang=en
+capability	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	what does ts-order-service reach out to	cap=direction;test=DIR;group=tr-g017-2;tpl=t049;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: obl to	what reaches out to ts-order-service	cap=direction;test=DIR;group=tr-g017-2;tpl=t050;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: passive subject	which svcs is ts-inside-payment-service being called by	cap=direction;test=MFT;group=-;tpl=t056;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: passive subject	which svcs is ts-order-service being called by	cap=direction;test=MFT;group=-;tpl=t056;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	UNKNOWN	one-hop	ts-basic-service talks to which services directly	cap=direction;test=MFT;group=-;tpl=t059;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	UNKNOWN	one-hop	ts-notification-service talks to which services directly	cap=direction;test=MFT;group=-;tpl=t059;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who directly depends on ts-cancel-service	cap=transitivity;test=DIR;group=tr-g021-1;tpl=t063;lang=en
+capability	impact-of	UP	service is the object; chain; chain	UP	parse: obl on; chain; chain	who transitively depends on ts-cancel-service, all the way up	cap=transitivity;test=DIR;group=tr-g021-1;tpl=t064;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: obl on; one-hop	who directly depends on ts-inside-payment-service	cap=transitivity;test=DIR;group=tr-g021-2;tpl=t063;lang=en
+capability	impact-of	UP	service is the object; chain; chain	UP	parse: obl on; chain; chain	who transitively depends on ts-inside-payment-service, all the way up	cap=transitivity;test=DIR;group=tr-g021-2;tpl=t064;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does ts-route-service call directly	cap=transitivity;test=DIR;group=tr-g023-1;tpl=t067;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain; chain	DOWN	start-up; parse: subject; chain; chain	what does ts-route-service need running first, transitively, all the way down	cap=transitivity;test=DIR;group=tr-g023-1;tpl=t068;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	what does ts-travel-service call directly	cap=transitivity;test=DIR;group=tr-g023-2;tpl=t067;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain; chain	DOWN	start-up; parse: subject; chain; chain	what does ts-travel-service need running first, transitively, all the way down	cap=transitivity;test=DIR;group=tr-g023-2;tpl=t068;lang=en
+capability	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list ts-price-service's one-hop deps	cap=transitivity;test=DIR;group=tr-g025-1;tpl=t071;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain	DOWN	start-up; chain	list every dep ts-price-service needs before it can boot, indirect ones too	cap=transitivity;test=DIR;group=tr-g025-1;tpl=t072;lang=en
+capability	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list ts-config-service's one-hop deps	cap=transitivity;test=DIR;group=tr-g025-2;tpl=t071;lang=en
+capability	startup-needs	DOWN	start-up; service is the subject; chain	DOWN	start-up; chain	list every dep ts-config-service needs before it can boot, indirect ones too	cap=transitivity;test=DIR;group=tr-g025-2;tpl=t072;lang=en
+capability	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	if i change ts-food-service, which services call it directly	cap=transitivity;test=DIR;group=tr-g028-1;tpl=t077;lang=en
+capability	impact-of	UP	failure/change; up word; failure/change; chain	UP	failure/change; up word; failure/change; chain	if i change ts-food-service, what's the full blast radius including indirect callers	cap=transitivity;test=DIR;group=tr-g028-1;tpl=t078;lang=en
+capability	dependents-of	UP	failure/change; service is the object; one-hop	UP	failure/change; parse: object; one-hop	if i change ts-config-service, which services call it directly	cap=transitivity;test=DIR;group=tr-g028-2;tpl=t077;lang=en
+capability	impact-of	UP	failure/change; up word; failure/change; chain	UP	failure/change; up word; failure/change; chain	if i change ts-config-service, what's the full blast radius including indirect callers	cap=transitivity;test=DIR;group=tr-g028-2;tpl=t078;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls ts-station-service directly	cap=typo;test=INV;group=tr-g030-1;tpl=t081;lang=en
+capability	dependents-of	UNKNOWN	one-hop	UP	parse: object; one-hop	who calls ts-station-serivce directly	cap=typo;test=INV;group=tr-g030-1;tpl=t082;lang=en
+capability	dependents-of	UP	service is the object; one-hop	UP	parse: object; one-hop	who calls ts-preserve-service directly	cap=typo;test=INV;group=tr-g030-2;tpl=t081;lang=en
+capability	dependents-of	UNKNOWN		UNKNOWN		who calls ts-preseve-service directly	cap=typo;test=INV;group=tr-g030-2;tpl=t082;lang=en
+capability	startup-needs	DOWN	start-up	DOWN	start-up	what needs to be running before ts-seat-service can start	cap=typo;test=INV;group=tr-g032-1;tpl=t085;lang=en
+capability	startup-needs	UNKNOWN		UNKNOWN		what needs to be running before ts-seat-sevice can start	cap=typo;test=INV;group=tr-g032-1;tpl=t086;lang=en
+capability	startup-needs	DOWN	start-up	DOWN	start-up	what needs to be running before ts-cancel-service can start	cap=typo;test=INV;group=tr-g032-2;tpl=t085;lang=en
+capability	startup-needs	UNKNOWN		UNKNOWN		what needs to be running before ts-cancl-service can start	cap=typo;test=INV;group=tr-g032-2;tpl=t086;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependencies of ts-inside-payment-service	cap=typo;test=INV;group=tr-g034-1;tpl=t089;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependancies of ts-inside-payment-service	cap=typo;test=INV;group=tr-g034-1;tpl=t090;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependencies of ts-inside-payment-service	cap=typo;test=INV;group=tr-g034-2;tpl=t089;lang=en
+capability	dependencies-of	DOWN	down word	DOWN	down word	what are the dependancies of ts-inside-payment-service	cap=typo;test=INV;group=tr-g034-2;tpl=t090;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	which services does ts-basic-service call directly	cap=language;test=INV;group=tr-g047-1;tpl=t134;lang=en
+capability	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	which services does ts-gateway-service call directly	cap=language;test=INV;group=tr-g047-2;tpl=t134;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	which services call ts-user-service	cap=language;test=INV;group=tr-g048-1;tpl=t137;lang=en
+capability	dependents-of	UP	service is the object	UP	parse: object	which services call ts-basic-service	cap=language;test=INV;group=tr-g048-2;tpl=t137;lang=en
+capability	impact-of	UP	failure/change; failure/change	UP	failure/change; failure/change	if ts-auth-service fails, which services are affected	cap=language;test=INV;group=tr-g049-1;tpl=t140;lang=en
+capability	impact-of	UP	failure/change; failure/change	UP	failure/change; failure/change	if ts-ui-dashboard fails, which services are affected	cap=language;test=INV;group=tr-g049-2;tpl=t140;lang=en
+calibration	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	list everything frontend sends requests to	
+calibration	dependencies-of	DOWN	service is the subject	DOWN	parse: subject	which backends does front-end rely on?	front-end is both an id and a role word
+calibration	dependencies-of	DOWN	down word	DOWN	down word	what are the outgoing calls of ts-travel-service?	
+calibration	dependents-of	UP	service is the object	UP	parse: obl into	name the services that send requests into userservice	
+calibration	dependents-of	UP	up word	UP	up word	who are the consumers of the catalogue API?	
+calibration	dependents-of	UP	service is the object	UNKNOWN		which services end up calling ts-order-service?	
+calibration	impact-of	UP	failure/change	UP	failure/change	if ledger-db went offline, which services would feel it?	
+calibration	impact-of	UP	failure/change	UP	failure/change	what is the fallout of a user service outage?	"user" is a sock-shop node id
+calibration	impact-of	UP	failure/change	UP	failure/change	how far does a failure in ts-seat-service propagate?	
+calibration	startup-needs	UNKNOWN		UNKNOWN		before starting transactionhistory, what needs to be healthy?	
+calibration	startup-needs	DOWN	start-up	DOWN	start-up	what does queue-master require to be available at boot?	
+calibration	startup-needs	DOWN	start-up	DOWN	start-up	for ts-rebook-service to come up cleanly, which services must already be up?	
+fresh	dependencies-of	DOWN	service is the subject; one-hop	DOWN	parse: subject; one-hop	Looking at frontend on its own, what does it reach out to directly when handling requests?	
+fresh	dependents-of	UP	failure/change; up word; one-hop	UP	failure/change; up word; one-hop	I'm about to change the contacts API contract, so which services are its direct consumers?	
+fresh	impact-of	UP	failure/change; chain	UP	failure/change; chain	If userservice falls over during the release, what's the full blast radius across the system?	
+fresh	startup-needs	DOWN	start-up	DOWN	start-up	What has to be up and healthy already before balancereader will boot cleanly?	
+fresh	dependencies-of	DOWN	down word; service is the subject; one-hop; negated chain	DOWN	down word; parse: subject; one-hop; negated chain	List the downstream services that ts-travel-plan-service talks to first-hand, not counting anything further down the chain	
+fresh	dependents-of	UP	failure/change; one-hop; up word; one-hop	UP	failure/change; one-hop; up word; one-hop	Whose code breaks immediately if I rename an endpoint on ts-price-service, meaning only its direct upstream clients?	
+fresh	impact-of	UNKNOWN	chain; chain	UNKNOWN	chain; chain	Suppose ts-auth-service is out for an hour, what ends up broken further up the chain, including indirectly?	
+fresh	startup-needs	DOWN	start-up	DOWN	start-up	Which prerequisites need to be running first so that ts-cancel-service can come up without crash-looping?	
+hard	dependencies-of	UNKNOWN		UNKNOWN		what does ledgerwritter call directly, just the immediate deps	typo in service name, casual en
+hard	dependents-of	UP	up word	UP	parse: object; up word	who hits the contacts svc, upstream callers only pls	abbreviations, casual en
+hard	impact-of	UP	failure/change; chain	UP	failure/change; chain	if ledgerwriter goes down whats the full blast radius incl the indirect stuff	casual en, no punctuation
+hard	startup-needs	UNKNOWN		UNKNOWN		before transaction history can start what has to already be up	service name split with a space
+hard	dependencies-of	DOWN	down word; one-hop	DOWN	down word; one-hop	list the direct dependancies of ts-preserve-service	en typo
+hard	dependents-of	UP	one-hop; up word	UP	parse: object; one-hop; up word	who calls ts-station-sevice directly, its callers not what it calls	typo in service name, clarifying clause
+hard	impact-of	UNKNOWN		UNKNOWN		ts-presreve-service is flaky today, what breaks downstream if it dies completely, incl indirect	typo in service name, two clauses
+hard	startup-needs	DOWN	start-up; service is the subject	DOWN	start-up	before ts-rebook-service comes up what needs to already be running	casual en
+hard2	dependencies-of	DOWN	service is the subject; one-hop; down word	DOWN	parse: subject; one-hop; down word	what does userservice call directly, i dont care who calls it, just its own downstream	contrast (excludes dependents), en
+hard2	dependents-of	UNKNOWN		UNKNOWN		planning to restart ledgerwritter tonight, which svcs actualy call into it	misspelled, en, typo, goal-first
+hard2	impact-of	UNKNOWN	failure/change; chain; down word; chain; direction cues disagree	UNKNOWN	failure/change; chain; down word; chain; direction cues disagree	blast radius of ledger-db going down pls, everything downstream incl the indirect stuff	en
+hard2	startup-needs	DOWN	start-up; start-up	DOWN	start-up; start-up	what has to be up before ledgerwriter works, i mean its prerequisites not the things that depend on it	contrast (excludes dependents), en
+hard2	dependencies-of	DOWN	service is the subject; down word; one-hop	UNKNOWN	parse: object; down word; one-hop; direction cues disagree	list what ts-preserve-service calls on its own, not its callers, downstream one hop only	contrast (excludes dependents), en
+hard2	dependents-of	UP	failure/change	UP	parse: obl on; failure/change	who depends on ts-basic-servce, want to know before i change its response format	misspelled, en, goal-first
+hard2	impact-of	UP	failure/change; chain; negated one-hop	UP	failure/change; chain; negated one-hop	full blast radius if ts-config-servise breaks, dont stop at the direct dependents	contrast (excludes direct only), misspelled, en
+hard2	startup-needs	UNKNOWN	chain	UNKNOWN	chain	what needs to be running before ts-travel-plan-service can serve anything, whole chain	en
+hard3	dependencies-of	UNKNOWN		UNKNOWN		trying to size a canary for fronted, list what it calls directly, not the whole downstream chain pls	contrast (excludes transitive), misspelled, en
+hard3	dependents-of	UP	service is the object; up word; service is the object	UP	parse: object; up word; parse: object	btw who's actually hitting userservice these days, i mean the callers, need it for the oncall doc	goal-first, en
+hard3	impact-of	UNKNOWN		UNKNOWN		say ledgerwriter starts timing out tonight, which services end up broken because of it, the second and third hop ones too	en
+hard3	startup-needs	UNKNOWN		UNKNOWN		setting up a fresh namespace, what has to be up before transactionhistroy will even work	misspelled, goal-first, en
+hard3	dependencies-of	DOWN	service is the subject; one-hop; negated chain	DOWN	parse: subject; one-hop; negated chain	what does ts-preserve-service call directly, no need for the stuff further down the chain	contrast (excludes transitive), en
+hard3	dependents-of	UP	up word; failure/change	UP	up word; failure/change	who are the upstream callers of ts-basic-service, need to notify them before the schema change	goal-first, en
+hard3	impact-of	UNKNOWN		UNKNOWN		blast radius of ts-paymnet-service failing pls, not just the immediate callers, everything downstream of the outage	contrast (excludes direct-only), misspelled, en
+hard3	startup-needs	DOWN	start-up; chain; not-only; down word	DOWN	start-up; chain; not-only; down word	everything that must already be running before ts-rebook-service works, transitive, not only its direct deps	contrast (excludes direct-only), en
