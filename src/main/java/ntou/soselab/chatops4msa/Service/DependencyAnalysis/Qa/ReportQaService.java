@@ -307,6 +307,11 @@ public class ReportQaService {
     }
 
     /** The reply text, and what it was computed from — the plan decides whether a picture follows. */
+    /** The reply to a command the system cannot carry out ({@link SpeechAct}); English, as only English commands are detected. */
+    static final String COMMAND_REPLY = "I can't carry that out: this thread only answers questions about the dependency graph "
+            + "and edits the graph itself (add or remove an edge or a node). "
+            + "If it helps, ask me which services are involved, for example which services call or depend on the one you named.";
+
     static final class Answer {
         final String text;
         final DependencyGraph graph;
@@ -391,6 +396,14 @@ public class ReportQaService {
             }
         }
         queries = queries.stream().filter(q -> !q.isEdit()).toList();
+        if (queries.isEmpty() && SpeechAct.isCommand(question)) {
+            // "restart everything that calls frontend": say what this thread can do instead of answering the query it resembles.
+            String reply = COMMAND_REPLY;
+            archive.history.add(new JSONObject().put("role", "user").put("content", question));
+            archive.history.add(new JSONObject().put("role", "assistant").put("content", reply));
+            while (archive.history.size() > HISTORY_KEEP) archive.history.remove(0);
+            return new Answer(reply, graph, List.of());
+        }
         String queryResults = queryResultsFor(graph, queries, previousQuestion(archive), carried);
 
         // Nodes the plan named that the question did not spell (the model mapped

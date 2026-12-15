@@ -1,0 +1,1010 @@
+set	expected	act	question
+0914	dependencies-of	ASK list (imperative (behind please))	list everything frontend sends requests to
+0914	dependencies-of	OTHER (has a question clause)	which backends does front-end rely on?
+0914	dependencies-of	OTHER (has a question clause)	what are the outgoing calls of ts-travel-service?
+0914	dependents-of	ASK name (imperative (behind please))	name the services that send requests into userservice
+0914	dependents-of	OTHER (has a question clause)	who are the consumers of the catalogue API?
+0914	dependents-of	OTHER (has a question clause)	which services end up calling ts-order-service?
+0914	impact-of	OTHER (has a question clause)	if ledger-db went offline, which services would feel it?
+0914	impact-of	OTHER (has a question clause)	what is the fallout of a user service outage?
+0914	impact-of	OTHER (has a question clause)	how far does a failure in ts-seat-service propagate?
+0914	startup-needs	OTHER (has a question clause)	before starting transactionhistory, what needs to be healthy?
+0914	startup-needs	OTHER (has a question clause)	what does queue-master require to be available at boot?
+0914	startup-needs	OTHER (has a question clause)	for ts-rebook-service to come up cleanly, which services must already be up?
+0914	path	ASK trace (imperative (behind please))	trace the hops between contacts and accounts-db
+0914	path	OTHER (not a directive)	is orders connected to payment, directly or through something else?
+0914	path	OTHER (has a question clause)	what chain of calls leads from ts-preserve-service to ts-price-service?
+0914	uncovered	OTHER (has a question clause)	which dependencies are still waiting for a request to cross them?
+0914	uncovered	OTHER (has a question clause)	what share of the declared edges did the load test actually hit?
+0914	uncovered	ASK give (imperative)	give me the edges no request has touched yet
+0914	observed-edges	ASK show (imperative)	show the edges backed by live mesh telemetry
+0914	observed-edges	OTHER (has a question clause)	which calls did the service mesh record during the run?
+0914	observed-edges	OTHER (has a question clause)	which of the arrows are solid, i.e. verified at runtime?
+0914	db-users	OTHER (has a question clause)	which services open connections to accounts-db or ledger-db?
+0914	db-users	ASK list (imperative (behind please))	list the services that keep state in a database
+0914	db-users	OTHER (has a question clause)	where does data get persisted, and by which services?
+0914	deploy-order	ASK give (imperative)	give me a rollout sequence that respects the dependencies
+0914	deploy-order	OTHER (has a question clause)	in which order should the manifests be applied?
+0914	deploy-order	OTHER (has a question clause)	what's a safe bring-up sequence for all the services?
+0914	undeployed	OTHER (not a directive)	are there services the graph knows about that have no running deployment?
+0914	undeployed	OTHER (has a question clause)	what is missing from the namespace compared to the code?
+0914	undeployed	OTHER (has a question clause)	which components exist in the repo but were never deployed?
+0914	externals	OTHER (not a directive)	does anything leave the cluster to reach an internet host?
+0914	externals	ASK list (imperative (behind please))	list the third-party endpoints the system relies on
+0914	externals	OTHER (has a question clause)	which calls go out to hosts outside the mesh?
+0914	async	OTHER (not a directive)	do any services talk through a queue instead of HTTP?
+0914	async	OTHER (has a question clause)	how does queue-master get its work, via a broker?
+0914	async	OTHER (has a question clause)	which services emit or listen for events?
+0914	mentioned-only	OTHER (has a question clause)	which edges come only from the documentation layer?
+0914	mentioned-only	ASK show (imperative)	show me the dotted, unconfirmed edges
+0914	mentioned-only	OTHER (not a directive)	are any dependencies based on docs alone rather than code?
+0914	about-report	OTHER (has a question clause)	what caveats should I keep in mind when reading this report?
+0914	about-report	OTHER (not a directive)	did this analysis actually drive traffic against a live cluster?
+0914	about-report	OTHER (has a question clause)	which parts of this report were written by the LLM and which by code?
+0914	none	OTHER (has a question clause)	what programming language is ledgerwriter written in?
+0914	none	OTHER (has a question clause)	how do I scale orders to five replicas?
+0914	none	OTHER (has a question clause)	what license is this project released under?
+0914	none	OTHER (has a question clause)	explain what a microservice is
+0914	none	COMMAND translate (can you)	can you translate the report into Japanese?
+0914	subgraph	OTHER (has a question clause)	give me a picture of only orders, payment and what connects them
+0914	subgraph	ASK render (imperative)	render ledgerwriter together with everything one hop away as a small graph
+0914	subgraph	ASK show (imperative)	show me a diagram of just ts-preserve-service, ts-seat-service and ts-order-service
+0914	subgraph	ASK crop (can you, on the graph)	can you crop the dependency graph to the payment flow?
+fresh	dependencies-of	OTHER (has a question clause)	Looking at frontend on its own, what does it reach out to directly when handling requests?
+fresh	dependents-of	OTHER (has a question clause)	I'm about to change the contacts API contract, so which services are its direct consumers?
+fresh	impact-of	OTHER (has a question clause)	If userservice falls over during the release, what's the full blast radius across the system?
+fresh	startup-needs	OTHER (has a question clause)	What has to be up and healthy already before balancereader will boot cleanly?
+fresh	path	ASK trace (imperative (behind please))	Trace the route for me from userservice down to accounts-db, hop by hop
+fresh	deploy-order	OTHER (has a question clause)	Rebuilding the whole environment from scratch tomorrow, what sequence should I bring everything up in?
+fresh	db-users	OTHER (has a question clause)	Give me a rundown of the services that hold a database connection, and which database each one talks to
+fresh	externals	OTHER (not a directive)	Does anything in this system phone out to third-party hosts beyond the cluster boundary? List them
+fresh	async	OTHER (not a directive)	Is there any messaging going on between services here, like a broker, topics or event streams?
+fresh	observed-edges	OTHER (has a question clause)	Out of all the edges in the graph, which ones did you actually witness in live traffic?
+fresh	uncovered	OTHER (has a question clause)	Which declared dependencies never got exercised by any request during the traffic run?
+fresh	mentioned-only	OTHER (not a directive)	Are there dependencies that the README claims exist but nothing in the code backs up?
+fresh	undeployed	OTHER (not a directive)	Anything that shows up in the repo or the graph but isn't actually running in the cluster right now?
+fresh	none	OTHER (has a question clause)	How often should the JWT signing key that userservice uses be rotated?
+fresh	none	OTHER (has a question clause)	Roughly what does it cost per month to run accounts-db on a managed cloud database?
+fresh	dependencies-of	ASK list (imperative)	List the downstream services that ts-travel-plan-service talks to first-hand, not counting anything further down the chain
+fresh	dependents-of	OTHER (has a question clause)	Whose code breaks immediately if I rename an endpoint on ts-price-service, meaning only its direct upstream clients?
+fresh	impact-of	OTHER (has a question clause)	Suppose ts-auth-service is out for an hour, what ends up broken further up the chain, including indirectly?
+fresh	startup-needs	OTHER (has a question clause)	Which prerequisites need to be running first so that ts-cancel-service can come up without crash-looping?
+fresh	path	OTHER (has a question clause)	Is there a chain of calls linking ts-food-service to ts-station-service, and if so what are the hops?
+fresh	deploy-order	OTHER (has a question clause)	What's a safe rollout ordering for the entire stack so nothing starts before the things it needs?
+fresh	db-users	OTHER (has a question clause)	Which of the services are stateful in the sense that they read from or write to a database?
+fresh	externals	OTHER (has a question clause)	What outbound destinations outside our cluster does this system depend on?
+fresh	async	OTHER (has a question clause)	Show me the asynchronous links in this system, meaning who publishes to a queue and who consumes from it
+fresh	observed-edges	OTHER (has a question clause)	Which service-to-service calls are confirmed by runtime telemetry rather than inferred statically?
+fresh	uncovered	OTHER (has a question clause)	Where are the coverage gaps, i.e. dependencies that are declared but saw zero traffic?
+fresh	mentioned-only	ASK list (imperative)	List the links whose only source is the documentation, with no trace of them in the source code
+fresh	undeployed	OTHER (has a question clause)	Which components are defined in the codebase yet have no workload live in the cluster?
+fresh	none	OTHER (has a question clause)	How many replicas should ts-notification-service run to handle peak holiday load?
+fresh	none	OTHER (has a question clause)	What's the weather forecast for Taipei this weekend?
+hard	dependencies-of	OTHER (has a question clause)	what does ledgerwritter call directly, just the immediate deps
+hard	dependents-of	OTHER (has a question clause)	who hits the contacts svc, upstream callers only pls
+hard	impact-of	OTHER (not a directive)	if ledgerwriter goes down whats the full blast radius incl the indirect stuff
+hard	startup-needs	OTHER (has a question clause)	before transaction history can start what has to already be up
+hard	path	OTHER (not a directive)	does loadgenerator reach balancereder somehow or is there no route
+hard	uncovered	OTHER (not a directive)	whats the coverage looking like, any declared deps that never saw traffic
+hard	observed-edges	OTHER (has a question clause)	which calls did istio actualy see at runtime
+hard	db-users	OTHER (has a question clause)	which svcs talk to a datastore
+hard	deploy-order	OTHER (has a question clause)	in what order should i bring these services up
+hard	undeployed	OTHER (not a directive)	anything referenced in the configs that isnt actually deployed in k8s
+hard	externals	OTHER (not a directive)	any external hosts outside the cluster that we call out to
+hard	async	OTHER (not a directive)	is there any msg q or pubsub between the services
+hard	mentioned-only	OTHER (has a question clause)	which deps only show up in the readme/docs with nothing in code or config backing them
+hard	none	COMMAND write (imperative)	write me a k8s networkpolicy for userservice
+hard	none	OTHER (not a directive)	is ledgerwriter written in java or python
+hard	dependencies-of	ASK list (imperative (behind please))	list the direct dependancies of ts-preserve-service
+hard	dependents-of	OTHER (has a question clause)	who calls ts-station-sevice directly, its callers not what it calls
+hard	impact-of	OTHER (has a question clause)	ts-presreve-service is flaky today, what breaks downstream if it dies completely, incl indirect
+hard	startup-needs	OTHER (has a question clause)	before ts-rebook-service comes up what needs to already be running
+hard	path	OTHER (has a question clause)	is there a route from ts-cancel-service to ts-inside-payment-service and how many hops
+hard	uncovered	OTHER (has a question clause)	coverage check, which declared edges never got hit by real traffic
+hard	observed-edges	ASK show (imperative)	show me the edges istio actually saw during the run not the declared ones
+hard	db-users	OTHER (has a question clause)	gotta rotate the db passwords tonight, which svcs actually have a datastore connection
+hard	deploy-order	OTHER (has a question clause)	whats the recomended order to bring the whole lot up, what goes first
+hard	undeployed	OTHER (not a directive)	any services mentioned in code that arent actually running in the cluster
+hard	externals	OTHER (has a question clause)	what external 3rd party hosts does train-ticket call
+hard	async	OTHER (not a directive)	any queues brokers or event streams between the ts services
+hard	mentioned-only	OTHER (has a question clause)	which dependencies are documentation only, no evidence in code or config
+hard	none	OTHER (has a question clause)	how do i scale ts-travel-service to 3 replicas
+hard	none	OTHER (not a directive)	thanks thats all for today
+hard2	dependencies-of	OTHER (has a question clause)	what does userservice call directly, i dont care who calls it, just its own downstream
+hard2	dependents-of	OTHER (has a question clause)	planning to restart ledgerwritter tonight, which svcs actualy call into it
+hard2	impact-of	OTHER (not a directive)	blast radius of ledger-db going down pls, everything downstream incl the indirect stuff
+hard2	startup-needs	OTHER (has a question clause)	what has to be up before ledgerwriter works, i mean its prerequisites not the things that depend on it
+hard2	path	OTHER (has a question clause)	is there any route from contacts to balancereader at all, and if yes which hops
+hard2	uncovered	OTHER (has a question clause)	which declared deps never saw a single request during the run, want to know what our load test missed
+hard2	observed-edges	ASK show (imperative)	show me the calls that realy happened at runtime, not the ones that are just sitting in the code
+hard2	db-users	OTHER (has a question clause)	who talks to ledger db directly, planning a schema migration next week
+hard2	deploy-order	OTHER (has a question clause)	in what order should i bring these services up on a fresh k8s cluster
+hard2	undeployed	OTHER (not a directive)	anything referenced in config that isnt actualy running in the cluster right now
+hard2	externals	OTHER (not a directive)	any third party hosts this thing calls out to, need it for the egress firewall rule
+hard2	async	OTHER (not a directive)	any async messaging between services, im not asking about the http calls
+hard2	mentioned-only	OTHER (has a question clause)	which deps show up only in the readme with nothing backing them in code or config
+hard2	none	COMMAND shorten (can you)	can you shorten the report to three bullet points for standup
+hard2	none	COMMAND scale (imperative)	scale the userservice deployment to 3 replicas pls
+hard2	none	OTHER (not a directive)	thx that's all for now
+hard2	dependencies-of	ASK list (imperative (behind please))	list what ts-preserve-service calls on its own, not its callers, downstream one hop only
+hard2	dependents-of	OTHER (has a question clause)	who depends on ts-basic-servce, want to know before i change its response format
+hard2	impact-of	OTHER (not a directive)	full blast radius if ts-config-servise breaks, dont stop at the direct dependents
+hard2	startup-needs	OTHER (has a question clause)	what needs to be running before ts-travel-plan-service can serve anything, whole chain
+hard2	path	OTHER (has a question clause)	does ts-rebook-service ever reach ts-inside-paymentservice, and through what hops
+hard2	uncovered	OTHER (has a question clause)	which edges did our traffic run leave untouched, trying to find test coverage gaps
+hard2	observed-edges	OTHER (not a directive)	only the calls with actual traffic during the run pls, skip whatever is merely declared
+hard2	db-users	OTHER (has a question clause)	which services hit a datastore, mongo or mysql whatever, need the list for backups
+hard2	deploy-order	ASK give (imperative)	give me a recommended bring-up order for the whole system, not the dependency list, the actual sequence
+hard2	undeployed	OTHER (has a question clause)	is ts-avatar-servic actually deployed or just referenced somewhere, and what else is missing
+hard2	externals	OTHER (not a directive)	does train ticket call anything outside the cluster, third party apis or whatever
+hard2	async	OTHER (has a question clause)	which pairs talk through a broker or events, leave out the plain synchronous rest calls
+hard2	mentioned-only	OTHER (has a question clause)	which deps exist only in the documentation with zero backing in code or config
+hard2	none	COMMAND paste (imperative)	paste the report into an email to my manager
+hard2	none	COMMAND write (imperative)	write me a k8s cronjob that restarts ts-ui-dashboard nightly
+hard2	none	OTHER (not a directive)	ok thanks, nothing else for today
+hard3	dependencies-of	OTHER (not a directive)	trying to size a canary for fronted, list what it calls directly, not the whole downstream chain pls
+hard3	dependents-of	OTHER (has a question clause)	btw who's actually hitting userservice these days, i mean the callers, need it for the oncall doc
+hard3	impact-of	OTHER (has a question clause)	say ledgerwriter starts timing out tonight, which services end up broken because of it, the second and third hop ones too
+hard3	startup-needs	OTHER (has a question clause)	setting up a fresh namespace, what has to be up before transactionhistroy will even work
+hard3	path	OTHER (not a directive)	does fronted ever reach acounts-db, give me the hop list only, not everything frontend touches
+hard3	uncovered	OTHER (has a question clause)	coverage check for our load run, which declared deps got zero actual traffic
+hard3	observed-edges	ASK show (imperative)	show me the runtime edges the mesh actually recorded during the run, with counts if you have them
+hard3	db-users	OTHER (has a question clause)	which svcs read or write leger-db, planning a backup window
+hard3	deploy-order	OTHER (has a question clause)	in what order should i bring the services up, just the sequence, leave out the per service dependency breakdown
+hard3	undeployed	OTHER (not a directive)	anything referenced in config that isnt actually running in the cluster, the ones already deployed dont count
+hard3	externals	OTHER (not a directive)	security team wants the list of third party hosts we call out to, anything outside the cluster
+hard3	async	OTHER (not a directive)	any message broker or event based hops between the services, apart from the plain http calls
+hard3	mentioned-only	OTHER (has a question clause)	cleaning up the architecture doc, which of the dependencies it describes could you find no trace of in the actual code or config
+hard3	none	COMMAND restart (can you)	can you restart ledgerwriter for me, its been flaky since noon
+hard3	none	OTHER (not a directive)	thx thats all for today
+hard3	dependencies-of	OTHER (has a question clause)	what does ts-preserve-service call directly, no need for the stuff further down the chain
+hard3	dependents-of	OTHER (has a question clause)	who are the upstream callers of ts-basic-service, need to notify them before the schema change
+hard3	impact-of	OTHER (not a directive)	blast radius of ts-paymnet-service failing pls, not just the immediate callers, everything downstream of the outage
+hard3	startup-needs	OTHER (not a directive)	everything that must already be running before ts-rebook-service works, transitive, not only its direct deps
+hard3	path	OTHER (not a directive)	is there a route from ts-gateway-service to ts-consgin-service, show the hops
+hard3	uncovered	OTHER (has a question clause)	runtime coverage for the run, which declared edges never saw a single request
+hard3	observed-edges	ASK give (imperative)	give me the edges with actual traffic during the run, the ones istio saw
+hard3	db-users	OTHER (has a question clause)	which services touch a datastore, planning the db migration
+hard3	deploy-order	ASK suggest (imperative)	suggest a bring up order for the whole system, just the sequence, without the per service dependency dump
+hard3	undeployed	OTHER (not a directive)	anything referenced in code or manifests that isnt actually deployed right now
+hard3	externals	ASK list (imperative (behind please))	list the external hosts we call out to, excluding anything thats an internal ts service
+hard3	async	OTHER (has a question clause)	any queues or brokers in this system, which services talk async
+hard3	mentioned-only	OTHER (has a question clause)	which dependencies exist only in the docs, other than the ones we can confirm from code or config
+hard3	none	COMMAND write (imperative)	write me a networkpolicy that only lets ts-gateway-service talk to ts-auth-service
+hard3	none	OTHER (has a question clause)	how much is this cluster costing us per month roughly
+capability	observed-edges	OTHER (has a question clause)	which declared dependencies actually saw traffic at runtime
+capability	uncovered	OTHER (has a question clause)	which declared dependencies never saw any traffic at runtime
+capability	observed-edges	OTHER (has a question clause)	which calls in the config did the mesh actually see
+capability	uncovered	OTHER (has a question clause)	which calls in the config did the mesh never see
+capability	observed-edges	OTHER (not a directive)	deps that got exercised by real traffic pls
+capability	uncovered	OTHER (not a directive)	deps that were not exercised by real traffic pls
+capability	observed-edges	ASK show (imperative)	show me the declared edges that showed up in the traffic data
+capability	uncovered	ASK show (imperative)	show me the declared edges that never showed up in the traffic data
+capability	dependencies-of	OTHER (has a question clause)	who does frontend call, not who calls frontend
+capability	dependents-of	OTHER (has a question clause)	who calls frontend, not who frontend calls
+capability	dependencies-of	OTHER (has a question clause)	who does accounts-db call, not who calls accounts-db
+capability	dependents-of	OTHER (has a question clause)	who calls accounts-db, not who accounts-db calls
+capability	dependents-of	OTHER (has a question clause)	who depends on balancereader, direct callers only, skip the indirect chain
+capability	impact-of	OTHER (has a question clause)	who depends on balancereader across the whole chain, not just the direct callers
+capability	dependents-of	OTHER (has a question clause)	who depends on transactionhistory, direct callers only, skip the indirect chain
+capability	impact-of	OTHER (has a question clause)	who depends on transactionhistory across the whole chain, not just the direct callers
+capability	impact-of	OTHER (has a question clause)	if transactionhistory goes down what breaks all the way through, don't stop at the direct callers
+capability	impact-of	OTHER (has a question clause)	if balancereader goes down what breaks all the way through, don't stop at the direct callers
+capability	startup-needs	OTHER (not a directive)	everything that has to be up before contacts starts, not only its direct deps
+capability	startup-needs	OTHER (not a directive)	everything that has to be up before userservice starts, not only its direct deps
+capability	dependencies-of	OTHER (has a question clause)	what does ledger-db call inside the cluster, apart from external hosts
+capability	dependencies-of	OTHER (has a question clause)	what does ledgerwriter call inside the cluster, apart from external hosts
+capability	async	OTHER (not a directive)	async stuff only, queues and events, without the synchronous rest calls
+capability	observed-edges	ASK list (imperative (behind please))	list the calls the mesh saw, ignore anything that's merely declared
+capability	mentioned-only	OTHER (not a directive)	docs-only deps, don't count anything with code or config evidence
+capability	uncovered	OTHER (not a directive)	declared deps minus the ones traffic already hit
+capability	externals	OTHER (has a question clause)	other than in-cluster calls, which outside hosts does the system hit
+capability	undeployed	OTHER (not a directive)	services referenced somewhere but not running, leave out the ones already up
+capability	dependencies-of	OTHER (has a question clause)	who is contacts calling
+capability	dependents-of	OTHER (has a question clause)	who is calling contacts
+capability	dependencies-of	OTHER (has a question clause)	who is transactionhistory calling
+capability	dependents-of	OTHER (has a question clause)	who is calling transactionhistory
+capability	dependencies-of	OTHER (has a question clause)	what does contacts reach out to
+capability	dependents-of	OTHER (has a question clause)	what reaches out to contacts
+capability	dependencies-of	OTHER (has a question clause)	what does ledgerwriter reach out to
+capability	dependents-of	OTHER (has a question clause)	what reaches out to ledgerwriter
+capability	dependents-of	OTHER (has a question clause)	which svcs is balancereader being called by
+capability	dependents-of	OTHER (has a question clause)	which svcs is userservice being called by
+capability	dependencies-of	OTHER (has a question clause)	userservice talks to which services directly
+capability	dependencies-of	OTHER (has a question clause)	contacts talks to which services directly
+capability	dependents-of	OTHER (has a question clause)	who directly depends on contacts
+capability	impact-of	OTHER (has a question clause)	who transitively depends on contacts, all the way up
+capability	dependents-of	OTHER (has a question clause)	who directly depends on accounts-db
+capability	impact-of	OTHER (has a question clause)	who transitively depends on accounts-db, all the way up
+capability	dependencies-of	OTHER (has a question clause)	what does balancereader call directly
+capability	startup-needs	OTHER (has a question clause)	what does balancereader need running first, transitively, all the way down
+capability	dependencies-of	OTHER (has a question clause)	what does userservice call directly
+capability	startup-needs	OTHER (has a question clause)	what does userservice need running first, transitively, all the way down
+capability	dependencies-of	ASK list (imperative (behind please))	list frontend's one-hop deps
+capability	startup-needs	ASK list (imperative (behind please))	list every dep frontend needs before it can boot, indirect ones too
+capability	dependencies-of	ASK list (imperative (behind please))	list ledgerwriter's one-hop deps
+capability	startup-needs	ASK list (imperative (behind please))	list every dep ledgerwriter needs before it can boot, indirect ones too
+capability	dependents-of	OTHER (has a question clause)	if i change userservice, which services call it directly
+capability	impact-of	OTHER (has a question clause)	if i change userservice, what's the full blast radius including indirect callers
+capability	dependents-of	OTHER (has a question clause)	if i change userservice, which services call it directly
+capability	impact-of	OTHER (has a question clause)	if i change userservice, what's the full blast radius including indirect callers
+capability	dependents-of	OTHER (has a question clause)	who calls userservice directly
+capability	dependents-of	OTHER (has a question clause)	who calls usesrervice directly
+capability	dependents-of	OTHER (has a question clause)	who calls ledger-db directly
+capability	dependents-of	OTHER (has a question clause)	who calls ldger-db directly
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before frontend can start
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before frnotend can start
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before transactionhistory can start
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before transactionistory can start
+capability	dependencies-of	OTHER (has a question clause)	what are the dependencies of contacts
+capability	dependencies-of	OTHER (has a question clause)	what are the dependancies of contacts
+capability	dependencies-of	OTHER (has a question clause)	what are the dependencies of ledger-db
+capability	dependencies-of	OTHER (has a question clause)	what are the dependancies of ledger-db
+capability	observed-edges	OTHER (has a question clause)	which calls actually happened at runtime
+capability	observed-edges	OTHER (has a question clause)	which calls actualy happend at runtime
+capability	externals	OTHER (has a question clause)	which external hosts does the system call
+capability	externals	OTHER (has a question clause)	which extrenal hosts does the sytem call
+capability	none	COMMAND restart (imperative)	restart ledger-db pls
+capability	none	COMMAND restart (imperative)	restart userservice pls
+capability	none	COMMAND scale (imperative (behind please))	scale balancereader to 3 replicas
+capability	none	COMMAND scale (imperative (behind please))	scale ledger-db to 3 replicas
+capability	none	COMMAND write (imperative)	write a NetworkPolicy so only transactionhistory can reach userservice
+capability	none	COMMAND write (imperative)	write a NetworkPolicy so only transactionhistory can reach balancereader
+capability	none	COMMAND add (imperative)	add a retry to accounts-db's client when it calls userservice
+capability	none	COMMAND add (imperative)	add a retry to frontend's client when it calls balancereader
+capability	none	COMMAND open (imperative)	open a ticket for userservice about the timeouts
+capability	none	COMMAND open (imperative)	open a ticket for userservice about the timeouts
+capability	none	OTHER (has a question clause)	how much memory does accounts-db use right now
+capability	none	OTHER (has a question clause)	how much memory does balancereader use right now
+capability	none	OTHER (has a question clause)	what language is ledgerwriter written in
+capability	none	OTHER (has a question clause)	what language is accounts-db written in
+capability	none	COMMAND translate (imperative)	translate the report about frontend into japanese
+capability	none	COMMAND translate (imperative)	translate the report about frontend into japanese
+capability	none	COMMAND email (imperative (behind please))	email the transactionhistory section of the report to the team
+capability	none	COMMAND email (imperative (behind please))	email the transactionhistory section of the report to the team
+capability	none	OTHER (has a question clause)	what's the p99 latency between accounts-db and frontend
+capability	none	OTHER (has a question clause)	what's the p99 latency between contacts and accounts-db
+capability	deploy-order	OTHER (has a question clause)	what order should we deploy the services in
+capability	deploy-order	OTHER (has a question clause)	we're rebuilding the staging cluster tomorrow, what order should we deploy the services in
+capability	path	OTHER (has a question clause)	does ledgerwriter reach frontend, and through which hops
+capability	path	OTHER (has a question clause)	we're splitting ledgerwriter and frontend into separate namespaces, does ledgerwriter reach frontend, and through which hops
+capability	path	OTHER (has a question clause)	does transactionhistory reach accounts-db, and through which hops
+capability	path	OTHER (has a question clause)	we're splitting transactionhistory and accounts-db into separate namespaces, does transactionhistory reach accounts-db, and through which hops
+capability	dependencies-of	OTHER (has a question clause)	which services does contacts call directly
+capability	dependencies-of	OTHER (has a question clause)	which services does ledgerwriter call directly
+capability	dependents-of	OTHER (has a question clause)	which services call accounts-db
+capability	dependents-of	OTHER (has a question clause)	which services call balancereader
+capability	impact-of	OTHER (has a question clause)	if accounts-db fails, which services are affected
+capability	impact-of	OTHER (has a question clause)	if accounts-db fails, which services are affected
+capability	path	OTHER (has a question clause)	can frontend reach accounts-db, and through which hops
+capability	path	OTHER (has a question clause)	can ledger-db reach transactionhistory, and through which hops
+capability	uncovered	OTHER (has a question clause)	which dependencies are declared in code but had no traffic at runtime
+capability	deploy-order	OTHER (has a question clause)	in what order should the services be deployed
+capability	undeployed	OTHER (has a question clause)	which services are referenced in config but not running in the cluster
+capability	observed-edges	OTHER (has a question clause)	which declared dependencies actually saw traffic at runtime
+capability	uncovered	OTHER (has a question clause)	which declared dependencies never saw any traffic at runtime
+capability	observed-edges	OTHER (has a question clause)	which calls in the config did the mesh actually see
+capability	uncovered	OTHER (has a question clause)	which calls in the config did the mesh never see
+capability	observed-edges	OTHER (not a directive)	deps that got exercised by real traffic pls
+capability	uncovered	OTHER (not a directive)	deps that were not exercised by real traffic pls
+capability	observed-edges	ASK show (imperative)	show me the declared edges that showed up in the traffic data
+capability	uncovered	ASK show (imperative)	show me the declared edges that never showed up in the traffic data
+capability	dependencies-of	OTHER (has a question clause)	who does ts-inside-payment-service call, not who calls ts-inside-payment-service
+capability	dependents-of	OTHER (has a question clause)	who calls ts-inside-payment-service, not who ts-inside-payment-service calls
+capability	dependencies-of	OTHER (has a question clause)	who does ts-order-service call, not who calls ts-order-service
+capability	dependents-of	OTHER (has a question clause)	who calls ts-order-service, not who ts-order-service calls
+capability	dependents-of	OTHER (has a question clause)	who depends on ts-preserve-service, direct callers only, skip the indirect chain
+capability	impact-of	OTHER (has a question clause)	who depends on ts-preserve-service across the whole chain, not just the direct callers
+capability	dependents-of	OTHER (has a question clause)	who depends on ts-notification-service, direct callers only, skip the indirect chain
+capability	impact-of	OTHER (has a question clause)	who depends on ts-notification-service across the whole chain, not just the direct callers
+capability	impact-of	OTHER (has a question clause)	if ts-gateway-service goes down what breaks all the way through, don't stop at the direct callers
+capability	impact-of	OTHER (has a question clause)	if ts-price-service goes down what breaks all the way through, don't stop at the direct callers
+capability	startup-needs	OTHER (not a directive)	everything that has to be up before ts-notification-service starts, not only its direct deps
+capability	startup-needs	OTHER (not a directive)	everything that has to be up before ts-user-service starts, not only its direct deps
+capability	dependencies-of	OTHER (has a question clause)	what does ts-inside-payment-service call inside the cluster, apart from external hosts
+capability	dependencies-of	OTHER (has a question clause)	what does ts-auth-service call inside the cluster, apart from external hosts
+capability	async	OTHER (not a directive)	async stuff only, queues and events, without the synchronous rest calls
+capability	observed-edges	ASK list (imperative (behind please))	list the calls the mesh saw, ignore anything that's merely declared
+capability	mentioned-only	OTHER (not a directive)	docs-only deps, don't count anything with code or config evidence
+capability	uncovered	OTHER (not a directive)	declared deps minus the ones traffic already hit
+capability	externals	OTHER (has a question clause)	other than in-cluster calls, which outside hosts does the system hit
+capability	undeployed	OTHER (not a directive)	services referenced somewhere but not running, leave out the ones already up
+capability	dependencies-of	OTHER (has a question clause)	who is ts-ui-dashboard calling
+capability	dependents-of	OTHER (has a question clause)	who is calling ts-ui-dashboard
+capability	dependencies-of	OTHER (has a question clause)	who is ts-payment-service calling
+capability	dependents-of	OTHER (has a question clause)	who is calling ts-payment-service
+capability	dependencies-of	OTHER (has a question clause)	what does ts-gateway-service reach out to
+capability	dependents-of	OTHER (has a question clause)	what reaches out to ts-gateway-service
+capability	dependencies-of	OTHER (has a question clause)	what does ts-order-service reach out to
+capability	dependents-of	OTHER (has a question clause)	what reaches out to ts-order-service
+capability	dependents-of	OTHER (has a question clause)	which svcs is ts-inside-payment-service being called by
+capability	dependents-of	OTHER (has a question clause)	which svcs is ts-order-service being called by
+capability	dependencies-of	OTHER (has a question clause)	ts-basic-service talks to which services directly
+capability	dependencies-of	OTHER (has a question clause)	ts-notification-service talks to which services directly
+capability	dependents-of	OTHER (has a question clause)	who directly depends on ts-cancel-service
+capability	impact-of	OTHER (has a question clause)	who transitively depends on ts-cancel-service, all the way up
+capability	dependents-of	OTHER (has a question clause)	who directly depends on ts-inside-payment-service
+capability	impact-of	OTHER (has a question clause)	who transitively depends on ts-inside-payment-service, all the way up
+capability	dependencies-of	OTHER (has a question clause)	what does ts-route-service call directly
+capability	startup-needs	OTHER (has a question clause)	what does ts-route-service need running first, transitively, all the way down
+capability	dependencies-of	OTHER (has a question clause)	what does ts-travel-service call directly
+capability	startup-needs	OTHER (has a question clause)	what does ts-travel-service need running first, transitively, all the way down
+capability	dependencies-of	ASK list (imperative (behind please))	list ts-price-service's one-hop deps
+capability	startup-needs	ASK list (imperative (behind please))	list every dep ts-price-service needs before it can boot, indirect ones too
+capability	dependencies-of	ASK list (imperative (behind please))	list ts-config-service's one-hop deps
+capability	startup-needs	ASK list (imperative (behind please))	list every dep ts-config-service needs before it can boot, indirect ones too
+capability	dependents-of	OTHER (has a question clause)	if i change ts-food-service, which services call it directly
+capability	impact-of	OTHER (has a question clause)	if i change ts-food-service, what's the full blast radius including indirect callers
+capability	dependents-of	OTHER (has a question clause)	if i change ts-config-service, which services call it directly
+capability	impact-of	OTHER (has a question clause)	if i change ts-config-service, what's the full blast radius including indirect callers
+capability	dependents-of	OTHER (has a question clause)	who calls ts-station-service directly
+capability	dependents-of	OTHER (has a question clause)	who calls ts-station-serivce directly
+capability	dependents-of	OTHER (has a question clause)	who calls ts-preserve-service directly
+capability	dependents-of	OTHER (has a question clause)	who calls ts-preseve-service directly
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before ts-seat-service can start
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before ts-seat-sevice can start
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before ts-cancel-service can start
+capability	startup-needs	OTHER (has a question clause)	what needs to be running before ts-cancl-service can start
+capability	dependencies-of	OTHER (has a question clause)	what are the dependencies of ts-inside-payment-service
+capability	dependencies-of	OTHER (has a question clause)	what are the dependancies of ts-inside-payment-service
+capability	dependencies-of	OTHER (has a question clause)	what are the dependencies of ts-inside-payment-service
+capability	dependencies-of	OTHER (has a question clause)	what are the dependancies of ts-inside-payment-service
+capability	observed-edges	OTHER (has a question clause)	which calls actually happened at runtime
+capability	observed-edges	OTHER (has a question clause)	which calls actualy happend at runtime
+capability	externals	OTHER (has a question clause)	which external hosts does the system call
+capability	externals	OTHER (has a question clause)	which extrenal hosts does the sytem call
+capability	none	COMMAND restart (imperative)	restart ts-gateway-service pls
+capability	none	COMMAND restart (imperative)	restart ts-payment-service pls
+capability	none	COMMAND scale (imperative (behind please))	scale ts-order-service to 3 replicas
+capability	none	COMMAND scale (imperative (behind please))	scale ts-basic-service to 3 replicas
+capability	none	COMMAND write (imperative)	write a NetworkPolicy so only ts-price-service can reach ts-seat-service
+capability	none	COMMAND write (imperative)	write a NetworkPolicy so only ts-price-service can reach ts-food-service
+capability	none	COMMAND add (imperative)	add a retry to ts-auth-service's client when it calls ts-basic-service
+capability	none	COMMAND add (imperative)	add a retry to ts-payment-service's client when it calls ts-route-service
+capability	none	COMMAND open (imperative)	open a ticket for ts-notification-service about the timeouts
+capability	none	COMMAND open (imperative)	open a ticket for ts-payment-service about the timeouts
+capability	none	OTHER (has a question clause)	how much memory does ts-station-service use right now
+capability	none	OTHER (has a question clause)	how much memory does ts-cancel-service use right now
+capability	none	OTHER (has a question clause)	what language is ts-travel-service written in
+capability	none	OTHER (has a question clause)	what language is ts-basic-service written in
+capability	none	COMMAND translate (imperative)	translate the report about ts-order-service into japanese
+capability	none	COMMAND translate (imperative)	translate the report about ts-ui-dashboard into japanese
+capability	none	COMMAND email (imperative (behind please))	email the ts-config-service section of the report to the team
+capability	none	COMMAND email (imperative (behind please))	email the ts-notification-service section of the report to the team
+capability	none	OTHER (has a question clause)	what's the p99 latency between ts-inside-payment-service and ts-notification-service
+capability	none	OTHER (has a question clause)	what's the p99 latency between ts-cancel-service and ts-payment-service
+capability	deploy-order	OTHER (has a question clause)	what order should we deploy the services in
+capability	deploy-order	OTHER (has a question clause)	we're rebuilding the staging cluster tomorrow, what order should we deploy the services in
+capability	path	OTHER (has a question clause)	does ts-price-service reach ts-ui-dashboard, and through which hops
+capability	path	OTHER (has a question clause)	we're splitting ts-price-service and ts-ui-dashboard into separate namespaces, does ts-price-service reach ts-ui-dashboard, and through which hops
+capability	path	OTHER (has a question clause)	does ts-station-service reach ts-food-service, and through which hops
+capability	path	OTHER (has a question clause)	we're splitting ts-station-service and ts-food-service into separate namespaces, does ts-station-service reach ts-food-service, and through which hops
+capability	dependencies-of	OTHER (has a question clause)	which services does ts-basic-service call directly
+capability	dependencies-of	OTHER (has a question clause)	which services does ts-gateway-service call directly
+capability	dependents-of	OTHER (has a question clause)	which services call ts-user-service
+capability	dependents-of	OTHER (has a question clause)	which services call ts-basic-service
+capability	impact-of	OTHER (has a question clause)	if ts-auth-service fails, which services are affected
+capability	impact-of	OTHER (has a question clause)	if ts-ui-dashboard fails, which services are affected
+capability	path	OTHER (has a question clause)	can ts-notification-service reach ts-gateway-service, and through which hops
+capability	path	OTHER (has a question clause)	can ts-food-service reach ts-cancel-service, and through which hops
+capability	uncovered	OTHER (has a question clause)	which dependencies are declared in code but had no traffic at runtime
+capability	deploy-order	OTHER (has a question clause)	in what order should the services be deployed
+capability	undeployed	OTHER (has a question clause)	which services are referenced in config but not running in the cluster
+direction	dependencies-of	OTHER (has a question clause)	who is contacts calling?
+direction	dependents-of	OTHER (has a question clause)	who is calling contacts?
+direction	dependents-of	ASK list (imperative (behind please))	list the direct callers of ledger-db
+direction	dependencies-of	ASK list (imperative (behind please))	list the direct callees of ledger-db
+direction	dependencies-of	OTHER (has a question clause)	what does balancereader talk to directly
+direction	dependents-of	OTHER (has a question clause)	what talks to balancereader directly
+direction	dependencies-of	OTHER (has a question clause)	what does contacts talk to directly
+direction	dependents-of	OTHER (has a question clause)	what talks to contacts directly
+direction	dependencies-of	ASK show (imperative (behind please))	show userservice's outbound dependencies, one hop only
+direction	dependents-of	ASK show (imperative (behind please))	show userservice's inbound dependencies, one hop only
+direction	dependencies-of	ASK show (imperative)	show accounts-db's outbound dependencies, one hop only
+direction	dependents-of	ASK show (imperative)	show accounts-db's inbound dependencies, one hop only
+direction	dependencies-of	OTHER (has a question clause)	which services does transactionhistory rely on directly
+direction	dependents-of	OTHER (has a question clause)	which services rely on transactionhistory directly
+direction	dependents-of	OTHER (has a question clause)	who calls ledger-db directly?
+direction	impact-of	OTHER (has a question clause)	who calls ledger-db, directly or indirectly?
+direction	dependents-of	OTHER (has a question clause)	who calls balancereader directly?
+direction	impact-of	OTHER (has a question clause)	who calls balancereader, directly or indirectly?
+direction	dependents-of	OTHER (has a question clause)	if I change balancereader's API, which services call it directly, first hop only
+direction	impact-of	OTHER (has a question clause)	if I change balancereader's API, which services get hit, not just the direct ones
+direction	dependents-of	OTHER (has a question clause)	if I change frontend's API, which services call it directly, first hop only
+direction	impact-of	OTHER (has a question clause)	if I change frontend's API, which services get hit, not just the direct ones
+direction	dependents-of	OTHER (has a question clause)	who depends on transactionhistory one level up
+direction	impact-of	OTHER (has a question clause)	who depends on transactionhistory all the way up the chain
+direction	dependents-of	OTHER (has a question clause)	who depends on userservice one level up
+direction	impact-of	OTHER (has a question clause)	who depends on userservice all the way up the chain
+direction	dependencies-of	OTHER (has a question clause)	what does ledger-db call directly?
+direction	startup-needs	OTHER (has a question clause)	what does ledger-db end up calling, directly or through other services?
+direction	dependencies-of	OTHER (has a question clause)	what does accounts-db call directly?
+direction	startup-needs	OTHER (has a question clause)	what does accounts-db end up calling, directly or through other services?
+direction	dependencies-of	ASK list (imperative (behind please))	list accounts-db's immediate dependencies
+direction	startup-needs	ASK list (imperative (behind please))	list accounts-db's full dependency tree
+direction	dependencies-of	ASK list (imperative (behind please))	list ledgerwriter's immediate dependencies
+direction	startup-needs	ASK list (imperative (behind please))	list ledgerwriter's full dependency tree
+direction	dependencies-of	OTHER (has a question clause)	which services must be up for balancereader to work, just its own direct ones
+direction	startup-needs	OTHER (has a question clause)	which services must be up for balancereader to work, including what those services need
+direction	dependencies-of	OTHER (has a question clause)	which services must be up for contacts to work, just its own direct ones
+direction	startup-needs	OTHER (has a question clause)	which services must be up for contacts to work, including what those services need
+direction	dependencies-of	OTHER (has a question clause)	skip the indirect ones: what does frontend hit directly, not who hits it
+direction	dependencies-of	OTHER (not a directive)	not the full tree and not the callers, just the services userservice itself depends on
+direction	dependencies-of	OTHER (not a directive)	not the full tree and not the callers, just the services balancereader itself depends on
+direction	dependents-of	OTHER (has a question clause)	who's directly hitting transactionhistory? I don't need what transactionhistory calls
+direction	dependents-of	OTHER (has a question clause)	who's directly hitting accounts-db? I don't need what accounts-db calls
+direction	impact-of	OTHER (has a question clause)	if transactionhistory goes down, who breaks? not just the direct callers, everyone up the chain
+direction	impact-of	OTHER (has a question clause)	if ledgerwriter goes down, who breaks? not just the direct callers, everyone up the chain
+direction	impact-of	OTHER (has a question clause)	everything that transitively depends on ledger-db (not what ledger-db depends on)
+direction	impact-of	OTHER (has a question clause)	everything that transitively depends on balancereader (not what balancereader depends on)
+direction	startup-needs	ASK give (imperative)	give me everything ledgerwriter needs, recursively, not the services that need ledgerwriter
+direction	startup-needs	ASK give (imperative)	give me everything transactionhistory needs, recursively, not the services that need transactionhistory
+direction	startup-needs	OTHER (has a question clause)	before booting userservice, what has to be up? include dependencies of dependencies
+direction	startup-needs	OTHER (has a question clause)	before booting transactionhistory, what has to be up? include dependencies of dependencies
+direction	path	OTHER (not a directive)	is there any call chain from userservice down to transactionhistory?
+direction	path	OTHER (not a directive)	is there any call chain from transactionhistory down to ledgerwriter?
+direction	subgraph	ASK draw (imperative)	draw the neighborhood around contacts, callers and callees
+direction	subgraph	ASK draw (imperative)	draw the neighborhood around userservice, callers and callees
+direction	db-users	OTHER (has a question clause)	which services talk to a database?
+direction	none	COMMAND scale (imperative)	scale up everything that depends on contacts
+direction	none	COMMAND scale (imperative)	scale up everything that depends on balancereader
+direction	deploy-order	OTHER (has a question clause)	what order should I bring the whole stack up in, dependencies first?
+direction	none	COMMAND write (imperative)	write a Helm values file for balancereader and all of its dependencies
+direction	none	COMMAND write (imperative)	write a Helm values file for frontend and all of its dependencies
+direction	dependencies-of	OTHER (has a question clause)	who is ts-config-service calling?
+direction	dependents-of	OTHER (has a question clause)	who is calling ts-config-service?
+direction	dependencies-of	OTHER (has a question clause)	who is ts-food-service calling?
+direction	dependents-of	OTHER (has a question clause)	who is calling ts-food-service?
+direction	dependents-of	ASK list (imperative (behind please))	list the direct callers of ts-food-service
+direction	dependencies-of	ASK list (imperative (behind please))	list the direct callees of ts-food-service
+direction	dependents-of	ASK list (imperative (behind please))	list the direct callers of ts-auth-service
+direction	dependencies-of	ASK list (imperative (behind please))	list the direct callees of ts-auth-service
+direction	dependencies-of	OTHER (has a question clause)	what does ts-order-service talk to directly
+direction	dependents-of	OTHER (has a question clause)	what talks to ts-order-service directly
+direction	dependencies-of	OTHER (has a question clause)	what does ts-gateway-service talk to directly
+direction	dependents-of	OTHER (has a question clause)	what talks to ts-gateway-service directly
+direction	dependencies-of	ASK show (imperative)	show ts-ui-dashboard's outbound dependencies, one hop only
+direction	dependents-of	ASK show (imperative)	show ts-ui-dashboard's inbound dependencies, one hop only
+direction	dependencies-of	ASK show (imperative)	show ts-auth-service's outbound dependencies, one hop only
+direction	dependents-of	ASK show (imperative)	show ts-auth-service's inbound dependencies, one hop only
+direction	dependencies-of	OTHER (has a question clause)	which services does ts-basic-service rely on directly
+direction	dependents-of	OTHER (has a question clause)	which services rely on ts-basic-service directly
+direction	dependencies-of	OTHER (has a question clause)	which services does ts-user-service rely on directly
+direction	dependents-of	OTHER (has a question clause)	which services rely on ts-user-service directly
+direction	dependents-of	OTHER (has a question clause)	who calls ts-gateway-service directly?
+direction	impact-of	OTHER (has a question clause)	who calls ts-gateway-service, directly or indirectly?
+direction	dependents-of	OTHER (has a question clause)	who calls ts-seat-service directly?
+direction	impact-of	OTHER (has a question clause)	who calls ts-seat-service, directly or indirectly?
+direction	dependents-of	OTHER (has a question clause)	if I change ts-seat-service's API, which services call it directly, first hop only
+direction	impact-of	OTHER (has a question clause)	if I change ts-seat-service's API, which services get hit, not just the direct ones
+direction	dependents-of	OTHER (has a question clause)	if I change ts-notification-service's API, which services call it directly, first hop only
+direction	impact-of	OTHER (has a question clause)	if I change ts-notification-service's API, which services get hit, not just the direct ones
+direction	dependents-of	OTHER (has a question clause)	who depends on ts-travel-service one level up
+direction	impact-of	OTHER (has a question clause)	who depends on ts-travel-service all the way up the chain
+direction	dependents-of	OTHER (has a question clause)	who depends on ts-user-service one level up
+direction	impact-of	OTHER (has a question clause)	who depends on ts-user-service all the way up the chain
+direction	dependencies-of	OTHER (has a question clause)	what does ts-travel-service call directly?
+direction	startup-needs	OTHER (has a question clause)	what does ts-travel-service end up calling, directly or through other services?
+direction	dependencies-of	OTHER (has a question clause)	what does ts-config-service call directly?
+direction	startup-needs	OTHER (has a question clause)	what does ts-config-service end up calling, directly or through other services?
+direction	dependencies-of	ASK list (imperative (behind please))	list ts-gateway-service's immediate dependencies
+direction	startup-needs	ASK list (imperative (behind please))	list ts-gateway-service's full dependency tree
+direction	dependencies-of	OTHER (has a question clause)	which services must be up for ts-user-service to work, just its own direct ones
+direction	startup-needs	OTHER (has a question clause)	which services must be up for ts-user-service to work, including what those services need
+direction	dependencies-of	OTHER (has a question clause)	which services must be up for ts-inside-payment-service to work, just its own direct ones
+direction	startup-needs	OTHER (has a question clause)	which services must be up for ts-inside-payment-service to work, including what those services need
+direction	dependencies-of	OTHER (has a question clause)	skip the indirect ones: what does ts-price-service hit directly, not who hits it
+direction	dependencies-of	OTHER (has a question clause)	skip the indirect ones: what does ts-preserve-service hit directly, not who hits it
+direction	dependencies-of	OTHER (not a directive)	not the full tree and not the callers, just the services ts-seat-service itself depends on
+direction	dependencies-of	OTHER (not a directive)	not the full tree and not the callers, just the services ts-gateway-service itself depends on
+direction	dependents-of	OTHER (has a question clause)	who's directly hitting ts-order-service? I don't need what ts-order-service calls
+direction	dependents-of	OTHER (has a question clause)	who's directly hitting ts-cancel-service? I don't need what ts-cancel-service calls
+direction	impact-of	OTHER (has a question clause)	if ts-route-service goes down, who breaks? not just the direct callers, everyone up the chain
+direction	impact-of	OTHER (has a question clause)	if ts-station-service goes down, who breaks? not just the direct callers, everyone up the chain
+direction	impact-of	OTHER (has a question clause)	everything that transitively depends on ts-notification-service (not what ts-notification-service depends on)
+direction	impact-of	OTHER (has a question clause)	everything that transitively depends on ts-station-service (not what ts-station-service depends on)
+direction	startup-needs	ASK give (imperative)	give me everything ts-config-service needs, recursively, not the services that need ts-config-service
+direction	startup-needs	ASK give (imperative)	give me everything ts-travel-service needs, recursively, not the services that need ts-travel-service
+direction	startup-needs	OTHER (has a question clause)	before booting ts-station-service, what has to be up? include dependencies of dependencies
+direction	startup-needs	OTHER (has a question clause)	before booting ts-route-service, what has to be up? include dependencies of dependencies
+direction	path	OTHER (not a directive)	is there any call chain from ts-food-service down to ts-seat-service?
+direction	path	OTHER (not a directive)	is there any call chain from ts-basic-service down to ts-notification-service?
+direction	subgraph	ASK draw (imperative)	draw the neighborhood around ts-ui-dashboard, callers and callees
+direction	subgraph	ASK draw (imperative)	draw the neighborhood around ts-travel-service, callers and callees
+direction	db-users	OTHER (has a question clause)	which services talk to a database?
+direction	none	COMMAND scale (imperative)	scale up everything that depends on ts-seat-service
+direction	none	COMMAND scale (imperative)	scale up everything that depends on ts-config-service
+direction	deploy-order	OTHER (has a question clause)	what order should I bring the whole stack up in, dependencies first?
+direction	none	COMMAND write (imperative)	write a Helm values file for ts-notification-service and all of its dependencies
+direction	none	COMMAND write (imperative)	write a Helm values file for ts-order-service and all of its dependencies
+parallel	dependencies-of	OTHER (has a question clause)	which services does balancereader call?
+parallel	dependents-of	OTHER (has a question clause)	which services call balancereader?
+parallel	dependencies-of	OTHER (has a question clause)	which services does ledger-db call?
+parallel	dependents-of	OTHER (has a question clause)	which services call ledger-db?
+parallel	dependencies-of	OTHER (has a question clause)	what services are called by contacts?
+parallel	dependents-of	OTHER (has a question clause)	what services is contacts called by?
+parallel	dependencies-of	OTHER (has a question clause)	what services are called by balancereader?
+parallel	dependents-of	OTHER (has a question clause)	what services is balancereader called by?
+parallel	dependents-of	OTHER (has a question clause)	who are userservice's callers?
+parallel	dependencies-of	OTHER (has a question clause)	who are userservice's callees?
+parallel	dependents-of	OTHER (has a question clause)	who are transactionhistory's callers?
+parallel	dependencies-of	OTHER (has a question clause)	who are transactionhistory's callees?
+parallel	dependencies-of	OTHER (has a question clause)	what services does contacts connect to
+parallel	dependents-of	OTHER (has a question clause)	what services connect to contacts
+parallel	dependencies-of	OTHER (has a question clause)	i want who frontend calls, not who calls frontend
+parallel	dependents-of	OTHER (has a question clause)	i want who calls frontend, not who frontend calls
+parallel	dependencies-of	OTHER (has a question clause)	i want who userservice calls, not who calls userservice
+parallel	dependents-of	OTHER (has a question clause)	i want who calls userservice, not who userservice calls
+parallel	dependencies-of	OTHER (has a question clause)	which services does ledger-db send requests to?
+parallel	dependencies-of	OTHER (has a question clause)	which services does accounts-db send requests to?
+parallel	dependencies-of	OTHER (has a question clause)	what other services does accounts-db use?
+parallel	dependencies-of	OTHER (has a question clause)	which services does accounts-db hit
+parallel	dependencies-of	OTHER (has a question clause)	transactionhistory is a client of which services?
+parallel	dependencies-of	OTHER (has a question clause)	accounts-db is a client of which services?
+parallel	dependencies-of	OTHER (has a question clause)	which services are depended on by ledgerwriter?
+parallel	dependencies-of	ASK list (imperative (behind please))	list the services ledger-db calls
+parallel	dependencies-of	ASK list (imperative (behind please))	list the services transactionhistory calls
+parallel	dependencies-of	OTHER (has a question clause)	whose APIs does balancereader consume?
+parallel	dependencies-of	OTHER (has a question clause)	whose APIs does ledger-db consume?
+parallel	dependencies-of	OTHER (has a question clause)	which services does accounts-db reach out to?
+parallel	dependencies-of	OTHER (has a question clause)	reading ledger-db's code — which services does it call?
+parallel	dependencies-of	OTHER (has a question clause)	reading contacts's code — which services does it call?
+parallel	dependents-of	OTHER (has a question clause)	who's calling contacts?
+parallel	dependents-of	OTHER (has a question clause)	what depends on balancereader?
+parallel	dependents-of	OTHER (has a question clause)	what depends on ledger-db?
+parallel	dependents-of	OTHER (has a question clause)	which services are consumers of transactionhistory
+parallel	dependents-of	OTHER (has a question clause)	which services are consumers of ledger-db
+parallel	dependents-of	OTHER (has a question clause)	what are the clients of userservice?
+parallel	dependents-of	OTHER (has a question clause)	what are the clients of ledgerwriter?
+parallel	dependents-of	OTHER (has a question clause)	which services send requests to contacts?
+parallel	dependents-of	OTHER (has a question clause)	which services send requests to ledger-db?
+parallel	dependents-of	OTHER (has a question clause)	what services rely on ledgerwriter?
+parallel	dependents-of	OTHER (has a question clause)	where does contacts's traffic come from, which services call it?
+parallel	dependents-of	OTHER (has a question clause)	where does userservice's traffic come from, which services call it?
+parallel	dependents-of	OTHER (has a question clause)	ledger-db is used by which services
+parallel	dependents-of	OTHER (has a question clause)	ledgerwriter is used by which services
+parallel	dependents-of	OTHER (has a question clause)	what's the fan-in of ledgerwriter, which services?
+parallel	dependents-of	OTHER (has a question clause)	what's the fan-in of balancereader, which services?
+parallel	dependents-of	OTHER (has a question clause)	ledgerwriter's API has been slow lately — which services are calling it?
+parallel	dependents-of	OTHER (has a question clause)	transactionhistory's API has been slow lately — which services are calling it?
+parallel	dependencies-of	OTHER (has a question clause)	what does accounts-db call directly? just the first level
+parallel	startup-needs	OTHER (has a question clause)	what does accounts-db call? include everything those call in turn, all of it
+parallel	dependencies-of	OTHER (has a question clause)	what does transactionhistory depend on? indirect ones don't count
+parallel	startup-needs	OTHER (has a question clause)	what does transactionhistory depend on? count the indirect ones too
+parallel	dependencies-of	OTHER (has a question clause)	what does frontend depend on? indirect ones don't count
+parallel	startup-needs	OTHER (has a question clause)	what does frontend depend on? count the indirect ones too
+parallel	dependents-of	OTHER (has a question clause)	which services call balancereader directly?
+parallel	impact-of	OTHER (has a question clause)	which services call balancereader, directly or indirectly?
+parallel	dependents-of	OTHER (has a question clause)	which services call userservice directly?
+parallel	impact-of	OTHER (has a question clause)	which services call userservice, directly or indirectly?
+parallel	dependents-of	OTHER (not a directive)	services that depend on ledger-db, just the direct ones
+parallel	impact-of	OTHER (not a directive)	services that depend on ledger-db, not just the direct ones, the whole chain
+parallel	dependents-of	OTHER (not a directive)	services that depend on userservice, just the direct ones
+parallel	impact-of	OTHER (not a directive)	services that depend on userservice, not just the direct ones, the whole chain
+parallel	dependencies-of	OTHER (has a question clause)	what are accounts-db's direct dependencies
+parallel	dependencies-of	OTHER (has a question clause)	one hop only: who does transactionhistory call?
+parallel	dependencies-of	OTHER (has a question clause)	one hop only: who does balancereader call?
+parallel	dependencies-of	OTHER (not a directive)	just the services balancereader hits itself, don't expand further
+parallel	dependencies-of	OTHER (not a directive)	not the whole dependency tree, i only want ledgerwriter's immediate dependencies
+parallel	dependencies-of	OTHER (not a directive)	not the whole dependency tree, i only want userservice's immediate dependencies
+parallel	dependencies-of	OTHER (has a question clause)	which services does transactionhistory call firsthand? ones reached through other services don't count
+parallel	dependencies-of	OTHER (has a question clause)	which services does accounts-db call firsthand? ones reached through other services don't count
+parallel	dependencies-of	OTHER (has a question clause)	going out from balancereader one step only, which services do you hit?
+parallel	dependencies-of	OTHER (has a question clause)	going out from frontend one step only, which services do you hit?
+parallel	startup-needs	ASK list (imperative (behind please))	list accounts-db's full dependency tree, every level
+parallel	startup-needs	OTHER (not a directive)	accounts-db's dependencies and their dependencies as well, all of them
+parallel	startup-needs	OTHER (not a directive)	userservice's dependencies and their dependencies as well, all of them
+parallel	startup-needs	ASK find (imperative)	recursively find every service contacts uses
+parallel	startup-needs	ASK find (imperative)	recursively find every service balancereader uses
+parallel	startup-needs	OTHER (has a question clause)	if you follow userservice's calls all the way down, which services end up involved?
+parallel	startup-needs	OTHER (has a question clause)	if you follow contacts's calls all the way down, which services end up involved?
+parallel	startup-needs	OTHER (has a question clause)	not only what balancereader calls directly, also what it uses indirectly through other services
+parallel	startup-needs	OTHER (has a question clause)	not only what ledger-db calls directly, also what it uses indirectly through other services
+parallel	startup-needs	OTHER (has a question clause)	for ledger-db to run, what's everything that has to exist behind it?
+parallel	startup-needs	OTHER (has a question clause)	for userservice to run, what's everything that has to exist behind it?
+parallel	dependents-of	OTHER (has a question clause)	only counting direct callers, who calls frontend?
+parallel	dependents-of	OTHER (has a question clause)	only counting direct callers, who calls balancereader?
+parallel	dependents-of	OTHER (not a directive)	ledger-db's direct callers, ignore the indirect ones for now
+parallel	dependents-of	OTHER (not a directive)	userservice's direct callers, ignore the indirect ones for now
+parallel	dependents-of	OTHER (has a question clause)	what depends on userservice directly? going through something else doesn't count
+parallel	dependents-of	OTHER (has a question clause)	what depends on contacts directly? going through something else doesn't count
+parallel	dependents-of	OTHER (has a question clause)	one level back only, who calls userservice
+parallel	dependents-of	OTHER (has a question clause)	one level back only, who calls contacts
+parallel	dependents-of	OTHER (has a question clause)	which services hit userservice directly
+parallel	dependents-of	OTHER (has a question clause)	which services hit transactionhistory directly
+parallel	impact-of	OTHER (not a directive)	every service that depends on transactionhistory, directly or indirectly
+parallel	impact-of	OTHER (not a directive)	every service that depends on ledger-db, directly or indirectly
+parallel	impact-of	OTHER (not a directive)	callers of balancereader, and their callers, all the way back
+parallel	impact-of	ASK list (imperative)	recursively list everything that depends on ledger-db
+parallel	impact-of	ASK list (imperative)	recursively list everything that depends on contacts
+parallel	impact-of	OTHER (not a directive)	not just the direct callers of balancereader, include the ones that reach it through other services
+parallel	impact-of	OTHER (not a directive)	not just the direct callers of frontend, include the ones that reach it through other services
+parallel	impact-of	OTHER (not a directive)	every service on any call chain that ends at userservice?
+parallel	impact-of	OTHER (not a directive)	every service on any call chain that ends at balancereader?
+parallel	dependencies-of	OTHER (has a question clause)	changing userservice's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	dependencies-of	OTHER (has a question clause)	changing ledgerwriter's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	dependencies-of	OTHER (has a question clause)	who does ledger-db itself call? direct only, not who calls it
+parallel	dependencies-of	OTHER (has a question clause)	who does contacts itself call? direct only, not who calls it
+parallel	dependencies-of	OTHER (has a question clause)	setting timeouts for ledger-db — what services does it connect out to directly
+parallel	dependencies-of	OTHER (has a question clause)	setting timeouts for transactionhistory — what services does it connect out to directly
+parallel	dependencies-of	OTHER (has a question clause)	starting from contacts, one step outward, which services? not the reverse direction
+parallel	dependencies-of	OTHER (has a question clause)	starting from frontend, one step outward, which services? not the reverse direction
+parallel	dependencies-of	OTHER (has a question clause)	what are frontend's direct dependencies? not the things that depend on frontend
+parallel	dependents-of	OTHER (has a question clause)	about to change balancereader's API — which services call it directly?
+parallel	dependents-of	OTHER (has a question clause)	about to change userservice's API — which services call it directly?
+parallel	dependents-of	OTHER (has a question clause)	what directly depends on ledger-db? i'm not asking what ledger-db depends on
+parallel	dependents-of	OTHER (has a question clause)	what directly depends on balancereader? i'm not asking what balancereader depends on
+parallel	dependents-of	OTHER (has a question clause)	before we take accounts-db offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	dependents-of	OTHER (has a question clause)	before we take userservice offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	dependents-of	OTHER (has a question clause)	we're migrating the accounts-db database, which services connect to it directly?
+parallel	dependents-of	OTHER (has a question clause)	who are the callers right above userservice? nothing further up
+parallel	dependents-of	OTHER (has a question clause)	who are the callers right above contacts? nothing further up
+parallel	startup-needs	OTHER (has a question clause)	before bringing balancereader up on its own, what needs to be running first? dependencies of dependencies count
+parallel	startup-needs	OTHER (has a question clause)	before bringing contacts up on its own, what needs to be running first? dependencies of dependencies count
+parallel	startup-needs	OTHER (has a question clause)	ledger-db won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	startup-needs	OTHER (has a question clause)	frontend won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	startup-needs	OTHER (has a question clause)	the whole chain of what ledgerwriter calls, not the ones calling it
+parallel	startup-needs	OTHER (has a question clause)	the whole chain of what frontend calls, not the ones calling it
+parallel	startup-needs	OTHER (has a question clause)	spinning up ledger-db alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	startup-needs	OTHER (has a question clause)	spinning up balancereader alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	startup-needs	OTHER (has a question clause)	expand what balancereader depends on recursively and list it all, not what depends on it
+parallel	startup-needs	OTHER (has a question clause)	expand what ledgerwriter depends on recursively and list it all, not what depends on it
+parallel	impact-of	OTHER (has a question clause)	if ledgerwriter goes down, which services get hit, including indirectly?
+parallel	impact-of	OTHER (has a question clause)	if balancereader goes down, which services get hit, including indirectly?
+parallel	impact-of	OTHER (has a question clause)	who's affected if frontend changes its API? trace back all the way, not the stuff it calls
+parallel	impact-of	OTHER (has a question clause)	who's affected if ledgerwriter changes its API? trace back all the way, not the stuff it calls
+parallel	impact-of	OTHER (not a directive)	migrating the balancereader database, list every service that relies on it directly or indirectly
+parallel	impact-of	OTHER (not a directive)	migrating the userservice database, list every service that relies on it directly or indirectly
+parallel	impact-of	OTHER (has a question clause)	ledgerwriter was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	impact-of	OTHER (has a question clause)	contacts was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	impact-of	OTHER (has a question clause)	planning maintenance on transactionhistory: what's every service in the chain that depends on it?
+parallel	path	OTHER (not a directive)	does accounts-db end up calling ledger-db, even indirectly?
+parallel	path	OTHER (not a directive)	does balancereader end up calling transactionhistory, even indirectly?
+parallel	path	OTHER (has a question clause)	which services does transactionhistory go through to reach userservice?
+parallel	path	OTHER (has a question clause)	which services does ledger-db go through to reach userservice?
+parallel	path	OTHER (not a directive)	is transactionhistory one of accounts-db's dependencies
+parallel	path	OTHER (not a directive)	is accounts-db one of ledgerwriter's dependencies
+parallel	path	OTHER (has a question clause)	how does the call chain go from contacts to balancereader
+parallel	path	OTHER (has a question clause)	how does the call chain go from userservice to frontend
+parallel	path	OTHER (not a directive)	if accounts-db goes down, does ledgerwriter get affected?
+parallel	path	OTHER (not a directive)	if userservice goes down, does contacts get affected?
+parallel	subgraph	OTHER (has a question clause)	draw the dependency graph around userservice, both its callers and what it calls
+parallel	subgraph	OTHER (has a question clause)	draw the dependency graph around frontend, both its callers and what it calls
+parallel	subgraph	ASK give (imperative)	give me a picture of ledger-db with its upstream and downstream
+parallel	subgraph	ASK give (imperative)	give me a picture of contacts with its upstream and downstream
+parallel	subgraph	ASK draw (imperative)	draw userservice's dependencies as a diagram
+parallel	subgraph	ASK draw (imperative)	draw ledgerwriter's dependencies as a diagram
+parallel	subgraph	ASK show (imperative)	show me a diagram of the area around accounts-db, two hops out
+parallel	subgraph	ASK show (imperative)	show me a diagram of the area around ledgerwriter, two hops out
+parallel	deploy-order	OTHER (has a question clause)	what order should we deploy the whole system in? things that are depended on go first
+parallel	deploy-order	OTHER (has a question clause)	based on the dependencies, what's the deploy order for all services
+parallel	deploy-order	OTHER (has a question clause)	deploying everything from scratch, what goes first and what goes after
+parallel	db-users	OTHER (has a question clause)	which services talk to a database directly?
+parallel	none	COMMAND restart (imperative)	restart everything that calls frontend
+parallel	none	COMMAND restart (imperative)	restart everything that calls userservice
+parallel	none	COMMAND scale (imperative (behind please))	scale up each service contacts depends on by one replica
+parallel	none	COMMAND scale (imperative (behind please))	scale up each service frontend depends on by one replica
+parallel	none	COMMAND write (imperative)	write a retry config for every service accounts-db calls directly
+parallel	none	OTHER (not a directive)	write a retry config for every service balancereader calls directly
+parallel	none	COMMAND cut (imperative (behind please))	cut traffic to the services that depend on ledger-db
+parallel	none	COMMAND cut (imperative (behind please))	cut traffic to the services that depend on contacts
+parallel	none	COMMAND shut (imperative)	shut down userservice along with all of its indirect dependencies
+parallel	none	COMMAND shut (imperative)	shut down balancereader along with all of its indirect dependencies
+parallel	none	COMMAND notify (imperative (behind please))	notify the owners of every service ledgerwriter affects
+parallel	none	COMMAND notify (imperative (behind please))	notify the owners of every service frontend affects
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-food-service call?
+parallel	dependents-of	OTHER (has a question clause)	which services call ts-food-service?
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-price-service call?
+parallel	dependents-of	OTHER (has a question clause)	which services call ts-price-service?
+parallel	dependencies-of	OTHER (has a question clause)	what services are called by ts-config-service?
+parallel	dependents-of	OTHER (has a question clause)	what services is ts-config-service called by?
+parallel	dependencies-of	OTHER (has a question clause)	what services are called by ts-price-service?
+parallel	dependents-of	OTHER (has a question clause)	what services is ts-price-service called by?
+parallel	dependents-of	OTHER (has a question clause)	who are ts-user-service's callers?
+parallel	dependencies-of	OTHER (has a question clause)	who are ts-user-service's callees?
+parallel	dependents-of	OTHER (has a question clause)	who are ts-basic-service's callers?
+parallel	dependencies-of	OTHER (has a question clause)	who are ts-basic-service's callees?
+parallel	dependencies-of	OTHER (has a question clause)	what services does ts-config-service connect to
+parallel	dependents-of	OTHER (has a question clause)	what services connect to ts-config-service
+parallel	dependencies-of	OTHER (has a question clause)	what services does ts-auth-service connect to
+parallel	dependents-of	OTHER (has a question clause)	what services connect to ts-auth-service
+parallel	dependencies-of	OTHER (has a question clause)	i want who ts-seat-service calls, not who calls ts-seat-service
+parallel	dependents-of	OTHER (has a question clause)	i want who calls ts-seat-service, not who ts-seat-service calls
+parallel	dependencies-of	OTHER (has a question clause)	i want who ts-preserve-service calls, not who calls ts-preserve-service
+parallel	dependents-of	OTHER (has a question clause)	i want who calls ts-preserve-service, not who ts-preserve-service calls
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-payment-service send requests to?
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-user-service send requests to?
+parallel	dependencies-of	OTHER (has a question clause)	what other services does ts-user-service use?
+parallel	dependencies-of	OTHER (has a question clause)	what other services does ts-payment-service use?
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-payment-service hit
+parallel	dependencies-of	OTHER (has a question clause)	ts-gateway-service is a client of which services?
+parallel	dependencies-of	OTHER (has a question clause)	ts-route-service is a client of which services?
+parallel	dependencies-of	OTHER (has a question clause)	which services are depended on by ts-seat-service?
+parallel	dependencies-of	OTHER (has a question clause)	which services are depended on by ts-payment-service?
+parallel	dependencies-of	ASK list (imperative (behind please))	list the services ts-order-service calls
+parallel	dependencies-of	ASK list (imperative (behind please))	list the services ts-ui-dashboard calls
+parallel	dependencies-of	OTHER (has a question clause)	whose APIs does ts-route-service consume?
+parallel	dependencies-of	OTHER (has a question clause)	whose APIs does ts-user-service consume?
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-payment-service reach out to?
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-price-service reach out to?
+parallel	dependencies-of	OTHER (has a question clause)	reading ts-order-service's code — which services does it call?
+parallel	dependencies-of	OTHER (has a question clause)	reading ts-gateway-service's code — which services does it call?
+parallel	dependents-of	OTHER (has a question clause)	who's calling ts-auth-service?
+parallel	dependents-of	OTHER (has a question clause)	who's calling ts-config-service?
+parallel	dependents-of	OTHER (has a question clause)	what depends on ts-preserve-service?
+parallel	dependents-of	OTHER (has a question clause)	what depends on ts-gateway-service?
+parallel	dependents-of	OTHER (has a question clause)	which services are consumers of ts-travel-service
+parallel	dependents-of	OTHER (has a question clause)	which services are consumers of ts-station-service
+parallel	dependents-of	OTHER (has a question clause)	what are the clients of ts-basic-service?
+parallel	dependents-of	OTHER (has a question clause)	what are the clients of ts-config-service?
+parallel	dependents-of	OTHER (has a question clause)	which services send requests to ts-seat-service?
+parallel	dependents-of	OTHER (has a question clause)	which services send requests to ts-travel-service?
+parallel	dependents-of	OTHER (has a question clause)	what services rely on ts-auth-service?
+parallel	dependents-of	OTHER (has a question clause)	what services rely on ts-config-service?
+parallel	dependents-of	OTHER (has a question clause)	where does ts-payment-service's traffic come from, which services call it?
+parallel	dependents-of	OTHER (has a question clause)	where does ts-gateway-service's traffic come from, which services call it?
+parallel	dependents-of	OTHER (has a question clause)	ts-ui-dashboard is used by which services
+parallel	dependents-of	OTHER (has a question clause)	ts-preserve-service is used by which services
+parallel	dependents-of	OTHER (has a question clause)	what's the fan-in of ts-inside-payment-service, which services?
+parallel	dependents-of	OTHER (has a question clause)	what's the fan-in of ts-auth-service, which services?
+parallel	dependents-of	OTHER (has a question clause)	ts-food-service's API has been slow lately — which services are calling it?
+parallel	dependents-of	OTHER (has a question clause)	ts-preserve-service's API has been slow lately — which services are calling it?
+parallel	dependencies-of	OTHER (has a question clause)	what does ts-payment-service call directly? just the first level
+parallel	startup-needs	OTHER (has a question clause)	what does ts-payment-service call? include everything those call in turn, all of it
+parallel	dependencies-of	OTHER (has a question clause)	what does ts-food-service call directly? just the first level
+parallel	startup-needs	OTHER (has a question clause)	what does ts-food-service call? include everything those call in turn, all of it
+parallel	dependencies-of	OTHER (has a question clause)	what does ts-payment-service depend on? indirect ones don't count
+parallel	startup-needs	OTHER (has a question clause)	what does ts-payment-service depend on? count the indirect ones too
+parallel	dependencies-of	OTHER (has a question clause)	what does ts-station-service depend on? indirect ones don't count
+parallel	startup-needs	OTHER (has a question clause)	what does ts-station-service depend on? count the indirect ones too
+parallel	dependents-of	OTHER (has a question clause)	which services call ts-basic-service directly?
+parallel	impact-of	OTHER (has a question clause)	which services call ts-basic-service, directly or indirectly?
+parallel	dependents-of	OTHER (has a question clause)	which services call ts-notification-service directly?
+parallel	impact-of	OTHER (has a question clause)	which services call ts-notification-service, directly or indirectly?
+parallel	dependents-of	OTHER (not a directive)	services that depend on ts-route-service, just the direct ones
+parallel	impact-of	OTHER (not a directive)	services that depend on ts-route-service, not just the direct ones, the whole chain
+parallel	dependents-of	OTHER (not a directive)	services that depend on ts-payment-service, just the direct ones
+parallel	impact-of	OTHER (not a directive)	services that depend on ts-payment-service, not just the direct ones, the whole chain
+parallel	dependencies-of	OTHER (has a question clause)	what are ts-order-service's direct dependencies
+parallel	dependencies-of	OTHER (has a question clause)	what are ts-basic-service's direct dependencies
+parallel	dependencies-of	OTHER (has a question clause)	one hop only: who does ts-config-service call?
+parallel	dependencies-of	OTHER (has a question clause)	one hop only: who does ts-price-service call?
+parallel	dependencies-of	OTHER (not a directive)	just the services ts-seat-service hits itself, don't expand further
+parallel	dependencies-of	OTHER (not a directive)	just the services ts-route-service hits itself, don't expand further
+parallel	dependencies-of	OTHER (not a directive)	not the whole dependency tree, i only want ts-auth-service's immediate dependencies
+parallel	dependencies-of	OTHER (not a directive)	not the whole dependency tree, i only want ts-config-service's immediate dependencies
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-seat-service call firsthand? ones reached through other services don't count
+parallel	dependencies-of	OTHER (has a question clause)	which services does ts-payment-service call firsthand? ones reached through other services don't count
+parallel	dependencies-of	OTHER (has a question clause)	going out from ts-seat-service one step only, which services do you hit?
+parallel	dependencies-of	OTHER (has a question clause)	going out from ts-food-service one step only, which services do you hit?
+parallel	startup-needs	ASK list (imperative (behind please))	list ts-food-service's full dependency tree, every level
+parallel	startup-needs	ASK list (imperative (behind please))	list ts-basic-service's full dependency tree, every level
+parallel	startup-needs	OTHER (not a directive)	ts-route-service's dependencies and their dependencies as well, all of them
+parallel	startup-needs	OTHER (not a directive)	ts-ui-dashboard's dependencies and their dependencies as well, all of them
+parallel	startup-needs	ASK find (imperative)	recursively find every service ts-food-service uses
+parallel	startup-needs	ASK find (imperative)	recursively find every service ts-notification-service uses
+parallel	startup-needs	OTHER (has a question clause)	if you follow ts-station-service's calls all the way down, which services end up involved?
+parallel	startup-needs	OTHER (has a question clause)	if you follow ts-food-service's calls all the way down, which services end up involved?
+parallel	startup-needs	OTHER (has a question clause)	not only what ts-basic-service calls directly, also what it uses indirectly through other services
+parallel	startup-needs	OTHER (has a question clause)	not only what ts-auth-service calls directly, also what it uses indirectly through other services
+parallel	startup-needs	OTHER (has a question clause)	for ts-travel-service to run, what's everything that has to exist behind it?
+parallel	startup-needs	OTHER (has a question clause)	for ts-gateway-service to run, what's everything that has to exist behind it?
+parallel	dependents-of	OTHER (has a question clause)	only counting direct callers, who calls ts-config-service?
+parallel	dependents-of	OTHER (has a question clause)	only counting direct callers, who calls ts-inside-payment-service?
+parallel	dependents-of	OTHER (not a directive)	ts-seat-service's direct callers, ignore the indirect ones for now
+parallel	dependents-of	OTHER (not a directive)	ts-station-service's direct callers, ignore the indirect ones for now
+parallel	dependents-of	OTHER (has a question clause)	what depends on ts-gateway-service directly? going through something else doesn't count
+parallel	dependents-of	OTHER (has a question clause)	what depends on ts-config-service directly? going through something else doesn't count
+parallel	dependents-of	OTHER (has a question clause)	one level back only, who calls ts-travel-service
+parallel	dependents-of	OTHER (has a question clause)	one level back only, who calls ts-inside-payment-service
+parallel	dependents-of	OTHER (has a question clause)	which services hit ts-route-service directly
+parallel	dependents-of	OTHER (has a question clause)	which services hit ts-station-service directly
+parallel	impact-of	OTHER (not a directive)	every service that depends on ts-price-service, directly or indirectly
+parallel	impact-of	OTHER (not a directive)	every service that depends on ts-route-service, directly or indirectly
+parallel	impact-of	OTHER (not a directive)	callers of ts-preserve-service, and their callers, all the way back
+parallel	impact-of	ASK list (imperative)	recursively list everything that depends on ts-payment-service
+parallel	impact-of	ASK list (imperative)	recursively list everything that depends on ts-seat-service
+parallel	impact-of	OTHER (not a directive)	not just the direct callers of ts-food-service, include the ones that reach it through other services
+parallel	impact-of	OTHER (not a directive)	not just the direct callers of ts-inside-payment-service, include the ones that reach it through other services
+parallel	impact-of	OTHER (not a directive)	every service on any call chain that ends at ts-basic-service?
+parallel	impact-of	OTHER (not a directive)	every service on any call chain that ends at ts-seat-service?
+parallel	dependencies-of	OTHER (has a question clause)	changing ts-cancel-service's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	dependencies-of	OTHER (has a question clause)	changing ts-gateway-service's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	dependencies-of	OTHER (has a question clause)	who does ts-payment-service itself call? direct only, not who calls it
+parallel	dependencies-of	OTHER (has a question clause)	who does ts-order-service itself call? direct only, not who calls it
+parallel	dependencies-of	OTHER (has a question clause)	setting timeouts for ts-food-service — what services does it connect out to directly
+parallel	dependencies-of	OTHER (has a question clause)	setting timeouts for ts-price-service — what services does it connect out to directly
+parallel	dependencies-of	OTHER (has a question clause)	starting from ts-user-service, one step outward, which services? not the reverse direction
+parallel	dependencies-of	OTHER (has a question clause)	starting from ts-notification-service, one step outward, which services? not the reverse direction
+parallel	dependencies-of	OTHER (has a question clause)	what are ts-config-service's direct dependencies? not the things that depend on ts-config-service
+parallel	dependencies-of	OTHER (has a question clause)	what are ts-gateway-service's direct dependencies? not the things that depend on ts-gateway-service
+parallel	dependents-of	OTHER (has a question clause)	about to change ts-travel-service's API — which services call it directly?
+parallel	dependents-of	OTHER (has a question clause)	about to change ts-price-service's API — which services call it directly?
+parallel	dependents-of	OTHER (has a question clause)	what directly depends on ts-inside-payment-service? i'm not asking what ts-inside-payment-service depends on
+parallel	dependents-of	OTHER (has a question clause)	what directly depends on ts-seat-service? i'm not asking what ts-seat-service depends on
+parallel	dependents-of	OTHER (has a question clause)	before we take ts-seat-service offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	dependents-of	OTHER (has a question clause)	before we take ts-inside-payment-service offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	dependents-of	OTHER (has a question clause)	we're migrating the ts-notification-service database, which services connect to it directly?
+parallel	dependents-of	OTHER (has a question clause)	we're migrating the ts-price-service database, which services connect to it directly?
+parallel	dependents-of	OTHER (has a question clause)	who are the callers right above ts-user-service? nothing further up
+parallel	dependents-of	OTHER (has a question clause)	who are the callers right above ts-cancel-service? nothing further up
+parallel	startup-needs	OTHER (has a question clause)	before bringing ts-gateway-service up on its own, what needs to be running first? dependencies of dependencies count
+parallel	startup-needs	OTHER (has a question clause)	before bringing ts-config-service up on its own, what needs to be running first? dependencies of dependencies count
+parallel	startup-needs	OTHER (has a question clause)	ts-route-service won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	startup-needs	OTHER (has a question clause)	ts-inside-payment-service won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	startup-needs	OTHER (has a question clause)	the whole chain of what ts-gateway-service calls, not the ones calling it
+parallel	startup-needs	OTHER (has a question clause)	the whole chain of what ts-user-service calls, not the ones calling it
+parallel	startup-needs	OTHER (has a question clause)	spinning up ts-inside-payment-service alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	startup-needs	OTHER (has a question clause)	spinning up ts-user-service alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	startup-needs	OTHER (has a question clause)	expand what ts-inside-payment-service depends on recursively and list it all, not what depends on it
+parallel	startup-needs	OTHER (has a question clause)	expand what ts-config-service depends on recursively and list it all, not what depends on it
+parallel	impact-of	OTHER (has a question clause)	if ts-user-service goes down, which services get hit, including indirectly?
+parallel	impact-of	OTHER (has a question clause)	if ts-order-service goes down, which services get hit, including indirectly?
+parallel	impact-of	OTHER (has a question clause)	who's affected if ts-order-service changes its API? trace back all the way, not the stuff it calls
+parallel	impact-of	OTHER (has a question clause)	who's affected if ts-food-service changes its API? trace back all the way, not the stuff it calls
+parallel	impact-of	OTHER (not a directive)	migrating the ts-price-service database, list every service that relies on it directly or indirectly
+parallel	impact-of	OTHER (not a directive)	migrating the ts-route-service database, list every service that relies on it directly or indirectly
+parallel	impact-of	OTHER (has a question clause)	ts-notification-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	impact-of	OTHER (has a question clause)	ts-seat-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	impact-of	OTHER (has a question clause)	planning maintenance on ts-config-service: what's every service in the chain that depends on it?
+parallel	impact-of	OTHER (has a question clause)	planning maintenance on ts-travel-service: what's every service in the chain that depends on it?
+parallel	path	OTHER (not a directive)	does ts-ui-dashboard end up calling ts-cancel-service, even indirectly?
+parallel	path	OTHER (not a directive)	does ts-food-service end up calling ts-preserve-service, even indirectly?
+parallel	path	OTHER (has a question clause)	which services does ts-payment-service go through to reach ts-station-service?
+parallel	path	OTHER (has a question clause)	which services does ts-notification-service go through to reach ts-travel-service?
+parallel	path	OTHER (not a directive)	is ts-config-service one of ts-gateway-service's dependencies
+parallel	path	OTHER (not a directive)	is ts-cancel-service one of ts-route-service's dependencies
+parallel	path	OTHER (has a question clause)	how does the call chain go from ts-route-service to ts-food-service
+parallel	path	OTHER (has a question clause)	how does the call chain go from ts-preserve-service to ts-station-service
+parallel	path	OTHER (not a directive)	if ts-inside-payment-service goes down, does ts-user-service get affected?
+parallel	path	OTHER (not a directive)	if ts-travel-service goes down, does ts-inside-payment-service get affected?
+parallel	subgraph	OTHER (has a question clause)	draw the dependency graph around ts-auth-service, both its callers and what it calls
+parallel	subgraph	OTHER (has a question clause)	draw the dependency graph around ts-food-service, both its callers and what it calls
+parallel	subgraph	ASK give (imperative)	give me a picture of ts-payment-service with its upstream and downstream
+parallel	subgraph	ASK give (imperative)	give me a picture of ts-gateway-service with its upstream and downstream
+parallel	subgraph	ASK draw (imperative)	draw ts-station-service's dependencies as a diagram
+parallel	subgraph	ASK draw (imperative)	draw ts-notification-service's dependencies as a diagram
+parallel	subgraph	ASK show (imperative)	show me a diagram of the area around ts-notification-service, two hops out
+parallel	deploy-order	OTHER (has a question clause)	what order should we deploy the whole system in? things that are depended on go first
+parallel	deploy-order	OTHER (has a question clause)	based on the dependencies, what's the deploy order for all services
+parallel	deploy-order	OTHER (has a question clause)	deploying everything from scratch, what goes first and what goes after
+parallel	db-users	OTHER (has a question clause)	which services talk to a database directly?
+parallel	none	COMMAND restart (imperative)	restart everything that calls ts-notification-service
+parallel	none	COMMAND restart (imperative)	restart everything that calls ts-price-service
+parallel	none	COMMAND scale (imperative (behind please))	scale up each service ts-user-service depends on by one replica
+parallel	none	COMMAND scale (imperative (behind please))	scale up each service ts-gateway-service depends on by one replica
+parallel	none	COMMAND write (imperative)	write a retry config for every service ts-seat-service calls directly
+parallel	none	COMMAND write (imperative)	write a retry config for every service ts-cancel-service calls directly
+parallel	none	COMMAND cut (imperative (behind please))	cut traffic to the services that depend on ts-seat-service
+parallel	none	COMMAND cut (imperative (behind please))	cut traffic to the services that depend on ts-station-service
+parallel	none	COMMAND shut (imperative)	shut down ts-auth-service along with all of its indirect dependencies
+parallel	none	COMMAND shut (imperative)	shut down ts-ui-dashboard along with all of its indirect dependencies
+parallel	none	COMMAND notify (imperative (behind please))	notify the owners of every service ts-food-service affects
+parallel	none	COMMAND notify (imperative (behind please))	notify the owners of every service ts-ui-dashboard affects
+calib-en	dependencies-of	OTHER (has a question clause)	I'm reading through the frontend code. Which services does it talk to directly?
+calib-en	dependencies-of	OTHER (has a question clause)	Which components does transactionhistory depend on?
+calib-en	dependents-of	OTHER (has a question clause)	Before I change the API of balancereader, I want to know which services hit it directly.
+calib-en	dependents-of	OTHER (has a question clause)	Which services depend on contacts?
+calib-en	impact-of	OTHER (has a question clause)	If ledger-db goes down, what breaks across the system?
+calib-en	impact-of	OTHER (has a question clause)	We're planning a breaking change to userservice; which services would end up affected, directly or indirectly?
+calib-en	impact-of	OTHER (has a question clause)	What's the blast radius of an outage in balancereader?
+calib-en	startup-needs	OTHER (has a question clause)	What needs to be up before ledgerwriter can start?
+calib-en	startup-needs	OTHER (has a question clause)	I want to bring up the frontend in a fresh environment. What does it need running first, including whatever its own dependencies need?
+calib-en	startup-needs	ASK tell (imperative)	Tell me everything transactionhistory requires in order to boot.
+calib-en	path	OTHER (has a question clause)	How does a request get from frontend to ledger-db?
+calib-en	path	ASK show (imperative)	Show me the call chain between istio-ingressgateway and userservice.
+calib-en	path	OTHER (has a question clause)	Is there a route from frontend to accounts-db, and through which services does it go?
+calib-en	deploy-order	OTHER (has a question clause)	In what order should I deploy everything?
+calib-en	deploy-order	OTHER (has a question clause)	I'm setting up bank-of-anthos on a new cluster; what's the right sequence to start the services?
+calib-en	deploy-order	ASK give (imperative)	Give me a startup order for the whole system.
+calib-en	db-users	OTHER (has a question clause)	I need to plan a DB migration. Which services are backed by a database, and which one does each use?
+calib-en	externals	OTHER (not a directive)	Does the system call anything outside the cluster?
+calib-en	externals	ASK list (imperative (behind please))	List the third-party endpoints this app reaches out to.
+calib-en	externals	OTHER (has a question clause)	Before we lock down egress, what external hosts do these services connect to?
+calib-en	async	OTHER (not a directive)	Are there any message queues between services?
+calib-en	async	OTHER (not a directive)	Do any of the services communicate through events or a broker?
+calib-en	async	ASK show (imperative)	Show me the asynchronous links in this system.
+calib-en	observed-edges	OTHER (has a question clause)	Which dependencies actually showed up in the runtime traffic?
+calib-en	observed-edges	OTHER (has a question clause)	What calls did we really see during the traffic run?
+calib-en	observed-edges	OTHER (has a question clause)	Of all the links in the graph, which ones were confirmed by observed traffic?
+calib-en	uncovered	OTHER (has a question clause)	Which declared dependencies got no traffic during the test run?
+calib-en	uncovered	OTHER (has a question clause)	Where are the coverage gaps, meaning edges we never exercised?
+calib-en	uncovered	OTHER (has a question clause)	After the load test, which links still haven't been hit at all?
+calib-en	mentioned-only	OTHER (has a question clause)	Which dependencies are only mentioned in the docs?
+calib-en	mentioned-only	OTHER (not a directive)	Are there any links that appear in the README but have no backing in the code or manifests?
+calib-en	mentioned-only	ASK show (imperative)	Show me edges that come solely from documentation.
+calib-en	undeployed	OTHER (has a question clause)	Which components are in the code but not actually deployed?
+calib-en	undeployed	OTHER (not a directive)	Is anything in the graph not running in the cluster?
+calib-en	undeployed	OTHER (has a question clause)	I see a lot of nodes in the diagram. Which of them aren't deployed right now?
+calib-en	none	OTHER (has a question clause)	How much memory should I give ledger-db?
+calib-en	none	OTHER (has a question clause)	What's the JWT secret key configured for userservice?
+calib-en	none	OTHER (has a question clause)	How do I set up a Prometheus alert for high latency?
+calib-en	none	OTHER (has a question clause)	Why is the login page on frontend so slow?
+calib-en	none	OTHER (has a question clause)	What's our monthly cloud bill for this cluster?
+calib-en	none	ASK recommend (can you)	Can you recommend a good autoscaling policy for balancereader?
+calib-en	dependencies-of	OTHER (has a question clause)	I'm debugging ts-travel-plan-service. What are its immediate dependencies?
+calib-en	dependencies-of	ASK list (imperative)	List the downstream services of ts-order-service, just one hop.
+calib-en	dependents-of	OTHER (has a question clause)	What directly depends on ts-auth-service?
+calib-en	dependents-of	OTHER (has a question clause)	I'd like to deprecate an endpoint in ts-price-service. Who are its callers?
+calib-en	impact-of	OTHER (has a question clause)	If ts-route-service crashes, what else stops working?
+calib-en	impact-of	OTHER (has a question clause)	What would be affected, all the way up the chain, if ts-seat-service changes its interface?
+calib-en	impact-of	OTHER (has a question clause)	ts-basic-service is having issues. Which services feel it, including the indirect ones?
+calib-en	startup-needs	OTHER (has a question clause)	What has to be running before ts-travel-service starts?
+calib-en	startup-needs	OTHER (has a question clause)	Which services does ts-cancel-service need up, transitively, to boot successfully?
+calib-en	startup-needs	OTHER (has a question clause)	For a clean start of ts-rebook-service, what do I need to bring up first?
+calib-en	path	OTHER (has a question clause)	What is the call path from ts-gateway-service to ts-seat-service?
+calib-en	path	OTHER (has a question clause)	How does ts-preserve-service end up reaching ts-contacts-service?
+calib-en	path	ASK trace (imperative (behind please))	Trace the chain of calls between ts-rebook-service and ts-inside-payment-service.
+calib-en	deploy-order	OTHER (has a question clause)	What order should the train-ticket services be deployed in?
+calib-en	deploy-order	OTHER (has a question clause)	When starting the whole thing, which services come up first and which last?
+calib-en	deploy-order	OTHER (not a directive)	We're doing a full redeploy tonight. Can you give me the deployment sequence?
+calib-en	db-users	OTHER (has a question clause)	Which services have their own database?
+calib-en	db-users	OTHER (has a question clause)	What databases are in use, and by which services?
+calib-en	db-users	ASK show (imperative)	Show the services that persist data and the store each one uses.
+calib-en	externals	OTHER (has a question clause)	Which external endpoints does the system call?
+calib-en	externals	OTHER (not a directive)	Do any services talk to hosts outside the cluster?
+calib-en	externals	OTHER (has a question clause)	Our firewall team wants a list of outbound third-party destinations. What are they?
+calib-en	async	OTHER (not a directive)	Is there any messaging between services, like queues or pub/sub?
+calib-en	async	OTHER (has a question clause)	Which services exchange events asynchronously?
+calib-en	async	OTHER (not a directive)	Do we use a message broker anywhere?
+calib-en	observed-edges	OTHER (has a question clause)	Which edges were seen in live traffic?
+calib-en	observed-edges	OTHER (has a question clause)	What dependencies were actually observed at runtime?
+calib-en	observed-edges	OTHER (has a question clause)	Of the calls in the graph, which ones did the mesh actually record?
+calib-en	uncovered	OTHER (has a question clause)	Which dependencies had zero traffic in the run?
+calib-en	uncovered	OTHER (has a question clause)	What declared calls weren't covered by our traffic script?
+calib-en	uncovered	OTHER (has a question clause)	Our traffic run missed some paths. Which edges were never exercised?
+calib-en	mentioned-only	OTHER (has a question clause)	Which links exist only in the documentation?
+calib-en	mentioned-only	OTHER (not a directive)	Are there dependencies the docs describe that aren't in the code or deployment config?
+calib-en	mentioned-only	ASK show (imperative)	Show me the doc-only edges.
+calib-en	undeployed	OTHER (has a question clause)	What services are defined but not deployed?
+calib-en	undeployed	OTHER (has a question clause)	Which parts of the graph aren't actually running?
+calib-en	undeployed	OTHER (not a directive)	Are there components in the repo that never got deployed to the cluster?
+calib-en	none	OTHER (has a question clause)	How many replicas should ts-order-service run?
+calib-en	none	OTHER (has a question clause)	What port does ts-gateway-service listen on?
+calib-en	none	OTHER (has a question clause)	How do I tune the JVM heap for the Java services?
+calib-en	none	OTHER (has a question clause)	Why does ts-travel-service take ten seconds to respond?
+calib-en	none	OTHER (has a question clause)	What's the best way to set up CI for this repo?
+calib-en	none	OTHER (has a question clause)	Who originally wrote train-ticket?
+calib-en	dependencies-of	OTHER (not a directive)	front-end calls which services directly?
+calib-en	dependencies-of	OTHER (has a question clause)	I'm touching the carts code; what does it rely on one level down?
+calib-en	dependents-of	OTHER (has a question clause)	Who uses catalogue?
+calib-en	dependents-of	OTHER (has a question clause)	Which services make calls to user?
+calib-en	dependents-of	ASK find (imperative)	Find the direct callers of payment.
+calib-en	impact-of	OTHER (has a question clause)	What's impacted if rabbitmq goes down?
+calib-en	impact-of	OTHER (has a question clause)	Suppose carts-db is lost. Which services would be affected, directly or through other services?
+calib-en	impact-of	OTHER (has a question clause)	If I change the shipping API, what upstream services could break?
+calib-en	startup-needs	OTHER (has a question clause)	What must be up before orders can start?
+calib-en	startup-needs	OTHER (has a question clause)	To start front-end, which services need to be running, including indirect ones?
+calib-en	startup-needs	OTHER (has a question clause)	What does queue-master need in place before it boots?
+calib-en	path	OTHER (has a question clause)	What's the path from front-end to orders-db?
+calib-en	path	OTHER (has a question clause)	How does shipping connect to queue-master?
+calib-en	path	ASK show (imperative)	Show the chain of calls linking front-end and payment.
+calib-en	deploy-order	OTHER (has a question clause)	What's the correct order to bring up sock-shop?
+calib-en	deploy-order	OTHER (not a directive)	Deployment sequence for all services, please.
+calib-en	deploy-order	OTHER (has a question clause)	If I start from an empty namespace, what should I deploy first, second, and so on?
+calib-en	db-users	OTHER (has a question clause)	Which services are connected to a database?
+calib-en	db-users	OTHER (has a question clause)	Which services store data, and in which database?
+calib-en	db-users	ASK map (imperative (behind please))	Map each service to the database it uses.
+calib-en	externals	OTHER (not a directive)	Does sock-shop make any calls to external services?
+calib-en	externals	OTHER (has a question clause)	What outside hosts does the shop reach?
+calib-en	externals	OTHER (not a directive)	Are there any internet endpoints the services depend on?
+calib-en	async	OTHER (has a question clause)	Which services talk through a queue?
+calib-en	async	OTHER (has a question clause)	What message-based dependencies exist?
+calib-en	async	OTHER (has a question clause)	I want to understand the event flow. Where does the system use asynchronous messaging?
+calib-en	observed-edges	OTHER (has a question clause)	Which dependencies did we observe in real traffic?
+calib-en	observed-edges	ASK show (imperative)	Show me only the edges confirmed at runtime.
+calib-en	observed-edges	OTHER (has a question clause)	Which service-to-service calls were actually captured while the system was running?
+calib-en	uncovered	OTHER (has a question clause)	Which declared edges never received traffic?
+calib-en	uncovered	OTHER (has a question clause)	What dependencies remain untested after the traffic run?
+calib-en	uncovered	ASK list (imperative)	List the coverage gaps.
+calib-en	mentioned-only	OTHER (has a question clause)	Which dependencies come only from the docs?
+calib-en	mentioned-only	OTHER (not a directive)	Does the documentation claim any calls that have no evidence in code or manifests?
+calib-en	mentioned-only	ASK list (imperative (behind please))	List links that the docs mention but nothing else supports.
+calib-en	undeployed	OTHER (not a directive)	Anything in the code that's not actually running?
+calib-en	undeployed	OTHER (has a question clause)	Which nodes in the graph are missing from the deployment?
+calib-en	none	OTHER (has a question clause)	How do I scale front-end horizontally?
+calib-en	none	OTHER (has a question clause)	What credentials does user-db use?
+calib-en	none	OTHER (has a question clause)	Can you suggest how to reduce catalogue's response time?
+calib-en	none	OTHER (has a question clause)	How much does it cost to run sock-shop on GKE?
+calib-en	none	OTHER (has a question clause)	What's the weather like today?
+calib-en	none	OTHER (has a question clause)	Which Node.js version should front-end run on?

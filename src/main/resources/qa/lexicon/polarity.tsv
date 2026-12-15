@@ -1,0 +1,9 @@
+# 否定字典（英文）：ObservationPolarity 判斷問句要的是「沒觀測到」還是「有觀測到」。
+# 否定落在哪裡由 CoreNLP 的依存句法決定；否定詞（not、never、no、zero、without…）與字首 un- 是封閉的一小類，寫在程式裡。
+# 這裡只剩兩類要列的詞，沒有「觀測」類的詞表。pattern 是正規表示式，要整個比對一個小寫的詞。
+# 欄位：category<TAB>pattern<TAB>source
+#   cue-governor 本身帶否定意思的詞（lack evidence, failed to exercise, traffic is missing）
+#   declared     宣告、靜態：否定落在這類詞上是「宣告的不算」，要的是有觀測到的
+category	pattern	source
+cue-governor	lack(s|ed|ing)?|fail(s|ed|ing)?|miss(es|ed|ing)?|absent|unable	*SEM 2012 shared task (lexical cues: fail, lack, absence)
+declared	declar(e|es|ed|ation|ations)|static(ally)?|configured|defined|listed|inferr?ed|claimed|documented	≤12/08 EXCLUDES_DECLARED

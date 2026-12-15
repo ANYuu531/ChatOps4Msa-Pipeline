@@ -112,6 +112,16 @@ final class DirectionParser {
         }
     }
 
+    /** The enhanced++ dependency graph of one English sentence as written (no service placeholder); needs {@link #enabled()}. */
+    static SemanticGraph graph(String sentence) {
+        CoreDocument doc = new CoreDocument(sentence);
+        synchronized (DirectionParser.class) {
+            nlp().annotate(doc);
+        }
+        return doc.sentences().isEmpty() ? new SemanticGraph()
+                : doc.sentences().get(0).coreMap().get(SemanticGraphCoreAnnotations.EnhancedPlusPlusDependenciesAnnotation.class);
+    }
+
     /** One clause, parsed, with the tokens each dictionary pattern covers. */
     static final class Parse {
         final SemanticGraph g;

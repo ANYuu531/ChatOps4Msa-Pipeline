@@ -268,7 +268,8 @@ public class QuestionRefinerHoldoutTest {
         StringBuilder sb = new StringBuilder(CalibrationSupport.csvRow("project", "lang", "has_node", "expected", "question",
                 "router_intent", "router_score", "router_runner_up", "router_confident",
                 "refinable", "shortlist", "model_intent", "rewrite", "rewrite_route", "judge", "rewrite_outcome", "pick_outcome",
-                "planner_intents", "planner_outcome", "pipeline_outcome", "note", "planner_raw_intents", "direction_scope"));
+                "planner_intents", "planner_outcome", "pipeline_outcome", "note", "planner_raw_intents", "direction_scope",
+                "polarity", "router_scores"));
         for (Row r : rows) {
             SemanticRouter.Decision d = r.route(cur.t, cur.m, cur.h);
             boolean deferred = !d.confident;
@@ -283,9 +284,22 @@ public class QuestionRefinerHoldoutTest {
                     deferred ? r.rewriteOutcome(cur.t, cur.m, cur.h) : "", deferred ? r.pickOutcome() : "",
                     r.plannerIntents(), r.plannerOutcome() + (r.planError.isEmpty() ? "" : " (" + r.planError + ")"),
                     deferred ? r.pipelineOutcome(cur.t, cur.m, cur.h) : "", r.row.note,
-                    r.rawPlannerIntents(), DirectionScope.read(r.row.question, r.mentioned).toString()));
+                    r.rawPlannerIntents(), DirectionScope.read(r.row.question, r.mentioned).toString(),
+                    ObservationPolarity.read(r.row.question).toString(), allScores(r.scores)));
         }
         Files.writeString(CalibrationSupport.OUT_DIR.resolve("refine-per-question.csv"), sb.toString());
+    }
+
+    /** Every intent's raw cosine ("intent=0.612;…", before the router's rules), for conformal_router.py. */
+    private static String allScores(Map<String, Double> scores) {
+        if (scores == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Double> e : scores.entrySet()) {
+            if (e.getValue() == null || e.getValue().isInfinite()) continue;
+            if (sb.length() > 0) sb.append(';');
+            sb.append(e.getKey()).append('=').append(CalibrationSupport.fmt(e.getValue()));
+        }
+        return sb.toString();
     }
 
     private static Map<String, Predicate<Row>> groups() {

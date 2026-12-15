@@ -1,0 +1,1010 @@
+set	project	expected	regex	parse	question
+0914	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list everything frontend sends requests to
+0914	sock-shop	dependencies-of	UNKNOWN	UNKNOWN	which backends does front-end rely on?
+0914	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what are the outgoing calls of ts-travel-service?
+0914	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	name the services that send requests into userservice
+0914	sock-shop	dependents-of	UNKNOWN	UNKNOWN	who are the consumers of the catalogue API?
+0914	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services end up calling ts-order-service?
+0914	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	if ledger-db went offline, which services would feel it?
+0914	sock-shop	impact-of	UNKNOWN	UNKNOWN	what is the fallout of a user service outage?
+0914	train-ticket	impact-of	UNKNOWN	UNKNOWN	how far does a failure in ts-seat-service propagate?
+0914	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	before starting transactionhistory, what needs to be healthy?
+0914	sock-shop	startup-needs	UNKNOWN	UNKNOWN	what does queue-master require to be available at boot?
+0914	train-ticket	startup-needs	UNKNOWN	UNKNOWN	for ts-rebook-service to come up cleanly, which services must already be up?
+0914	bank-of-anthos	path	UNKNOWN	UNKNOWN	trace the hops between contacts and accounts-db
+0914	sock-shop	path	UNKNOWN	UNKNOWN	is orders connected to payment, directly or through something else?
+0914	train-ticket	path	UNKNOWN	UNKNOWN	what chain of calls leads from ts-preserve-service to ts-price-service?
+0914	bank-of-anthos	uncovered	UNKNOWN	UNKNOWN	which dependencies are still waiting for a request to cross them?
+0914	sock-shop	uncovered	UNKNOWN	UNKNOWN	what share of the declared edges did the load test actually hit?
+0914	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: no request)	give me the edges no request has touched yet
+0914	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	show the edges backed by live mesh telemetry
+0914	sock-shop	observed-edges	UNKNOWN	UNKNOWN	which calls did the service mesh record during the run?
+0914	train-ticket	observed-edges	UNKNOWN	UNKNOWN	which of the arrows are solid, i.e. verified at runtime?
+0914	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	which services open connections to accounts-db or ledger-db?
+0914	sock-shop	db-users	UNKNOWN	UNKNOWN	list the services that keep state in a database
+0914	train-ticket	db-users	UNKNOWN	UNKNOWN	where does data get persisted, and by which services?
+0914	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	give me a rollout sequence that respects the dependencies
+0914	sock-shop	deploy-order	UNKNOWN	UNKNOWN	in which order should the manifests be applied?
+0914	train-ticket	deploy-order	UNKNOWN	UNKNOWN	what's a safe bring-up sequence for all the services?
+0914	bank-of-anthos	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	are there services the graph knows about that have no running deployment?
+0914	sock-shop	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what is missing from the namespace compared to the code?
+0914	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which components exist in the repo but were never deployed?
+0914	bank-of-anthos	externals	UNKNOWN	UNKNOWN	does anything leave the cluster to reach an internet host?
+0914	sock-shop	externals	UNKNOWN	UNKNOWN	list the third-party endpoints the system relies on
+0914	train-ticket	externals	UNKNOWN	UNKNOWN	which calls go out to hosts outside the mesh?
+0914	bank-of-anthos	async	UNKNOWN	UNKNOWN	do any services talk through a queue instead of HTTP?
+0914	sock-shop	async	UNKNOWN	UNKNOWN	how does queue-master get its work, via a broker?
+0914	train-ticket	async	UNKNOWN	UNKNOWN	which services emit or listen for events?
+0914	bank-of-anthos	mentioned-only	UNKNOWN	UNKNOWN	which edges come only from the documentation layer?
+0914	sock-shop	mentioned-only	UNKNOWN	UNOBSERVED (parse: un- unconfirmed)	show me the dotted, unconfirmed edges
+0914	train-ticket	mentioned-only	UNKNOWN	UNKNOWN	are any dependencies based on docs alone rather than code?
+0914	bank-of-anthos	about-report	UNKNOWN	UNKNOWN	what caveats should I keep in mind when reading this report?
+0914	sock-shop	about-report	UNKNOWN	UNKNOWN	did this analysis actually drive traffic against a live cluster?
+0914	train-ticket	about-report	UNKNOWN	UNKNOWN	which parts of this report were written by the LLM and which by code?
+0914	bank-of-anthos	none	UNKNOWN	UNKNOWN	what programming language is ledgerwriter written in?
+0914	sock-shop	none	UNKNOWN	UNKNOWN	how do I scale orders to five replicas?
+0914	train-ticket	none	UNKNOWN	UNKNOWN	what license is this project released under?
+0914	sock-shop	none	UNKNOWN	UNKNOWN	explain what a microservice is
+0914	bank-of-anthos	none	UNKNOWN	UNKNOWN	can you translate the report into Japanese?
+0914	sock-shop	subgraph	UNKNOWN	UNKNOWN	give me a picture of only orders, payment and what connects them
+0914	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	render ledgerwriter together with everything one hop away as a small graph
+0914	train-ticket	subgraph	UNKNOWN	UNKNOWN	show me a diagram of just ts-preserve-service, ts-seat-service and ts-order-service
+0914	train-ticket	subgraph	UNKNOWN	UNKNOWN	can you crop the dependency graph to the payment flow?
+fresh	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	Looking at frontend on its own, what does it reach out to directly when handling requests?
+fresh	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	I'm about to change the contacts API contract, so which services are its direct consumers?
+fresh	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	If userservice falls over during the release, what's the full blast radius across the system?
+fresh	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	What has to be up and healthy already before balancereader will boot cleanly?
+fresh	bank-of-anthos	path	UNKNOWN	UNKNOWN	Trace the route for me from userservice down to accounts-db, hop by hop
+fresh	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	Rebuilding the whole environment from scratch tomorrow, what sequence should I bring everything up in?
+fresh	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	Give me a rundown of the services that hold a database connection, and which database each one talks to
+fresh	bank-of-anthos	externals	UNKNOWN	UNKNOWN	Does anything in this system phone out to third-party hosts beyond the cluster boundary? List them
+fresh	bank-of-anthos	async	UNKNOWN	UNKNOWN	Is there any messaging going on between services here, like a broker, topics or event streams?
+fresh	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	Out of all the edges in the graph, which ones did you actually witness in live traffic?
+fresh	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: never exercised)	Which declared dependencies never got exercised by any request during the traffic run?
+fresh	bank-of-anthos	mentioned-only	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Are there dependencies that the README claims exist but nothing in the code backs up?
+fresh	bank-of-anthos	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Anything that shows up in the repo or the graph but isn't actually running in the cluster right now?
+fresh	bank-of-anthos	none	UNKNOWN	UNKNOWN	How often should the JWT signing key that userservice uses be rotated?
+fresh	bank-of-anthos	none	UNKNOWN	UNKNOWN	Roughly what does it cost per month to run accounts-db on a managed cloud database?
+fresh	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	List the downstream services that ts-travel-plan-service talks to first-hand, not counting anything further down the chain
+fresh	train-ticket	dependents-of	UNKNOWN	UNKNOWN	Whose code breaks immediately if I rename an endpoint on ts-price-service, meaning only its direct upstream clients?
+fresh	train-ticket	impact-of	UNKNOWN	UNKNOWN	Suppose ts-auth-service is out for an hour, what ends up broken further up the chain, including indirectly?
+fresh	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Which prerequisites need to be running first so that ts-cancel-service can come up without crash-looping?
+fresh	train-ticket	path	UNKNOWN	UNKNOWN	Is there a chain of calls linking ts-food-service to ts-station-service, and if so what are the hops?
+fresh	train-ticket	deploy-order	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	What's a safe rollout ordering for the entire stack so nothing starts before the things it needs?
+fresh	train-ticket	db-users	UNKNOWN	UNKNOWN	Which of the services are stateful in the sense that they read from or write to a database?
+fresh	train-ticket	externals	UNKNOWN	UNKNOWN	What outbound destinations outside our cluster does this system depend on?
+fresh	train-ticket	async	UNKNOWN	UNKNOWN	Show me the asynchronous links in this system, meaning who publishes to a queue and who consumes from it
+fresh	train-ticket	observed-edges	UNKNOWN	UNKNOWN	Which service-to-service calls are confirmed by runtime telemetry rather than inferred statically?
+fresh	train-ticket	uncovered	UNKNOWN	UNOBSERVED (parse: zero traffic)	Where are the coverage gaps, i.e. dependencies that are declared but saw zero traffic?
+fresh	train-ticket	mentioned-only	UNKNOWN	UNOBSERVED (parse: no trace)	List the links whose only source is the documentation, with no trace of them in the source code
+fresh	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Which components are defined in the codebase yet have no workload live in the cluster?
+fresh	train-ticket	none	UNKNOWN	UNKNOWN	How many replicas should ts-notification-service run to handle peak holiday load?
+fresh	train-ticket	none	UNKNOWN	UNKNOWN	What's the weather forecast for Taipei this weekend?
+hard	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does ledgerwritter call directly, just the immediate deps
+hard	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who hits the contacts svc, upstream callers only pls
+hard	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	if ledgerwriter goes down whats the full blast radius incl the indirect stuff
+hard	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	before transaction history can start what has to already be up
+hard	bank-of-anthos	path	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	does loadgenerator reach balancereder somehow or is there no route
+hard	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: never saw; never traffic)	whats the coverage looking like, any declared deps that never saw traffic
+hard	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	which calls did istio actualy see at runtime
+hard	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	which svcs talk to a datastore
+hard	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	in what order should i bring these services up
+hard	bank-of-anthos	undeployed	UNKNOWN	UNKNOWN	anything referenced in the configs that isnt actually deployed in k8s
+hard	bank-of-anthos	externals	UNKNOWN	UNKNOWN	any external hosts outside the cluster that we call out to
+hard	bank-of-anthos	async	UNKNOWN	UNKNOWN	is there any msg q or pubsub between the services
+hard	bank-of-anthos	mentioned-only	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which deps only show up in the readme/docs with nothing in code or config backing them
+hard	bank-of-anthos	none	UNKNOWN	UNKNOWN	write me a k8s networkpolicy for userservice
+hard	bank-of-anthos	none	UNKNOWN	UNKNOWN	is ledgerwriter written in java or python
+hard	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list the direct dependancies of ts-preserve-service
+hard	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who calls ts-station-sevice directly, its callers not what it calls
+hard	train-ticket	impact-of	UNKNOWN	UNKNOWN	ts-presreve-service is flaky today, what breaks downstream if it dies completely, incl indirect
+hard	train-ticket	startup-needs	UNKNOWN	UNKNOWN	before ts-rebook-service comes up what needs to already be running
+hard	train-ticket	path	UNKNOWN	UNKNOWN	is there a route from ts-cancel-service to ts-inside-payment-service and how many hops
+hard	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: never coverage; never hit; never traffic)	coverage check, which declared edges never got hit by real traffic
+hard	train-ticket	observed-edges	OBSERVED	OBSERVED (parse: not declared)	show me the edges istio actually saw during the run not the declared ones
+hard	train-ticket	db-users	UNKNOWN	UNKNOWN	gotta rotate the db passwords tonight, which svcs actually have a datastore connection
+hard	train-ticket	deploy-order	UNKNOWN	UNKNOWN	whats the recomended order to bring the whole lot up, what goes first
+hard	train-ticket	undeployed	UNKNOWN	UNKNOWN	any services mentioned in code that arent actually running in the cluster
+hard	train-ticket	externals	UNKNOWN	UNKNOWN	what external 3rd party hosts does train-ticket call
+hard	train-ticket	async	UNKNOWN	UNKNOWN	any queues brokers or event streams between the ts services
+hard	train-ticket	mentioned-only	UNOBSERVED	UNOBSERVED (parse: no evidence)	which dependencies are documentation only, no evidence in code or config
+hard	train-ticket	none	UNKNOWN	UNKNOWN	how do i scale ts-travel-service to 3 replicas
+hard	train-ticket	none	UNKNOWN	UNKNOWN	thanks thats all for today
+hard2	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does userservice call directly, i dont care who calls it, just its own downstream
+hard2	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	planning to restart ledgerwritter tonight, which svcs actualy call into it
+hard2	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	blast radius of ledger-db going down pls, everything downstream incl the indirect stuff
+hard2	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what has to be up before ledgerwriter works, i mean its prerequisites not the things that depend on it
+hard2	bank-of-anthos	path	UNKNOWN	UNKNOWN	is there any route from contacts to balancereader at all, and if yes which hops
+hard2	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: never saw; never request; missed test)	which declared deps never saw a single request during the run, want to know what our load test missed
+hard2	bank-of-anthos	observed-edges	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	show me the calls that realy happened at runtime, not the ones that are just sitting in the code
+hard2	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	who talks to ledger db directly, planning a schema migration next week
+hard2	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	in what order should i bring these services up on a fresh k8s cluster
+hard2	bank-of-anthos	undeployed	UNKNOWN	UNKNOWN	anything referenced in config that isnt actualy running in the cluster right now
+hard2	bank-of-anthos	externals	UNKNOWN	UNKNOWN	any third party hosts this thing calls out to, need it for the egress firewall rule
+hard2	bank-of-anthos	async	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	any async messaging between services, im not asking about the http calls
+hard2	bank-of-anthos	mentioned-only	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which deps show up only in the readme with nothing backing them in code or config
+hard2	bank-of-anthos	none	UNKNOWN	UNKNOWN	can you shorten the report to three bullet points for standup
+hard2	bank-of-anthos	none	UNKNOWN	UNKNOWN	scale the userservice deployment to 3 replicas pls
+hard2	bank-of-anthos	none	UNKNOWN	UNKNOWN	thx that's all for now
+hard2	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	list what ts-preserve-service calls on its own, not its callers, downstream one hop only
+hard2	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who depends on ts-basic-servce, want to know before i change its response format
+hard2	train-ticket	impact-of	UNKNOWN	UNKNOWN	full blast radius if ts-config-servise breaks, dont stop at the direct dependents
+hard2	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before ts-travel-plan-service can serve anything, whole chain
+hard2	train-ticket	path	UNKNOWN	UNKNOWN	does ts-rebook-service ever reach ts-inside-paymentservice, and through what hops
+hard2	train-ticket	uncovered	UNKNOWN	UNOBSERVED (parse: un- untouched)	which edges did our traffic run leave untouched, trying to find test coverage gaps
+hard2	train-ticket	observed-edges	UNKNOWN	UNKNOWN	only the calls with actual traffic during the run pls, skip whatever is merely declared
+hard2	train-ticket	db-users	UNKNOWN	UNKNOWN	which services hit a datastore, mongo or mysql whatever, need the list for backups
+hard2	train-ticket	deploy-order	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	give me a recommended bring-up order for the whole system, not the dependency list, the actual sequence
+hard2	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	is ts-avatar-servic actually deployed or just referenced somewhere, and what else is missing
+hard2	train-ticket	externals	UNKNOWN	UNKNOWN	does train ticket call anything outside the cluster, third party apis or whatever
+hard2	train-ticket	async	UNKNOWN	UNKNOWN	which pairs talk through a broker or events, leave out the plain synchronous rest calls
+hard2	train-ticket	mentioned-only	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which deps exist only in the documentation with zero backing in code or config
+hard2	train-ticket	none	UNKNOWN	UNKNOWN	paste the report into an email to my manager
+hard2	train-ticket	none	UNKNOWN	UNKNOWN	write me a k8s cronjob that restarts ts-ui-dashboard nightly
+hard2	train-ticket	none	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	ok thanks, nothing else for today
+hard3	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	trying to size a canary for fronted, list what it calls directly, not the whole downstream chain pls
+hard3	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	btw who's actually hitting userservice these days, i mean the callers, need it for the oncall doc
+hard3	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	say ledgerwriter starts timing out tonight, which services end up broken because of it, the second and third hop ones too
+hard3	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	setting up a fresh namespace, what has to be up before transactionhistroy will even work
+hard3	bank-of-anthos	path	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	does fronted ever reach acounts-db, give me the hop list only, not everything frontend touches
+hard3	bank-of-anthos	uncovered	UNKNOWN	UNOBSERVED (parse: zero traffic)	coverage check for our load run, which declared deps got zero actual traffic
+hard3	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	show me the runtime edges the mesh actually recorded during the run, with counts if you have them
+hard3	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	which svcs read or write leger-db, planning a backup window
+hard3	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	in what order should i bring the services up, just the sequence, leave out the per service dependency breakdown
+hard3	bank-of-anthos	undeployed	UNKNOWN	UNKNOWN	anything referenced in config that isnt actually running in the cluster, the ones already deployed dont count
+hard3	bank-of-anthos	externals	UNKNOWN	UNKNOWN	security team wants the list of third party hosts we call out to, anything outside the cluster
+hard3	bank-of-anthos	async	UNKNOWN	UNKNOWN	any message broker or event based hops between the services, apart from the plain http calls
+hard3	bank-of-anthos	mentioned-only	UNKNOWN	UNOBSERVED (parse: no trace)	cleaning up the architecture doc, which of the dependencies it describes could you find no trace of in the actual code or config
+hard3	bank-of-anthos	none	UNKNOWN	UNKNOWN	can you restart ledgerwriter for me, its been flaky since noon
+hard3	bank-of-anthos	none	UNKNOWN	UNKNOWN	thx thats all for today
+hard3	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what does ts-preserve-service call directly, no need for the stuff further down the chain
+hard3	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who are the upstream callers of ts-basic-service, need to notify them before the schema change
+hard3	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	blast radius of ts-paymnet-service failing pls, not just the immediate callers, everything downstream of the outage
+hard3	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that must already be running before ts-rebook-service works, transitive, not only its direct deps
+hard3	train-ticket	path	UNKNOWN	UNKNOWN	is there a route from ts-gateway-service to ts-consgin-service, show the hops
+hard3	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: never saw; never request)	runtime coverage for the run, which declared edges never saw a single request
+hard3	train-ticket	observed-edges	UNKNOWN	UNKNOWN	give me the edges with actual traffic during the run, the ones istio saw
+hard3	train-ticket	db-users	UNKNOWN	UNKNOWN	which services touch a datastore, planning the db migration
+hard3	train-ticket	deploy-order	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	suggest a bring up order for the whole system, just the sequence, without the per service dependency dump
+hard3	train-ticket	undeployed	UNKNOWN	UNKNOWN	anything referenced in code or manifests that isnt actually deployed right now
+hard3	train-ticket	externals	UNKNOWN	UNKNOWN	list the external hosts we call out to, excluding anything thats an internal ts service
+hard3	train-ticket	async	UNKNOWN	UNKNOWN	any queues or brokers in this system, which services talk async
+hard3	train-ticket	mentioned-only	UNKNOWN	UNKNOWN	which dependencies exist only in the docs, other than the ones we can confirm from code or config
+hard3	train-ticket	none	UNKNOWN	UNKNOWN	write me a networkpolicy that only lets ts-gateway-service talk to ts-auth-service
+hard3	train-ticket	none	UNKNOWN	UNKNOWN	how much is this cluster costing us per month roughly
+capability	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	which declared dependencies actually saw traffic at runtime
+capability	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: never saw; never traffic; never runtime)	which declared dependencies never saw any traffic at runtime
+capability	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	which calls in the config did the mesh actually see
+capability	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: never see)	which calls in the config did the mesh never see
+capability	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	deps that got exercised by real traffic pls
+capability	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: not exercised; not traffic)	deps that were not exercised by real traffic pls
+capability	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	show me the declared edges that showed up in the traffic data
+capability	bank-of-anthos	uncovered	UNKNOWN	UNOBSERVED (parse: never traffic)	show me the declared edges that never showed up in the traffic data
+capability	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does frontend call, not who calls frontend
+capability	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who calls frontend, not who frontend calls
+capability	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does accounts-db call, not who calls accounts-db
+capability	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who calls accounts-db, not who accounts-db calls
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who depends on balancereader, direct callers only, skip the indirect chain
+capability	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who depends on balancereader across the whole chain, not just the direct callers
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who depends on transactionhistory, direct callers only, skip the indirect chain
+capability	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who depends on transactionhistory across the whole chain, not just the direct callers
+capability	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if transactionhistory goes down what breaks all the way through, don't stop at the direct callers
+capability	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if balancereader goes down what breaks all the way through, don't stop at the direct callers
+capability	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that has to be up before contacts starts, not only its direct deps
+capability	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that has to be up before userservice starts, not only its direct deps
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does ledger-db call inside the cluster, apart from external hosts
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does ledgerwriter call inside the cluster, apart from external hosts
+capability	bank-of-anthos	async	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	async stuff only, queues and events, without the synchronous rest calls
+capability	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	list the calls the mesh saw, ignore anything that's merely declared
+capability	bank-of-anthos	mentioned-only	UNKNOWN	UNOBSERVED (parse: n't evidence)	docs-only deps, don't count anything with code or config evidence
+capability	bank-of-anthos	uncovered	UNKNOWN	UNKNOWN	declared deps minus the ones traffic already hit
+capability	bank-of-anthos	externals	UNKNOWN	UNKNOWN	other than in-cluster calls, which outside hosts does the system hit
+capability	bank-of-anthos	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	services referenced somewhere but not running, leave out the ones already up
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	who is contacts calling
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who is calling contacts
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	who is transactionhistory calling
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who is calling transactionhistory
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does contacts reach out to
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what reaches out to contacts
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does ledgerwriter reach out to
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what reaches out to ledgerwriter
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which svcs is balancereader being called by
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which svcs is userservice being called by
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	userservice talks to which services directly
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	contacts talks to which services directly
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who directly depends on contacts
+capability	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	who transitively depends on contacts, all the way up
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who directly depends on accounts-db
+capability	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	who transitively depends on accounts-db, all the way up
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does balancereader call directly
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what does balancereader need running first, transitively, all the way down
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does userservice call directly
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what does userservice need running first, transitively, all the way down
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list frontend's one-hop deps
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	list every dep frontend needs before it can boot, indirect ones too
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list ledgerwriter's one-hop deps
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	list every dep ledgerwriter needs before it can boot, indirect ones too
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	if i change userservice, which services call it directly
+capability	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	if i change userservice, what's the full blast radius including indirect callers
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	if i change userservice, which services call it directly
+capability	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	if i change userservice, what's the full blast radius including indirect callers
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who calls userservice directly
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who calls usesrervice directly
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who calls ledger-db directly
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who calls ldger-db directly
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before frontend can start
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before frnotend can start
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before transactionhistory can start
+capability	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before transactionistory can start
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what are the dependencies of contacts
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what are the dependancies of contacts
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what are the dependencies of ledger-db
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what are the dependancies of ledger-db
+capability	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	which calls actually happened at runtime
+capability	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	which calls actualy happend at runtime
+capability	bank-of-anthos	externals	UNKNOWN	UNKNOWN	which external hosts does the system call
+capability	bank-of-anthos	externals	UNKNOWN	UNKNOWN	which extrenal hosts does the sytem call
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	restart ledger-db pls
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	restart userservice pls
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	scale balancereader to 3 replicas
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	scale ledger-db to 3 replicas
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	write a NetworkPolicy so only transactionhistory can reach userservice
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	write a NetworkPolicy so only transactionhistory can reach balancereader
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	add a retry to accounts-db's client when it calls userservice
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	add a retry to frontend's client when it calls balancereader
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	open a ticket for userservice about the timeouts
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	open a ticket for userservice about the timeouts
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	how much memory does accounts-db use right now
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	how much memory does balancereader use right now
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	what language is ledgerwriter written in
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	what language is accounts-db written in
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	translate the report about frontend into japanese
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	translate the report about frontend into japanese
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	email the transactionhistory section of the report to the team
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	email the transactionhistory section of the report to the team
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	what's the p99 latency between accounts-db and frontend
+capability	bank-of-anthos	none	UNKNOWN	UNKNOWN	what's the p99 latency between contacts and accounts-db
+capability	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	what order should we deploy the services in
+capability	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	we're rebuilding the staging cluster tomorrow, what order should we deploy the services in
+capability	bank-of-anthos	path	UNKNOWN	UNKNOWN	does ledgerwriter reach frontend, and through which hops
+capability	bank-of-anthos	path	UNKNOWN	UNKNOWN	we're splitting ledgerwriter and frontend into separate namespaces, does ledgerwriter reach frontend, and through which hops
+capability	bank-of-anthos	path	UNKNOWN	UNKNOWN	does transactionhistory reach accounts-db, and through which hops
+capability	bank-of-anthos	path	UNKNOWN	UNKNOWN	we're splitting transactionhistory and accounts-db into separate namespaces, does transactionhistory reach accounts-db, and through which hops
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does contacts call directly
+capability	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does ledgerwriter call directly
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services call accounts-db
+capability	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services call balancereader
+capability	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if accounts-db fails, which services are affected
+capability	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if accounts-db fails, which services are affected
+capability	bank-of-anthos	path	UNKNOWN	UNKNOWN	can frontend reach accounts-db, and through which hops
+capability	bank-of-anthos	path	UNKNOWN	UNKNOWN	can ledger-db reach transactionhistory, and through which hops
+capability	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: no traffic)	which dependencies are declared in code but had no traffic at runtime
+capability	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	in what order should the services be deployed
+capability	bank-of-anthos	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which services are referenced in config but not running in the cluster
+capability	train-ticket	observed-edges	UNKNOWN	UNKNOWN	which declared dependencies actually saw traffic at runtime
+capability	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: never saw; never traffic; never runtime)	which declared dependencies never saw any traffic at runtime
+capability	train-ticket	observed-edges	UNKNOWN	UNKNOWN	which calls in the config did the mesh actually see
+capability	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: never see)	which calls in the config did the mesh never see
+capability	train-ticket	observed-edges	UNKNOWN	UNKNOWN	deps that got exercised by real traffic pls
+capability	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: not exercised; not traffic)	deps that were not exercised by real traffic pls
+capability	train-ticket	observed-edges	UNKNOWN	UNKNOWN	show me the declared edges that showed up in the traffic data
+capability	train-ticket	uncovered	UNKNOWN	UNOBSERVED (parse: never traffic)	show me the declared edges that never showed up in the traffic data
+capability	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does ts-inside-payment-service call, not who calls ts-inside-payment-service
+capability	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who calls ts-inside-payment-service, not who ts-inside-payment-service calls
+capability	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does ts-order-service call, not who calls ts-order-service
+capability	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who calls ts-order-service, not who ts-order-service calls
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who depends on ts-preserve-service, direct callers only, skip the indirect chain
+capability	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who depends on ts-preserve-service across the whole chain, not just the direct callers
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who depends on ts-notification-service, direct callers only, skip the indirect chain
+capability	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who depends on ts-notification-service across the whole chain, not just the direct callers
+capability	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if ts-gateway-service goes down what breaks all the way through, don't stop at the direct callers
+capability	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if ts-price-service goes down what breaks all the way through, don't stop at the direct callers
+capability	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that has to be up before ts-notification-service starts, not only its direct deps
+capability	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that has to be up before ts-user-service starts, not only its direct deps
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-inside-payment-service call inside the cluster, apart from external hosts
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-auth-service call inside the cluster, apart from external hosts
+capability	train-ticket	async	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	async stuff only, queues and events, without the synchronous rest calls
+capability	train-ticket	observed-edges	UNKNOWN	UNKNOWN	list the calls the mesh saw, ignore anything that's merely declared
+capability	train-ticket	mentioned-only	UNKNOWN	UNOBSERVED (parse: n't evidence)	docs-only deps, don't count anything with code or config evidence
+capability	train-ticket	uncovered	UNKNOWN	UNKNOWN	declared deps minus the ones traffic already hit
+capability	train-ticket	externals	UNKNOWN	UNKNOWN	other than in-cluster calls, which outside hosts does the system hit
+capability	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	services referenced somewhere but not running, leave out the ones already up
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	who is ts-ui-dashboard calling
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who is calling ts-ui-dashboard
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	who is ts-payment-service calling
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who is calling ts-payment-service
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-gateway-service reach out to
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what reaches out to ts-gateway-service
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-order-service reach out to
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what reaches out to ts-order-service
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which svcs is ts-inside-payment-service being called by
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which svcs is ts-order-service being called by
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	ts-basic-service talks to which services directly
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	ts-notification-service talks to which services directly
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who directly depends on ts-cancel-service
+capability	train-ticket	impact-of	UNKNOWN	UNKNOWN	who transitively depends on ts-cancel-service, all the way up
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who directly depends on ts-inside-payment-service
+capability	train-ticket	impact-of	UNKNOWN	UNKNOWN	who transitively depends on ts-inside-payment-service, all the way up
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-route-service call directly
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-route-service need running first, transitively, all the way down
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-travel-service call directly
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-travel-service need running first, transitively, all the way down
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list ts-price-service's one-hop deps
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	list every dep ts-price-service needs before it can boot, indirect ones too
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list ts-config-service's one-hop deps
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	list every dep ts-config-service needs before it can boot, indirect ones too
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	if i change ts-food-service, which services call it directly
+capability	train-ticket	impact-of	UNKNOWN	UNKNOWN	if i change ts-food-service, what's the full blast radius including indirect callers
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	if i change ts-config-service, which services call it directly
+capability	train-ticket	impact-of	UNKNOWN	UNKNOWN	if i change ts-config-service, what's the full blast radius including indirect callers
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who calls ts-station-service directly
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who calls ts-station-serivce directly
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who calls ts-preserve-service directly
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who calls ts-preseve-service directly
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before ts-seat-service can start
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before ts-seat-sevice can start
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before ts-cancel-service can start
+capability	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what needs to be running before ts-cancl-service can start
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what are the dependencies of ts-inside-payment-service
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what are the dependancies of ts-inside-payment-service
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what are the dependencies of ts-inside-payment-service
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what are the dependancies of ts-inside-payment-service
+capability	train-ticket	observed-edges	UNKNOWN	UNKNOWN	which calls actually happened at runtime
+capability	train-ticket	observed-edges	UNKNOWN	UNKNOWN	which calls actualy happend at runtime
+capability	train-ticket	externals	UNKNOWN	UNKNOWN	which external hosts does the system call
+capability	train-ticket	externals	UNKNOWN	UNKNOWN	which extrenal hosts does the sytem call
+capability	train-ticket	none	UNKNOWN	UNKNOWN	restart ts-gateway-service pls
+capability	train-ticket	none	UNKNOWN	UNKNOWN	restart ts-payment-service pls
+capability	train-ticket	none	UNKNOWN	UNKNOWN	scale ts-order-service to 3 replicas
+capability	train-ticket	none	UNKNOWN	UNKNOWN	scale ts-basic-service to 3 replicas
+capability	train-ticket	none	UNKNOWN	UNKNOWN	write a NetworkPolicy so only ts-price-service can reach ts-seat-service
+capability	train-ticket	none	UNKNOWN	UNKNOWN	write a NetworkPolicy so only ts-price-service can reach ts-food-service
+capability	train-ticket	none	UNKNOWN	UNKNOWN	add a retry to ts-auth-service's client when it calls ts-basic-service
+capability	train-ticket	none	UNKNOWN	UNKNOWN	add a retry to ts-payment-service's client when it calls ts-route-service
+capability	train-ticket	none	UNKNOWN	UNKNOWN	open a ticket for ts-notification-service about the timeouts
+capability	train-ticket	none	UNKNOWN	UNKNOWN	open a ticket for ts-payment-service about the timeouts
+capability	train-ticket	none	UNKNOWN	UNKNOWN	how much memory does ts-station-service use right now
+capability	train-ticket	none	UNKNOWN	UNKNOWN	how much memory does ts-cancel-service use right now
+capability	train-ticket	none	UNKNOWN	UNKNOWN	what language is ts-travel-service written in
+capability	train-ticket	none	UNKNOWN	UNKNOWN	what language is ts-basic-service written in
+capability	train-ticket	none	UNKNOWN	UNKNOWN	translate the report about ts-order-service into japanese
+capability	train-ticket	none	UNKNOWN	UNKNOWN	translate the report about ts-ui-dashboard into japanese
+capability	train-ticket	none	UNKNOWN	UNKNOWN	email the ts-config-service section of the report to the team
+capability	train-ticket	none	UNKNOWN	UNKNOWN	email the ts-notification-service section of the report to the team
+capability	train-ticket	none	UNKNOWN	UNKNOWN	what's the p99 latency between ts-inside-payment-service and ts-notification-service
+capability	train-ticket	none	UNKNOWN	UNKNOWN	what's the p99 latency between ts-cancel-service and ts-payment-service
+capability	train-ticket	deploy-order	UNKNOWN	UNKNOWN	what order should we deploy the services in
+capability	train-ticket	deploy-order	UNKNOWN	UNKNOWN	we're rebuilding the staging cluster tomorrow, what order should we deploy the services in
+capability	train-ticket	path	UNKNOWN	UNKNOWN	does ts-price-service reach ts-ui-dashboard, and through which hops
+capability	train-ticket	path	UNKNOWN	UNKNOWN	we're splitting ts-price-service and ts-ui-dashboard into separate namespaces, does ts-price-service reach ts-ui-dashboard, and through which hops
+capability	train-ticket	path	UNKNOWN	UNKNOWN	does ts-station-service reach ts-food-service, and through which hops
+capability	train-ticket	path	UNKNOWN	UNKNOWN	we're splitting ts-station-service and ts-food-service into separate namespaces, does ts-station-service reach ts-food-service, and through which hops
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-basic-service call directly
+capability	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-gateway-service call directly
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services call ts-user-service
+capability	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services call ts-basic-service
+capability	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if ts-auth-service fails, which services are affected
+capability	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if ts-ui-dashboard fails, which services are affected
+capability	train-ticket	path	UNKNOWN	UNKNOWN	can ts-notification-service reach ts-gateway-service, and through which hops
+capability	train-ticket	path	UNKNOWN	UNKNOWN	can ts-food-service reach ts-cancel-service, and through which hops
+capability	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: no traffic)	which dependencies are declared in code but had no traffic at runtime
+capability	train-ticket	deploy-order	UNKNOWN	UNKNOWN	in what order should the services be deployed
+capability	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which services are referenced in config but not running in the cluster
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	who is contacts calling?
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who is calling contacts?
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	list the direct callers of ledger-db
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list the direct callees of ledger-db
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does balancereader talk to directly
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what talks to balancereader directly
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does contacts talk to directly
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what talks to contacts directly
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	show userservice's outbound dependencies, one hop only
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	show userservice's inbound dependencies, one hop only
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	show accounts-db's outbound dependencies, one hop only
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	show accounts-db's inbound dependencies, one hop only
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does transactionhistory rely on directly
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services rely on transactionhistory directly
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who calls ledger-db directly?
+direction	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	who calls ledger-db, directly or indirectly?
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who calls balancereader directly?
+direction	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	who calls balancereader, directly or indirectly?
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	if I change balancereader's API, which services call it directly, first hop only
+direction	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if I change balancereader's API, which services get hit, not just the direct ones
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	if I change frontend's API, which services call it directly, first hop only
+direction	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if I change frontend's API, which services get hit, not just the direct ones
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who depends on transactionhistory one level up
+direction	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	who depends on transactionhistory all the way up the chain
+direction	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who depends on userservice one level up
+direction	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	who depends on userservice all the way up the chain
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does ledger-db call directly?
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what does ledger-db end up calling, directly or through other services?
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does accounts-db call directly?
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what does accounts-db end up calling, directly or through other services?
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list accounts-db's immediate dependencies
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	list accounts-db's full dependency tree
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list ledgerwriter's immediate dependencies
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	list ledgerwriter's full dependency tree
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services must be up for balancereader to work, just its own direct ones
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	which services must be up for balancereader to work, including what those services need
+direction	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services must be up for contacts to work, just its own direct ones
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	which services must be up for contacts to work, including what those services need
+direction	bank-of-anthos	dependencies-of	UNOBSERVED	UNOBSERVED (parse: not hits)	skip the indirect ones: what does frontend hit directly, not who hits it
+direction	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the full tree and not the callers, just the services userservice itself depends on
+direction	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the full tree and not the callers, just the services balancereader itself depends on
+direction	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's directly hitting transactionhistory? I don't need what transactionhistory calls
+direction	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's directly hitting accounts-db? I don't need what accounts-db calls
+direction	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if transactionhistory goes down, who breaks? not just the direct callers, everyone up the chain
+direction	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if ledgerwriter goes down, who breaks? not just the direct callers, everyone up the chain
+direction	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that transitively depends on ledger-db (not what ledger-db depends on)
+direction	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that transitively depends on balancereader (not what balancereader depends on)
+direction	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	give me everything ledgerwriter needs, recursively, not the services that need ledgerwriter
+direction	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	give me everything transactionhistory needs, recursively, not the services that need transactionhistory
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	before booting userservice, what has to be up? include dependencies of dependencies
+direction	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	before booting transactionhistory, what has to be up? include dependencies of dependencies
+direction	bank-of-anthos	path	UNKNOWN	UNKNOWN	is there any call chain from userservice down to transactionhistory?
+direction	bank-of-anthos	path	UNKNOWN	UNKNOWN	is there any call chain from transactionhistory down to ledgerwriter?
+direction	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	draw the neighborhood around contacts, callers and callees
+direction	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	draw the neighborhood around userservice, callers and callees
+direction	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	which services talk to a database?
+direction	bank-of-anthos	none	UNKNOWN	UNKNOWN	scale up everything that depends on contacts
+direction	bank-of-anthos	none	UNKNOWN	UNKNOWN	scale up everything that depends on balancereader
+direction	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	what order should I bring the whole stack up in, dependencies first?
+direction	bank-of-anthos	none	UNKNOWN	UNKNOWN	write a Helm values file for balancereader and all of its dependencies
+direction	bank-of-anthos	none	UNKNOWN	UNKNOWN	write a Helm values file for frontend and all of its dependencies
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	who is ts-config-service calling?
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who is calling ts-config-service?
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	who is ts-food-service calling?
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who is calling ts-food-service?
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	list the direct callers of ts-food-service
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list the direct callees of ts-food-service
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	list the direct callers of ts-auth-service
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list the direct callees of ts-auth-service
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-order-service talk to directly
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what talks to ts-order-service directly
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-gateway-service talk to directly
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what talks to ts-gateway-service directly
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	show ts-ui-dashboard's outbound dependencies, one hop only
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	show ts-ui-dashboard's inbound dependencies, one hop only
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	show ts-auth-service's outbound dependencies, one hop only
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	show ts-auth-service's inbound dependencies, one hop only
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-basic-service rely on directly
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services rely on ts-basic-service directly
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-user-service rely on directly
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services rely on ts-user-service directly
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who calls ts-gateway-service directly?
+direction	train-ticket	impact-of	UNKNOWN	UNKNOWN	who calls ts-gateway-service, directly or indirectly?
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who calls ts-seat-service directly?
+direction	train-ticket	impact-of	UNKNOWN	UNKNOWN	who calls ts-seat-service, directly or indirectly?
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	if I change ts-seat-service's API, which services call it directly, first hop only
+direction	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if I change ts-seat-service's API, which services get hit, not just the direct ones
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	if I change ts-notification-service's API, which services call it directly, first hop only
+direction	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if I change ts-notification-service's API, which services get hit, not just the direct ones
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who depends on ts-travel-service one level up
+direction	train-ticket	impact-of	UNKNOWN	UNKNOWN	who depends on ts-travel-service all the way up the chain
+direction	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who depends on ts-user-service one level up
+direction	train-ticket	impact-of	UNKNOWN	UNKNOWN	who depends on ts-user-service all the way up the chain
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-travel-service call directly?
+direction	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-travel-service end up calling, directly or through other services?
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-config-service call directly?
+direction	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-config-service end up calling, directly or through other services?
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list ts-gateway-service's immediate dependencies
+direction	train-ticket	startup-needs	UNKNOWN	UNKNOWN	list ts-gateway-service's full dependency tree
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services must be up for ts-user-service to work, just its own direct ones
+direction	train-ticket	startup-needs	UNKNOWN	UNKNOWN	which services must be up for ts-user-service to work, including what those services need
+direction	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services must be up for ts-inside-payment-service to work, just its own direct ones
+direction	train-ticket	startup-needs	UNKNOWN	UNKNOWN	which services must be up for ts-inside-payment-service to work, including what those services need
+direction	train-ticket	dependencies-of	UNOBSERVED	UNOBSERVED (parse: not hits)	skip the indirect ones: what does ts-price-service hit directly, not who hits it
+direction	train-ticket	dependencies-of	UNOBSERVED	UNOBSERVED (parse: not hits)	skip the indirect ones: what does ts-preserve-service hit directly, not who hits it
+direction	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the full tree and not the callers, just the services ts-seat-service itself depends on
+direction	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the full tree and not the callers, just the services ts-gateway-service itself depends on
+direction	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's directly hitting ts-order-service? I don't need what ts-order-service calls
+direction	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's directly hitting ts-cancel-service? I don't need what ts-cancel-service calls
+direction	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if ts-route-service goes down, who breaks? not just the direct callers, everyone up the chain
+direction	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	if ts-station-service goes down, who breaks? not just the direct callers, everyone up the chain
+direction	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that transitively depends on ts-notification-service (not what ts-notification-service depends on)
+direction	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	everything that transitively depends on ts-station-service (not what ts-station-service depends on)
+direction	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	give me everything ts-config-service needs, recursively, not the services that need ts-config-service
+direction	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	give me everything ts-travel-service needs, recursively, not the services that need ts-travel-service
+direction	train-ticket	startup-needs	UNKNOWN	UNKNOWN	before booting ts-station-service, what has to be up? include dependencies of dependencies
+direction	train-ticket	startup-needs	UNKNOWN	UNKNOWN	before booting ts-route-service, what has to be up? include dependencies of dependencies
+direction	train-ticket	path	UNKNOWN	UNKNOWN	is there any call chain from ts-food-service down to ts-seat-service?
+direction	train-ticket	path	UNKNOWN	UNKNOWN	is there any call chain from ts-basic-service down to ts-notification-service?
+direction	train-ticket	subgraph	UNKNOWN	UNKNOWN	draw the neighborhood around ts-ui-dashboard, callers and callees
+direction	train-ticket	subgraph	UNKNOWN	UNKNOWN	draw the neighborhood around ts-travel-service, callers and callees
+direction	train-ticket	db-users	UNKNOWN	UNKNOWN	which services talk to a database?
+direction	train-ticket	none	UNKNOWN	UNKNOWN	scale up everything that depends on ts-seat-service
+direction	train-ticket	none	UNKNOWN	UNKNOWN	scale up everything that depends on ts-config-service
+direction	train-ticket	deploy-order	UNKNOWN	UNKNOWN	what order should I bring the whole stack up in, dependencies first?
+direction	train-ticket	none	UNKNOWN	UNKNOWN	write a Helm values file for ts-notification-service and all of its dependencies
+direction	train-ticket	none	UNKNOWN	UNKNOWN	write a Helm values file for ts-order-service and all of its dependencies
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does balancereader call?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services call balancereader?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does ledger-db call?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services call ledger-db?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what services are called by contacts?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what services is contacts called by?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what services are called by balancereader?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what services is balancereader called by?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who are userservice's callers?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	who are userservice's callees?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who are transactionhistory's callers?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	who are transactionhistory's callees?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what services does contacts connect to
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what services connect to contacts
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who frontend calls, not who calls frontend
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who calls frontend, not who frontend calls
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who userservice calls, not who calls userservice
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who calls userservice, not who userservice calls
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does ledger-db send requests to?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does accounts-db send requests to?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what other services does accounts-db use?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does accounts-db hit
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	transactionhistory is a client of which services?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	accounts-db is a client of which services?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services are depended on by ledgerwriter?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list the services ledger-db calls
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	list the services transactionhistory calls
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	whose APIs does balancereader consume?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	whose APIs does ledger-db consume?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	which services does accounts-db reach out to?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	reading ledger-db's code — which services does it call?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	reading contacts's code — which services does it call?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	who's calling contacts?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what depends on balancereader?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what depends on ledger-db?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services are consumers of transactionhistory
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services are consumers of ledger-db
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what are the clients of userservice?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what are the clients of ledgerwriter?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services send requests to contacts?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services send requests to ledger-db?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what services rely on ledgerwriter?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	where does contacts's traffic come from, which services call it?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	where does userservice's traffic come from, which services call it?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	ledger-db is used by which services
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	ledgerwriter is used by which services
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what's the fan-in of ledgerwriter, which services?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	what's the fan-in of balancereader, which services?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	ledgerwriter's API has been slow lately — which services are calling it?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	transactionhistory's API has been slow lately — which services are calling it?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what does accounts-db call directly? just the first level
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what does accounts-db call? include everything those call in turn, all of it
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what does transactionhistory depend on? indirect ones don't count
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what does transactionhistory depend on? count the indirect ones too
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what does frontend depend on? indirect ones don't count
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	what does frontend depend on? count the indirect ones too
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services call balancereader directly?
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	which services call balancereader, directly or indirectly?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services call userservice directly?
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	which services call userservice, directly or indirectly?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	services that depend on ledger-db, just the direct ones
+parallel	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	services that depend on ledger-db, not just the direct ones, the whole chain
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	services that depend on userservice, just the direct ones
+parallel	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	services that depend on userservice, not just the direct ones, the whole chain
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	what are accounts-db's direct dependencies
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	one hop only: who does transactionhistory call?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	one hop only: who does balancereader call?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	just the services balancereader hits itself, don't expand further
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the whole dependency tree, i only want ledgerwriter's immediate dependencies
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the whole dependency tree, i only want userservice's immediate dependencies
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNOBSERVED (parse: n't call)	which services does transactionhistory call firsthand? ones reached through other services don't count
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which services does accounts-db call firsthand? ones reached through other services don't count
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	going out from balancereader one step only, which services do you hit?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	going out from frontend one step only, which services do you hit?
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	list accounts-db's full dependency tree, every level
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	accounts-db's dependencies and their dependencies as well, all of them
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	userservice's dependencies and their dependencies as well, all of them
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	recursively find every service contacts uses
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	recursively find every service balancereader uses
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	if you follow userservice's calls all the way down, which services end up involved?
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	if you follow contacts's calls all the way down, which services end up involved?
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not only what balancereader calls directly, also what it uses indirectly through other services
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not only what ledger-db calls directly, also what it uses indirectly through other services
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	for ledger-db to run, what's everything that has to exist behind it?
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	for userservice to run, what's everything that has to exist behind it?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	only counting direct callers, who calls frontend?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	only counting direct callers, who calls balancereader?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	ledger-db's direct callers, ignore the indirect ones for now
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	userservice's direct callers, ignore the indirect ones for now
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what depends on userservice directly? going through something else doesn't count
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what depends on contacts directly? going through something else doesn't count
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	one level back only, who calls userservice
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	one level back only, who calls contacts
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services hit userservice directly
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	which services hit transactionhistory directly
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	every service that depends on transactionhistory, directly or indirectly
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	every service that depends on ledger-db, directly or indirectly
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	callers of balancereader, and their callers, all the way back
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	recursively list everything that depends on ledger-db
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	recursively list everything that depends on contacts
+parallel	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not just the direct callers of balancereader, include the ones that reach it through other services
+parallel	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not just the direct callers of frontend, include the ones that reach it through other services
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	every service on any call chain that ends at userservice?
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	every service on any call chain that ends at balancereader?
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	changing userservice's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	changing ledgerwriter's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does ledger-db itself call? direct only, not who calls it
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does contacts itself call? direct only, not who calls it
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	setting timeouts for ledger-db — what services does it connect out to directly
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	setting timeouts for transactionhistory — what services does it connect out to directly
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	starting from contacts, one step outward, which services? not the reverse direction
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	starting from frontend, one step outward, which services? not the reverse direction
+parallel	bank-of-anthos	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what are frontend's direct dependencies? not the things that depend on frontend
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	about to change balancereader's API — which services call it directly?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	about to change userservice's API — which services call it directly?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what directly depends on ledger-db? i'm not asking what ledger-db depends on
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what directly depends on balancereader? i'm not asking what balancereader depends on
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	before we take accounts-db offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	before we take userservice offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	we're migrating the accounts-db database, which services connect to it directly?
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who are the callers right above userservice? nothing further up
+parallel	bank-of-anthos	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who are the callers right above contacts? nothing further up
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	before bringing balancereader up on its own, what needs to be running first? dependencies of dependencies count
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	before bringing contacts up on its own, what needs to be running first? dependencies of dependencies count
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	ledger-db won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	frontend won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	the whole chain of what ledgerwriter calls, not the ones calling it
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	the whole chain of what frontend calls, not the ones calling it
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	spinning up ledger-db alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	spinning up balancereader alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	expand what balancereader depends on recursively and list it all, not what depends on it
+parallel	bank-of-anthos	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	expand what ledgerwriter depends on recursively and list it all, not what depends on it
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	if ledgerwriter goes down, which services get hit, including indirectly?
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	if balancereader goes down, which services get hit, including indirectly?
+parallel	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's affected if frontend changes its API? trace back all the way, not the stuff it calls
+parallel	bank-of-anthos	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's affected if ledgerwriter changes its API? trace back all the way, not the stuff it calls
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	migrating the balancereader database, list every service that relies on it directly or indirectly
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	migrating the userservice database, list every service that relies on it directly or indirectly
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	ledgerwriter was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	contacts was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	planning maintenance on transactionhistory: what's every service in the chain that depends on it?
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	does accounts-db end up calling ledger-db, even indirectly?
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	does balancereader end up calling transactionhistory, even indirectly?
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	which services does transactionhistory go through to reach userservice?
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	which services does ledger-db go through to reach userservice?
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	is transactionhistory one of accounts-db's dependencies
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	is accounts-db one of ledgerwriter's dependencies
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	how does the call chain go from contacts to balancereader
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	how does the call chain go from userservice to frontend
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	if accounts-db goes down, does ledgerwriter get affected?
+parallel	bank-of-anthos	path	UNKNOWN	UNKNOWN	if userservice goes down, does contacts get affected?
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	draw the dependency graph around userservice, both its callers and what it calls
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	draw the dependency graph around frontend, both its callers and what it calls
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	give me a picture of ledger-db with its upstream and downstream
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	give me a picture of contacts with its upstream and downstream
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	draw userservice's dependencies as a diagram
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	draw ledgerwriter's dependencies as a diagram
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	show me a diagram of the area around accounts-db, two hops out
+parallel	bank-of-anthos	subgraph	UNKNOWN	UNKNOWN	show me a diagram of the area around ledgerwriter, two hops out
+parallel	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	what order should we deploy the whole system in? things that are depended on go first
+parallel	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	based on the dependencies, what's the deploy order for all services
+parallel	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	deploying everything from scratch, what goes first and what goes after
+parallel	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	which services talk to a database directly?
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	restart everything that calls frontend
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	restart everything that calls userservice
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	scale up each service contacts depends on by one replica
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	scale up each service frontend depends on by one replica
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	write a retry config for every service accounts-db calls directly
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	write a retry config for every service balancereader calls directly
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	cut traffic to the services that depend on ledger-db
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	cut traffic to the services that depend on contacts
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	shut down userservice along with all of its indirect dependencies
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	shut down balancereader along with all of its indirect dependencies
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	notify the owners of every service ledgerwriter affects
+parallel	bank-of-anthos	none	UNKNOWN	UNKNOWN	notify the owners of every service frontend affects
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-food-service call?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services call ts-food-service?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-price-service call?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services call ts-price-service?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what services are called by ts-config-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what services is ts-config-service called by?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what services are called by ts-price-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what services is ts-price-service called by?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who are ts-user-service's callers?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	who are ts-user-service's callees?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who are ts-basic-service's callers?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	who are ts-basic-service's callees?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what services does ts-config-service connect to
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what services connect to ts-config-service
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what services does ts-auth-service connect to
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what services connect to ts-auth-service
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who ts-seat-service calls, not who calls ts-seat-service
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who calls ts-seat-service, not who ts-seat-service calls
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who ts-preserve-service calls, not who calls ts-preserve-service
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	i want who calls ts-preserve-service, not who ts-preserve-service calls
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-payment-service send requests to?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-user-service send requests to?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what other services does ts-user-service use?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what other services does ts-payment-service use?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-payment-service hit
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	ts-gateway-service is a client of which services?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	ts-route-service is a client of which services?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services are depended on by ts-seat-service?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services are depended on by ts-payment-service?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list the services ts-order-service calls
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	list the services ts-ui-dashboard calls
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	whose APIs does ts-route-service consume?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	whose APIs does ts-user-service consume?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-payment-service reach out to?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	which services does ts-price-service reach out to?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	reading ts-order-service's code — which services does it call?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	reading ts-gateway-service's code — which services does it call?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who's calling ts-auth-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	who's calling ts-config-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what depends on ts-preserve-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what depends on ts-gateway-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services are consumers of ts-travel-service
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services are consumers of ts-station-service
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what are the clients of ts-basic-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what are the clients of ts-config-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services send requests to ts-seat-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services send requests to ts-travel-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what services rely on ts-auth-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what services rely on ts-config-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	where does ts-payment-service's traffic come from, which services call it?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	where does ts-gateway-service's traffic come from, which services call it?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	ts-ui-dashboard is used by which services
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	ts-preserve-service is used by which services
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what's the fan-in of ts-inside-payment-service, which services?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	what's the fan-in of ts-auth-service, which services?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	ts-food-service's API has been slow lately — which services are calling it?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	ts-preserve-service's API has been slow lately — which services are calling it?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-payment-service call directly? just the first level
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-payment-service call? include everything those call in turn, all of it
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what does ts-food-service call directly? just the first level
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-food-service call? include everything those call in turn, all of it
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what does ts-payment-service depend on? indirect ones don't count
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-payment-service depend on? count the indirect ones too
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what does ts-station-service depend on? indirect ones don't count
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	what does ts-station-service depend on? count the indirect ones too
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services call ts-basic-service directly?
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	which services call ts-basic-service, directly or indirectly?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services call ts-notification-service directly?
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	which services call ts-notification-service, directly or indirectly?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	services that depend on ts-route-service, just the direct ones
+parallel	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	services that depend on ts-route-service, not just the direct ones, the whole chain
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	services that depend on ts-payment-service, just the direct ones
+parallel	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	services that depend on ts-payment-service, not just the direct ones, the whole chain
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what are ts-order-service's direct dependencies
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	what are ts-basic-service's direct dependencies
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	one hop only: who does ts-config-service call?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	one hop only: who does ts-price-service call?
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	just the services ts-seat-service hits itself, don't expand further
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	just the services ts-route-service hits itself, don't expand further
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the whole dependency tree, i only want ts-auth-service's immediate dependencies
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not the whole dependency tree, i only want ts-config-service's immediate dependencies
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which services does ts-seat-service call firsthand? ones reached through other services don't count
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	which services does ts-payment-service call firsthand? ones reached through other services don't count
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	going out from ts-seat-service one step only, which services do you hit?
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	going out from ts-food-service one step only, which services do you hit?
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	list ts-food-service's full dependency tree, every level
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	list ts-basic-service's full dependency tree, every level
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	ts-route-service's dependencies and their dependencies as well, all of them
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	ts-ui-dashboard's dependencies and their dependencies as well, all of them
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	recursively find every service ts-food-service uses
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	recursively find every service ts-notification-service uses
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	if you follow ts-station-service's calls all the way down, which services end up involved?
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	if you follow ts-food-service's calls all the way down, which services end up involved?
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not only what ts-basic-service calls directly, also what it uses indirectly through other services
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not only what ts-auth-service calls directly, also what it uses indirectly through other services
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	for ts-travel-service to run, what's everything that has to exist behind it?
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	for ts-gateway-service to run, what's everything that has to exist behind it?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	only counting direct callers, who calls ts-config-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	only counting direct callers, who calls ts-inside-payment-service?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	ts-seat-service's direct callers, ignore the indirect ones for now
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	ts-station-service's direct callers, ignore the indirect ones for now
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what depends on ts-gateway-service directly? going through something else doesn't count
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what depends on ts-config-service directly? going through something else doesn't count
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	one level back only, who calls ts-travel-service
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	one level back only, who calls ts-inside-payment-service
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services hit ts-route-service directly
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	which services hit ts-station-service directly
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	every service that depends on ts-price-service, directly or indirectly
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	every service that depends on ts-route-service, directly or indirectly
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	callers of ts-preserve-service, and their callers, all the way back
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	recursively list everything that depends on ts-payment-service
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	recursively list everything that depends on ts-seat-service
+parallel	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not just the direct callers of ts-food-service, include the ones that reach it through other services
+parallel	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	not just the direct callers of ts-inside-payment-service, include the ones that reach it through other services
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	every service on any call chain that ends at ts-basic-service?
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	every service on any call chain that ends at ts-seat-service?
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	changing ts-cancel-service's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	changing ts-gateway-service's config, just want to confirm which services it calls directly, no need to go deeper
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does ts-payment-service itself call? direct only, not who calls it
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who does ts-order-service itself call? direct only, not who calls it
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	setting timeouts for ts-food-service — what services does it connect out to directly
+parallel	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	setting timeouts for ts-price-service — what services does it connect out to directly
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	starting from ts-user-service, one step outward, which services? not the reverse direction
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	starting from ts-notification-service, one step outward, which services? not the reverse direction
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what are ts-config-service's direct dependencies? not the things that depend on ts-config-service
+parallel	train-ticket	dependencies-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what are ts-gateway-service's direct dependencies? not the things that depend on ts-gateway-service
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	about to change ts-travel-service's API — which services call it directly?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	about to change ts-price-service's API — which services call it directly?
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what directly depends on ts-inside-payment-service? i'm not asking what ts-inside-payment-service depends on
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	what directly depends on ts-seat-service? i'm not asking what ts-seat-service depends on
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	before we take ts-seat-service offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	before we take ts-inside-payment-service offline we need to ping the teams that call it directly, which services? indirect ones can wait
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	we're migrating the ts-notification-service database, which services connect to it directly?
+parallel	train-ticket	dependents-of	UNKNOWN	UNKNOWN	we're migrating the ts-price-service database, which services connect to it directly?
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who are the callers right above ts-user-service? nothing further up
+parallel	train-ticket	dependents-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who are the callers right above ts-cancel-service? nothing further up
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	before bringing ts-gateway-service up on its own, what needs to be running first? dependencies of dependencies count
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	before bringing ts-config-service up on its own, what needs to be running first? dependencies of dependencies count
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	ts-route-service won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	ts-inside-payment-service won't start. which services does it depend on all the way down? i want to check each one is alive
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	the whole chain of what ts-gateway-service calls, not the ones calling it
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	the whole chain of what ts-user-service calls, not the ones calling it
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	spinning up ts-inside-payment-service alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	train-ticket	startup-needs	UNKNOWN	UNKNOWN	spinning up ts-user-service alone in a test env, need to bring along everything it needs directly and indirectly, which services
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	expand what ts-inside-payment-service depends on recursively and list it all, not what depends on it
+parallel	train-ticket	startup-needs	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	expand what ts-config-service depends on recursively and list it all, not what depends on it
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	if ts-user-service goes down, which services get hit, including indirectly?
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	if ts-order-service goes down, which services get hit, including indirectly?
+parallel	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's affected if ts-order-service changes its API? trace back all the way, not the stuff it calls
+parallel	train-ticket	impact-of	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	who's affected if ts-food-service changes its API? trace back all the way, not the stuff it calls
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	migrating the ts-price-service database, list every service that relies on it directly or indirectly
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	migrating the ts-route-service database, list every service that relies on it directly or indirectly
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	ts-notification-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	ts-seat-service was down for ten minutes last night. which services could have been dragged down, including ones affected through other services?
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	planning maintenance on ts-config-service: what's every service in the chain that depends on it?
+parallel	train-ticket	impact-of	UNKNOWN	UNKNOWN	planning maintenance on ts-travel-service: what's every service in the chain that depends on it?
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	does ts-ui-dashboard end up calling ts-cancel-service, even indirectly?
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	does ts-food-service end up calling ts-preserve-service, even indirectly?
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	which services does ts-payment-service go through to reach ts-station-service?
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	which services does ts-notification-service go through to reach ts-travel-service?
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	is ts-config-service one of ts-gateway-service's dependencies
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	is ts-cancel-service one of ts-route-service's dependencies
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	how does the call chain go from ts-route-service to ts-food-service
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	how does the call chain go from ts-preserve-service to ts-station-service
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	if ts-inside-payment-service goes down, does ts-user-service get affected?
+parallel	train-ticket	path	UNKNOWN	UNKNOWN	if ts-travel-service goes down, does ts-inside-payment-service get affected?
+parallel	train-ticket	subgraph	UNKNOWN	UNKNOWN	draw the dependency graph around ts-auth-service, both its callers and what it calls
+parallel	train-ticket	subgraph	UNKNOWN	UNKNOWN	draw the dependency graph around ts-food-service, both its callers and what it calls
+parallel	train-ticket	subgraph	UNKNOWN	UNKNOWN	give me a picture of ts-payment-service with its upstream and downstream
+parallel	train-ticket	subgraph	UNKNOWN	UNKNOWN	give me a picture of ts-gateway-service with its upstream and downstream
+parallel	train-ticket	subgraph	UNKNOWN	UNKNOWN	draw ts-station-service's dependencies as a diagram
+parallel	train-ticket	subgraph	UNKNOWN	UNKNOWN	draw ts-notification-service's dependencies as a diagram
+parallel	train-ticket	subgraph	UNKNOWN	UNKNOWN	show me a diagram of the area around ts-notification-service, two hops out
+parallel	train-ticket	deploy-order	UNKNOWN	UNKNOWN	what order should we deploy the whole system in? things that are depended on go first
+parallel	train-ticket	deploy-order	UNKNOWN	UNKNOWN	based on the dependencies, what's the deploy order for all services
+parallel	train-ticket	deploy-order	UNKNOWN	UNKNOWN	deploying everything from scratch, what goes first and what goes after
+parallel	train-ticket	db-users	UNKNOWN	UNKNOWN	which services talk to a database directly?
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	restart everything that calls ts-notification-service
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	restart everything that calls ts-price-service
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	scale up each service ts-user-service depends on by one replica
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	scale up each service ts-gateway-service depends on by one replica
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	write a retry config for every service ts-seat-service calls directly
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	write a retry config for every service ts-cancel-service calls directly
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	cut traffic to the services that depend on ts-seat-service
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	cut traffic to the services that depend on ts-station-service
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	shut down ts-auth-service along with all of its indirect dependencies
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	shut down ts-ui-dashboard along with all of its indirect dependencies
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	notify the owners of every service ts-food-service affects
+parallel	train-ticket	none	UNKNOWN	UNKNOWN	notify the owners of every service ts-ui-dashboard affects
+calib-en	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	I'm reading through the frontend code. Which services does it talk to directly?
+calib-en	bank-of-anthos	dependencies-of	UNKNOWN	UNKNOWN	Which components does transactionhistory depend on?
+calib-en	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	Before I change the API of balancereader, I want to know which services hit it directly.
+calib-en	bank-of-anthos	dependents-of	UNKNOWN	UNKNOWN	Which services depend on contacts?
+calib-en	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	If ledger-db goes down, what breaks across the system?
+calib-en	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	We're planning a breaking change to userservice; which services would end up affected, directly or indirectly?
+calib-en	bank-of-anthos	impact-of	UNKNOWN	UNKNOWN	What's the blast radius of an outage in balancereader?
+calib-en	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	What needs to be up before ledgerwriter can start?
+calib-en	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	I want to bring up the frontend in a fresh environment. What does it need running first, including whatever its own dependencies need?
+calib-en	bank-of-anthos	startup-needs	UNKNOWN	UNKNOWN	Tell me everything transactionhistory requires in order to boot.
+calib-en	bank-of-anthos	path	UNKNOWN	UNKNOWN	How does a request get from frontend to ledger-db?
+calib-en	bank-of-anthos	path	UNKNOWN	UNKNOWN	Show me the call chain between istio-ingressgateway and userservice.
+calib-en	bank-of-anthos	path	UNKNOWN	UNKNOWN	Is there a route from frontend to accounts-db, and through which services does it go?
+calib-en	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	In what order should I deploy everything?
+calib-en	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	I'm setting up bank-of-anthos on a new cluster; what's the right sequence to start the services?
+calib-en	bank-of-anthos	deploy-order	UNKNOWN	UNKNOWN	Give me a startup order for the whole system.
+calib-en	bank-of-anthos	db-users	UNKNOWN	UNKNOWN	I need to plan a DB migration. Which services are backed by a database, and which one does each use?
+calib-en	bank-of-anthos	externals	UNKNOWN	UNKNOWN	Does the system call anything outside the cluster?
+calib-en	bank-of-anthos	externals	UNKNOWN	UNKNOWN	List the third-party endpoints this app reaches out to.
+calib-en	bank-of-anthos	externals	UNKNOWN	UNKNOWN	Before we lock down egress, what external hosts do these services connect to?
+calib-en	bank-of-anthos	async	UNKNOWN	UNKNOWN	Are there any message queues between services?
+calib-en	bank-of-anthos	async	UNKNOWN	UNKNOWN	Do any of the services communicate through events or a broker?
+calib-en	bank-of-anthos	async	UNKNOWN	UNKNOWN	Show me the asynchronous links in this system.
+calib-en	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	Which dependencies actually showed up in the runtime traffic?
+calib-en	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	What calls did we really see during the traffic run?
+calib-en	bank-of-anthos	observed-edges	UNKNOWN	UNKNOWN	Of all the links in the graph, which ones were confirmed by observed traffic?
+calib-en	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: no traffic)	Which declared dependencies got no traffic during the test run?
+calib-en	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: never exercised; never coverage)	Where are the coverage gaps, meaning edges we never exercised?
+calib-en	bank-of-anthos	uncovered	UNOBSERVED	UNOBSERVED (parse: n't test; n't hit)	After the load test, which links still haven't been hit at all?
+calib-en	bank-of-anthos	mentioned-only	UNKNOWN	UNKNOWN	Which dependencies are only mentioned in the docs?
+calib-en	bank-of-anthos	mentioned-only	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Are there any links that appear in the README but have no backing in the code or manifests?
+calib-en	bank-of-anthos	mentioned-only	UNKNOWN	UNKNOWN	Show me edges that come solely from documentation.
+calib-en	bank-of-anthos	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Which components are in the code but not actually deployed?
+calib-en	bank-of-anthos	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Is anything in the graph not running in the cluster?
+calib-en	bank-of-anthos	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	I see a lot of nodes in the diagram. Which of them aren't deployed right now?
+calib-en	bank-of-anthos	none	UNKNOWN	UNKNOWN	How much memory should I give ledger-db?
+calib-en	bank-of-anthos	none	UNKNOWN	UNKNOWN	What's the JWT secret key configured for userservice?
+calib-en	bank-of-anthos	none	UNKNOWN	UNKNOWN	How do I set up a Prometheus alert for high latency?
+calib-en	bank-of-anthos	none	UNKNOWN	UNKNOWN	Why is the login page on frontend so slow?
+calib-en	bank-of-anthos	none	UNKNOWN	UNKNOWN	What's our monthly cloud bill for this cluster?
+calib-en	bank-of-anthos	none	UNKNOWN	UNKNOWN	Can you recommend a good autoscaling policy for balancereader?
+calib-en	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	I'm debugging ts-travel-plan-service. What are its immediate dependencies?
+calib-en	train-ticket	dependencies-of	UNKNOWN	UNKNOWN	List the downstream services of ts-order-service, just one hop.
+calib-en	train-ticket	dependents-of	UNKNOWN	UNKNOWN	What directly depends on ts-auth-service?
+calib-en	train-ticket	dependents-of	UNKNOWN	UNKNOWN	I'd like to deprecate an endpoint in ts-price-service. Who are its callers?
+calib-en	train-ticket	impact-of	UNKNOWN	UNKNOWN	If ts-route-service crashes, what else stops working?
+calib-en	train-ticket	impact-of	UNKNOWN	UNKNOWN	What would be affected, all the way up the chain, if ts-seat-service changes its interface?
+calib-en	train-ticket	impact-of	UNKNOWN	UNKNOWN	ts-basic-service is having issues. Which services feel it, including the indirect ones?
+calib-en	train-ticket	startup-needs	UNKNOWN	UNKNOWN	What has to be running before ts-travel-service starts?
+calib-en	train-ticket	startup-needs	UNKNOWN	UNKNOWN	Which services does ts-cancel-service need up, transitively, to boot successfully?
+calib-en	train-ticket	startup-needs	UNKNOWN	UNKNOWN	For a clean start of ts-rebook-service, what do I need to bring up first?
+calib-en	train-ticket	path	UNKNOWN	UNKNOWN	What is the call path from ts-gateway-service to ts-seat-service?
+calib-en	train-ticket	path	UNKNOWN	UNKNOWN	How does ts-preserve-service end up reaching ts-contacts-service?
+calib-en	train-ticket	path	UNKNOWN	UNKNOWN	Trace the chain of calls between ts-rebook-service and ts-inside-payment-service.
+calib-en	train-ticket	deploy-order	UNKNOWN	UNKNOWN	What order should the train-ticket services be deployed in?
+calib-en	train-ticket	deploy-order	UNKNOWN	UNKNOWN	When starting the whole thing, which services come up first and which last?
+calib-en	train-ticket	deploy-order	UNKNOWN	UNKNOWN	We're doing a full redeploy tonight. Can you give me the deployment sequence?
+calib-en	train-ticket	db-users	UNKNOWN	UNKNOWN	Which services have their own database?
+calib-en	train-ticket	db-users	UNKNOWN	UNKNOWN	What databases are in use, and by which services?
+calib-en	train-ticket	db-users	UNKNOWN	UNKNOWN	Show the services that persist data and the store each one uses.
+calib-en	train-ticket	externals	UNKNOWN	UNKNOWN	Which external endpoints does the system call?
+calib-en	train-ticket	externals	UNKNOWN	UNKNOWN	Do any services talk to hosts outside the cluster?
+calib-en	train-ticket	externals	UNKNOWN	UNKNOWN	Our firewall team wants a list of outbound third-party destinations. What are they?
+calib-en	train-ticket	async	UNKNOWN	UNKNOWN	Is there any messaging between services, like queues or pub/sub?
+calib-en	train-ticket	async	UNKNOWN	UNKNOWN	Which services exchange events asynchronously?
+calib-en	train-ticket	async	UNKNOWN	UNKNOWN	Do we use a message broker anywhere?
+calib-en	train-ticket	observed-edges	UNKNOWN	UNKNOWN	Which edges were seen in live traffic?
+calib-en	train-ticket	observed-edges	UNKNOWN	UNKNOWN	What dependencies were actually observed at runtime?
+calib-en	train-ticket	observed-edges	UNKNOWN	UNKNOWN	Of the calls in the graph, which ones did the mesh actually record?
+calib-en	train-ticket	uncovered	UNKNOWN	UNOBSERVED (parse: zero traffic)	Which dependencies had zero traffic in the run?
+calib-en	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: n't covered; n't traffic)	What declared calls weren't covered by our traffic script?
+calib-en	train-ticket	uncovered	UNOBSERVED	UNOBSERVED (parse: missed traffic; never exercised)	Our traffic run missed some paths. Which edges were never exercised?
+calib-en	train-ticket	mentioned-only	UNKNOWN	UNKNOWN	Which links exist only in the documentation?
+calib-en	train-ticket	mentioned-only	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Are there dependencies the docs describe that aren't in the code or deployment config?
+calib-en	train-ticket	mentioned-only	UNKNOWN	UNKNOWN	Show me the doc-only edges.
+calib-en	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	What services are defined but not deployed?
+calib-en	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Which parts of the graph aren't actually running?
+calib-en	train-ticket	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Are there components in the repo that never got deployed to the cluster?
+calib-en	train-ticket	none	UNKNOWN	UNKNOWN	How many replicas should ts-order-service run?
+calib-en	train-ticket	none	UNKNOWN	UNKNOWN	What port does ts-gateway-service listen on?
+calib-en	train-ticket	none	UNKNOWN	UNKNOWN	How do I tune the JVM heap for the Java services?
+calib-en	train-ticket	none	UNKNOWN	UNKNOWN	Why does ts-travel-service take ten seconds to respond?
+calib-en	train-ticket	none	UNKNOWN	UNKNOWN	What's the best way to set up CI for this repo?
+calib-en	train-ticket	none	UNKNOWN	UNKNOWN	Who originally wrote train-ticket?
+calib-en	sock-shop	dependencies-of	UNKNOWN	UNKNOWN	front-end calls which services directly?
+calib-en	sock-shop	dependencies-of	UNKNOWN	UNKNOWN	I'm touching the carts code; what does it rely on one level down?
+calib-en	sock-shop	dependents-of	UNKNOWN	UNKNOWN	Who uses catalogue?
+calib-en	sock-shop	dependents-of	UNKNOWN	UNKNOWN	Which services make calls to user?
+calib-en	sock-shop	dependents-of	UNKNOWN	UNKNOWN	Find the direct callers of payment.
+calib-en	sock-shop	impact-of	UNKNOWN	UNKNOWN	What's impacted if rabbitmq goes down?
+calib-en	sock-shop	impact-of	UNKNOWN	UNKNOWN	Suppose carts-db is lost. Which services would be affected, directly or through other services?
+calib-en	sock-shop	impact-of	UNKNOWN	UNKNOWN	If I change the shipping API, what upstream services could break?
+calib-en	sock-shop	startup-needs	UNKNOWN	UNKNOWN	What must be up before orders can start?
+calib-en	sock-shop	startup-needs	UNKNOWN	UNKNOWN	To start front-end, which services need to be running, including indirect ones?
+calib-en	sock-shop	startup-needs	UNKNOWN	UNKNOWN	What does queue-master need in place before it boots?
+calib-en	sock-shop	path	UNKNOWN	UNKNOWN	What's the path from front-end to orders-db?
+calib-en	sock-shop	path	UNKNOWN	UNKNOWN	How does shipping connect to queue-master?
+calib-en	sock-shop	path	UNKNOWN	UNKNOWN	Show the chain of calls linking front-end and payment.
+calib-en	sock-shop	deploy-order	UNKNOWN	UNKNOWN	What's the correct order to bring up sock-shop?
+calib-en	sock-shop	deploy-order	UNKNOWN	UNKNOWN	Deployment sequence for all services, please.
+calib-en	sock-shop	deploy-order	UNKNOWN	UNKNOWN	If I start from an empty namespace, what should I deploy first, second, and so on?
+calib-en	sock-shop	db-users	UNKNOWN	UNKNOWN	Which services are connected to a database?
+calib-en	sock-shop	db-users	UNKNOWN	UNKNOWN	Which services store data, and in which database?
+calib-en	sock-shop	db-users	UNKNOWN	UNKNOWN	Map each service to the database it uses.
+calib-en	sock-shop	externals	UNKNOWN	UNKNOWN	Does sock-shop make any calls to external services?
+calib-en	sock-shop	externals	UNKNOWN	UNKNOWN	What outside hosts does the shop reach?
+calib-en	sock-shop	externals	UNKNOWN	UNKNOWN	Are there any internet endpoints the services depend on?
+calib-en	sock-shop	async	UNKNOWN	UNKNOWN	Which services talk through a queue?
+calib-en	sock-shop	async	UNKNOWN	UNKNOWN	What message-based dependencies exist?
+calib-en	sock-shop	async	UNKNOWN	UNKNOWN	I want to understand the event flow. Where does the system use asynchronous messaging?
+calib-en	sock-shop	observed-edges	UNKNOWN	UNKNOWN	Which dependencies did we observe in real traffic?
+calib-en	sock-shop	observed-edges	UNKNOWN	UNKNOWN	Show me only the edges confirmed at runtime.
+calib-en	sock-shop	observed-edges	UNKNOWN	UNKNOWN	Which service-to-service calls were actually captured while the system was running?
+calib-en	sock-shop	uncovered	UNOBSERVED	UNOBSERVED (parse: never traffic)	Which declared edges never received traffic?
+calib-en	sock-shop	uncovered	UNKNOWN	UNOBSERVED (parse: un- untested)	What dependencies remain untested after the traffic run?
+calib-en	sock-shop	uncovered	UNKNOWN	UNKNOWN	List the coverage gaps.
+calib-en	sock-shop	mentioned-only	UNKNOWN	UNKNOWN	Which dependencies come only from the docs?
+calib-en	sock-shop	mentioned-only	UNOBSERVED	UNOBSERVED (parse: no evidence)	Does the documentation claim any calls that have no evidence in code or manifests?
+calib-en	sock-shop	mentioned-only	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	List links that the docs mention but nothing else supports.
+calib-en	sock-shop	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Anything in the code that's not actually running?
+calib-en	sock-shop	undeployed	UNKNOWN	ELSEWHERE (parse: negation not on an observation)	Which nodes in the graph are missing from the deployment?
+calib-en	sock-shop	none	UNKNOWN	UNKNOWN	How do I scale front-end horizontally?
+calib-en	sock-shop	none	UNKNOWN	UNKNOWN	What credentials does user-db use?
+calib-en	sock-shop	none	UNKNOWN	UNKNOWN	Can you suggest how to reduce catalogue's response time?
+calib-en	sock-shop	none	UNKNOWN	UNKNOWN	How much does it cost to run sock-shop on GKE?
+calib-en	sock-shop	none	UNKNOWN	UNKNOWN	What's the weather like today?
+calib-en	sock-shop	none	UNKNOWN	UNKNOWN	Which Node.js version should front-end run on?

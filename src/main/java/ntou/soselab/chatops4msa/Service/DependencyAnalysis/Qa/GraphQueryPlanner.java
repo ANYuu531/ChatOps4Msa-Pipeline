@@ -143,7 +143,8 @@ public class GraphQueryPlanner {
     }
 
     /**
-     * The plan with its one-service queries turned to the direction and scope the question's words
+     * The plan as it is run: a command keeps only its edits (see below), and the one-service queries are turned to
+     * the direction and scope the question's words
      * give ({@link DirectionScope}, 2026-12-08: the planner chose dependents-of for "who transitively
      * depends on X, all the way up" and for "X 直接連到的下一層服務").
      */
@@ -151,6 +152,13 @@ public class GraphQueryPlanner {
         List<DependencyGraph.Node> mentioned = GraphGrounding.mentionedNodes(question, graph);
         List<GraphQuery> out = DirectionScope.orient(queries, DirectionScope.read(question, mentioned), mentioned);
         if (!out.equals(queries)) System.out.println("[DEBUG] planner plan oriented: " + queries + " -> " + out);
+        // A command (SpeechAct, 2026-12-15: "scale up everything that depends on X") is not answered as the query it
+        // resembles; the one thing the system can do on command is edit the graph, so only an edit plan is kept.
+        if (SpeechAct.isCommand(question)) {
+            List<GraphQuery> edits = out.stream().filter(GraphQuery::isEdit).toList();
+            if (!edits.equals(out)) System.out.println("[DEBUG] command, not a question (" + SpeechAct.read(question) + "): dropped " + out);
+            return edits;
+        }
         return out;
     }
 

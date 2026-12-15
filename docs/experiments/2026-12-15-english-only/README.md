@@ -39,3 +39,114 @@ COMPSAC 論文的問答實驗只放英文句的結果，中文句先不管。
 | `selective-risk-all-r10.md` | 對照：中英全部，論文原本的算法 |
 
 這批句子是在看過舊結果之後才寫的。不過它是校準集，用途是重新選門檻、算上限，不拿來修規則；跑完之後，若為了它的錯去改例句或規則，它就只能當開發集用。
+
+## 機器 B 結果（12/15，ac327ab）
+
+**新的英文校準集 127 句**：路由有把握 60 句、錯 2 句（3.3%）。沒把握的 67 句，管線全部答對（規劃器對 66、錯 1；改寫採用 43、採用但錯 0）。方向判定用到 CoreNLP 的有 11 句。
+
+有把握但錯的 2 句，都是把「沒有流量」讀成「有流量」，正確意圖是 uncovered，路由給 observed-edges：
+- Which dependencies had zero traffic in the run?（0.683，次高 0.527）
+- What dependencies remain untested after the traffic run?（0.759，次高 0.519）
+
+這和 hard 批看到的弱點是同一類（否定的觀測）。這批是校準集，所以不針對這 2 句改例句或規則。
+
+**只算英文的錯誤率上限**（校準集：9/14、11/29 的英文加新的英文校準集，共 208 句）：
+
+| 門檻 | 校準集直接回答 | 錯 | 上界（11 格 Bonferroni） | hard3 英文 |
+|---|---|---|---|---|
+| θ = 0（現行 0.51/0.10/0.80） | 94（45.2%） | 2 | **9.6%** | 8 句、錯 0 |
+| θ = −0.02（0.49/0.08/0.78） | 113（54.3%） | 3 | 9.5% | 11 句、錯 1 |
+
+- r\* = 10%：兩格的上界都低於 10%。照「覆蓋率最大」的規則，選出的是 θ = −0.02。Bonferroni 讓 11 格的上界同時成立，所以「現行門檻的錯誤率 ≤ 9.6%」本身也是有效的保證，不必改門檻。
+- r\* = 5%：證明不了任何門檻。
+- 對照組：
+  - 不加新句子（只有 81 句）：r\* = 10% 證明不了。
+  - 中英全部：162 句、63 句直接回答、錯 0，上界 8.2%，和論文原本的數字相同。
+  - 用現行程式重跑後，hard3 全部語言直接回答 27 句、錯 0。原本錯的那句已被方向判定修掉，但 hard3 在那時已轉成開發集。
+
+## 12/15：不窮舉的三個改進方向
+
+剩下的錯集中在「意思相反的一對意圖」選反。方向與範圍已經由句法分析處理，還沒處理的是否定。依序試了三個現成技術。
+
+### 1. 否定由句法結構判斷，不列觀測詞（做了，已接進路由）
+
+原本用正規表示式判斷「否定落在觀測上」：否定詞後面兩個詞以內出現觀測詞。「zero traffic」「untested」不在式子裡，每漏一種就要再加一條。
+
+第一版改成「否定詞掛在觀測詞上」，但觀測詞仍是一份清單（traffic、hit、tested…），「untested」是看到錯之後把 test 加進清單才接住的，還是窮舉。
+
+定案的版本（`ObservationPolarity`）不列觀測詞。路由已經把問句放在「有觀測到／沒觀測到」這一對意圖之間，只需要知道是哪一種否定，這由結構決定：
+
+- **否定謂語 → 沒觀測到**
+  - 否定副詞（not、never…）掛在動詞、形容詞或分詞上：never saw、weren't covered。
+  - 數量否定（no、zero、without…）掛在名詞上：no traffic、zero requests。
+  - 本身帶否定意思的詞：lack、failed to、missing。
+  - 字首 un-／non- 的形容詞或分詞：untested、unprobed。
+- **否定的是被排除的東西 → 有觀測到**
+  - 否定副詞掛在名詞片語上：…, not the declared ones。
+  - 帶 just／only／merely：not just declared。
+  - 落在「宣告」類的詞上：observed, not declared。
+- 雙重否定（not untested）互相抵銷，不判定。
+
+否定詞是封閉的一小類（*SEM 2012 shared task 的詞表），寫在程式裡。唯一還要列的內容詞是「宣告」類幾個字和 lack／fail／miss（`src/main/resources/qa/lexicon/polarity.tsv`）。中文與混合問句照舊用原本兩條式子。
+
+離線重播（`polarity/score_polarity.py`）：
+
+| | 問這一對意圖的 66 句英文：沒觀測到讀對／有觀測到讀對／讀錯 | 路由有把握的 358 句英文：錯 |
+|---|---|---|
+| 原本的正規表示式 | 25／1／0 | 19 |
+| 第一版：有觀測詞清單（`polarity-replay-list.md`） | 27／1／0 | 17 |
+| 定案：不列觀測詞（`polarity-replay.md`） | 27／2／0 | 17 |
+
+- 拿掉清單沒有變差，也沒有一句被改錯；清單沒有帶來任何好處，所以連同第一版的程式一起刪掉。
+- 單元測試另寫 18 句沒看過的句子，包含清單不可能有的字（unprobed、unvisited、lit up），全部讀對。
+- 英文校準集的 2 句錯促成了這次修改，這批從此只能當開發集。乾淨的數字要再盲寫一批。
+
+### 2. 交叉編碼器（NLI）再檢查一次（試了，不採用）
+
+`nli/nli_gate.py`：路由有把握的英文句，用現成的 NLI 模型做零樣本分類，和路由不同意就不直接回答。
+
+| 模型 | 有把握 358 句裡錯 17 句，擋下幾句 | 誤擋對的 | 每次 |
+|---|---|---|---|
+| cross-encoder/nli-deberta-v3-small | 6 | 105 | 137 ms |
+| MoritzLaurer/deberta-v3-base-zeroshot-v2.0 | 3 | 63 | 607 ms |
+
+擋下的少、誤擋的多；同一種句型（what services is X called by?）四句裡還有一句沒擋。剩下的錯多半也不是相反意圖選反，而是要系統做事的請求（write a NetworkPolicy…）和拼錯字。不採用。
+
+### 3. 共形預測取代三個門檻（程式寫好，要機器 B）
+
+`conformal/conformal_router.py`：用校準集算一個分數切點，預測集合剛好剩一個意圖才直接回答。需要每句對所有意圖的分數，逐句檔原本只存前兩名，所以實驗程式加了 `router_scores` 欄，要機器 B 重跑（走快取）。
+
+它保證的是「正確意圖在集合裡」的機率，不是「直接回答時的錯誤率」，後者仍由錯誤率上限負責。
+
+`run-polarity-on-machine-b.sh`：用現行程式重跑六批（結果在 `results-polarity/`）、重算英文上限、跑共形預測對照。
+
+## 12/15：分辨問句和指令（`SpeechAct`，已接進路由與規劃器）
+
+「restart everything that calls frontend」「write a NetworkPolicy so only A can reach B」點到真的服務和關係，路由和規劃器都當成查詢回答（12/9 測試集這類請求 20 句錯 17）。差別不在主題，在語句行為：這是要系統做事，不是要資訊（Searle 1975 的 directive）。
+
+兩步都從 CoreNLP 的句法結構讀：
+
+1. **是不是在要求對方做事**（句型，不看動詞）
+   - 祈使句：主要動詞是原形、沒有主詞、沒有助動詞。
+   - 間接請求：can／could／would you…。
+   - 句子裡有疑問子句（…: which services call it?）就是問句，不算。
+   - 句首動詞被標成名詞時的兩個補救：前面加 please 重新分析（scale X to 3 replicas）；句首單數名詞後面直接接帶冠詞或數字的名詞片語，只可能是動詞（reboot every pod…）。
+2. **要的是資訊還是操作**
+   - 操作的動詞是開放的（restart、scale、write、patch…），不列。
+   - 只列封閉的一邊：把資訊交給對方的動詞（tell、show、list、find、draw…，依 Levin 1993 的 communication／perception／give-get／image creation 幾類手寫，約 70 個），以及系統自己能畫能改的東西（graph、diagram、edge…）。
+   - 要求做事、動詞不在這一類、對象也不是圖 → 指令。
+
+判成指令之後：路由不直接回答、不改寫；規劃器照樣被問，但計畫只留改圖的操作（所以對話改圖不受影響）；沒有改圖操作就回覆「做不了」。詞表在 `src/main/resources/qa/lexicon/speech-act.tsv`。只處理英文。
+
+離線結果（`speech-act/score_speech_act.py` → `speech-act/speech-act-replay.md`，1,009 句英文的讀法在 `speech-act-readings.tsv`）：
+
+| | |
+|---|---|
+| 標準答案是「回答不了」的 113 句 | 讀成指令 67 句；其餘 46 句是問句（how do I scale…、天氣、費用），不是指令 |
+| 正常查詢 896 句 | 讀成指令 0 句（show／list／give me 等 108 句讀成要資訊） |
+| 路由有把握但錯（358 句） | 19 → 15 |
+| 最後答錯（1,018 句，機器 B 舊結果重播） | 100 → 58；由錯變對 42 句，由對變錯 0 句 |
+
+- 單元測試另寫 23 句沒看過的句子，指令的動詞都是任何清單裡沒有的（reboot、drain、throttle、quarantine、provision…），含 4 句對圖下的指令不被擋。
+- 開發過程看著能力測試與 12/9 測試集的指令句調過三次（which 被當關係代名詞、blast radius 被當動詞、node 撞名），這些數字是開發集的數字。
+- 沒處理的：用陳述句提的要求（I need a Helm values file for X）；問句形式的非圖問題（how do I scale X?）本來就不是指令。

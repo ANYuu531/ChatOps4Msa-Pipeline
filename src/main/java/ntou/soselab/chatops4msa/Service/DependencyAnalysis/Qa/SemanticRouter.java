@@ -117,8 +117,23 @@ public final class SemanticRouter {
             return new Decision(intent, score, runnerUp, runnerUpScore, false, List.of(), false, true, edit, missingNode);
         }
 
+        /**
+         * Vetoed like {@link #asEdit}: the message is a command ({@link SpeechAct}: "restart everything that calls X"),
+         * not a question. The router does not answer it and the refiner does not reword it; the planner is still
+         * asked, because a command may be an edit of the graph, and only an edit plan is kept.
+         */
+        Decision asCommand() {
+            return new Decision(intent, score, runnerUp, runnerUpScore, false, List.of(), false, true, Double.POSITIVE_INFINITY, missingNode);
+        }
+
+        /** True when {@link #asCommand} vetoed this decision. */
+        public boolean command() {
+            return editLike && Double.isInfinite(editScore) && editScore > 0;
+        }
+
         @Override
         public String toString() {
+            if (command()) return String.format(Locale.ROOT, "%s %.2f (next %s %.2f) command", intent, score, runnerUp, runnerUpScore);
             return String.format(Locale.ROOT, "%s %.2f (next %s %.2f)%s", intent, score, runnerUp, runnerUpScore,
                     confident ? "" : " unsure")
                     + (editLike ? String.format(Locale.ROOT, " edit-like %.2f", editScore) : "");
@@ -335,6 +350,7 @@ public final class SemanticRouter {
      */
     public Decision route(double[] questionVector, String question, List<DependencyGraph.Node> mentioned) {
         Decision d = decide(scores(questionVector), question, mentioned, threshold, margin, high);
+        if (d.command()) return d;
         double edit = editScore(questionVector);
         return edit > d.score ? d.asEdit(edit) : d;
     }
@@ -430,11 +446,21 @@ public final class SemanticRouter {
         //    or the traffic, not on what is excluded ("not the declared ones", "not the ones just
         //    sitting in the code"); and a question that excludes the declared edges asks for the
         //    observed ones even when the vector landed on "uncovered".
-        if (question != null) {
-            boolean excludesDeclared = EXCLUDES_DECLARED.matcher(question).find();
-            if ("observed-edges".equals(best) && !excludesDeclared && NEGATED_OBSERVATION.matcher(question).find()) {
+        //    English questions take the kind of negation from the dependency parse (ObservationPolarity,
+        //    2026-12-15, no list of observation words); when the parse finds a negation, it decides. Chinese and mixed questions, and questions without a parse, keep the
+        //    two patterns.
+        if (question != null && ("observed-edges".equals(best) || "uncovered".equals(best))) {
+            ObservationPolarity.Reading parsed = ObservationPolarity.read(question).reading();
+            if (parsed == ObservationPolarity.Reading.UNKNOWN) {
+                boolean excludesDeclared = EXCLUDES_DECLARED.matcher(question).find();
+                if ("observed-edges".equals(best) && !excludesDeclared && NEGATED_OBSERVATION.matcher(question).find()) {
+                    best = "uncovered";
+                } else if ("uncovered".equals(best) && excludesDeclared) {
+                    best = "observed-edges";
+                }
+            } else if (parsed == ObservationPolarity.Reading.UNOBSERVED) {
                 best = "uncovered";
-            } else if ("uncovered".equals(best) && excludesDeclared) {
+            } else if (parsed == ObservationPolarity.Reading.OBSERVED) {
                 best = "observed-edges";
             }
         }
@@ -480,8 +506,11 @@ public final class SemanticRouter {
             }
         }
         boolean skipLlm = confident && intent != null && intent.aboutReport;
-        return new Decision(best, bestScore, second == null ? "none" : second, secondScore == Double.NEGATIVE_INFINITY ? 0 : secondScore,
+        Decision decision = new Decision(best, bestScore, second == null ? "none" : second, secondScore == Double.NEGATIVE_INFINITY ? 0 : secondScore,
                 confident, queries, skipLlm, false, Double.NEGATIVE_INFINITY, missingNode);
+        // 4. A command is not a question (2026-12-15): "restart everything that calls X" names a service and a
+        //    relation, and the vector lands on dependents-of. The form of the sentence says it asks for an action.
+        return question != null && SpeechAct.isCommand(question) ? decision.asCommand() : decision;
     }
 
     static Intent byName(String name) {

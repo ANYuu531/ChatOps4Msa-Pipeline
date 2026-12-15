@@ -1,0 +1,13 @@
+# 語句行為字典（英文）：SpeechAct 判斷一句「要求對方做事」的話，要的是資訊還是操作。
+# 句型（祈使句、can you…）由 CoreNLP 的句法結構判斷；操作的動詞是開放的、列不完，所以不列。
+# 這裡只列封閉的兩小類。pattern 是正規表示式，要整個比對一個小寫的詞（動詞比對 lemma）。
+# 欄位：category<TAB>pattern<TAB>source
+#   present   把資訊交給問的人的動詞：傳遞訊息、感知、取得、製圖（依 Levin 1993 的動詞類：第 37 章 communication、
+#             第 30 章 perception、第 13 章 give／get、第 25 章 image creation；成員是照這幾類手寫的，沒有逐一對 VerbNet 查核）
+#   artifact  系統自己能畫、能改的東西：相依圖和它的零件。對它們下的指令（draw、crop、add an edge）系統做得到
+category	pattern	source
+present	tell|show|explain|describe|say|mention|report|state|reveal|indicate|answer|clarify|summarize|summarise|suggest|recommend|advise|name|list|enumerate	Levin 1993 ch. 37 (communication: tell, say, advise)
+present	see|look|spot|check|inspect|examine|verify|confirm|identify|find|discover|detect|compare|count	Levin 1993 ch. 30 (perception), 35 (search), 84 (discover)
+present	give|get|fetch|pull|bring|hand|send|provide|return|output|print|display|dump|share	Levin 1993 ch. 13 (give / get), 11 (send)
+present	draw|sketch|plot|illustrate|depict|picture|visuali[sz]e|render|map|chart|diagram|graph|trace|outline|highlight|walk	Levin 1993 ch. 25 (image creation)
+artifact	graphs?|diagrams?|pictures?|images?|charts?|subgraphs?|edges?|arrows?	the system's own objects (GraphQuery operators, GraphEdit); not "node": a cluster has nodes too, and an edit plan is kept anyway
