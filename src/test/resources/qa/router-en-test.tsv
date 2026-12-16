@@ -4,8 +4,10 @@
 # projects; it read no file. 4 per graph intent per project, and per project 8 "none" requests to do something
 # (note = request) and 4 "none" questions the graph cannot answer (note = question): 192 messages, added unedited.
 # Split in two by alternating rows within each project and kind.
+# 2026-12-16, before the set was ever run: 144 more messages by a separate agent under the same brief (3 per graph
+# intent per project, 6 requests, 3 questions), all added to this half unedited; nobody has read them.
 # Columns as in router-holdout.tsv.
-# Dropped unedited because RouterHoldoutDatasetTest found them equal or nearly equal to a router example or an earlier sentence (3 rows).
+# Dropped unedited because RouterHoldoutDatasetTest found them equal or nearly equal to a router example or an earlier sentence (22 rows).
 project	question	expected	note
 bank-of-anthos	Show me the immediate downstream dependencies of ledgerwriter.	dependencies-of	
 bank-of-anthos	We're refactoring userservice next sprint, so I need to know which components it talks to itself, just the first hop.	dependencies-of	
@@ -100,3 +102,125 @@ sock-shop	File a bug report about front-end returning 500 on the basket page.	no
 sock-shop	Back up user-db right now.	none	request
 sock-shop	Which squad maintains catalogue?	none	question
 sock-shop	Can you recommend a good logging library for Node.js?	none	question
+bank-of-anthos	Before we refactor ledgerwriter, I'd like to see its immediate downstream dependencies.	dependencies-of	
+bank-of-anthos	Can you list the services that talk straight to ledger-db?	dependents-of	
+bank-of-anthos	We're about to change the contacts API, so I need to know its direct consumers.	dependents-of	
+bank-of-anthos	blast radius of a transactionhistory outage	impact-of	
+bank-of-anthos	We plan to restart ledgerwriter during business hours; which parts of the system would feel it, including anything further up the chain?	impact-of	
+bank-of-anthos	What has to be up and running before frontend can boot?	startup-needs	
+bank-of-anthos	Show me the full set of prerequisites for bringing up balancereader, transitive ones included.	startup-needs	
+bank-of-anthos	contacts won't start in my local cluster; what all does it need to have running first, directly or indirectly?	startup-needs	
+bank-of-anthos	Trace the call chain between frontend and accounts-db.	path	
+bank-of-anthos	hops from userservice down to accounts-db	path	
+bank-of-anthos	In what order should I roll out the whole system?	deploy-order	
+bank-of-anthos	We're standing up a fresh environment tomorrow. Give me the startup sequence for everything.	deploy-order	
+bank-of-anthos	recommended deployment order for all components	deploy-order	
+bank-of-anthos	List every service that reads or writes to a datastore, along with the database it uses.	db-users	
+bank-of-anthos	Does the system reach out to anything outside the cluster?	externals	
+bank-of-anthos	Our security team needs the list of third-party hosts this application contacts.	externals	
+bank-of-anthos	external endpoints called by the system	externals	
+bank-of-anthos	which services talk to each other through a broker rather than direct calls	async	
+bank-of-anthos	Show the edges confirmed by runtime observation.	observed-edges	
+bank-of-anthos	I only trust what was measured, so tell me what calls the traffic capture really recorded.	observed-edges	
+bank-of-anthos	List the edges our load test never exercised.	uncovered	
+bank-of-anthos	dependencies present in the code that the traffic run missed	uncovered	
+bank-of-anthos	Are there links that the README describes but that have no backing in code or manifests?	mentioned-only	
+bank-of-anthos	documentation-only dependencies	mentioned-only	
+bank-of-anthos	Which components exist in the code but are not deployed?	undeployed	
+bank-of-anthos	Is there anything in the graph that isn't actually running in the cluster?	undeployed	
+bank-of-anthos	list services defined in the repo that never got deployed	undeployed	
+bank-of-anthos	Restart the ledgerwriter pod for me.	none	request
+bank-of-anthos	Open a ticket for the platform team about the contacts timeout errors.	none	request
+bank-of-anthos	Send a heads-up to the on-call channel that accounts-db will be down for maintenance tonight.	none	request
+bank-of-anthos	What is the token expiry configured in userservice?	none	question
+bank-of-anthos	Which team owns ledgerwriter?	none	question
+bank-of-anthos	How much does it cost per month to run this on a managed cluster?	none	question
+train-ticket	Which services does ts-preserve-service invoke itself?	dependencies-of	
+train-ticket	I'm reading through ts-travel-service for the first time. What are its first-level dependencies?	dependencies-of	
+train-ticket	What are the direct callers of ts-order-service?	dependents-of	
+train-ticket	Give me the list of services that depend directly on ts-station-service.	dependents-of	
+train-ticket	We want to deprecate an endpoint in ts-price-service. Who is consuming that service right now?	dependents-of	
+train-ticket	Suppose ts-basic-service crashes. What else is affected, counting indirect callers too?	impact-of	
+train-ticket	everything upstream that would be hit by a ts-seat-service failure	impact-of	
+train-ticket	We're migrating ts-config-service next week, so I need the complete list of services that could be disrupted, however far up they sit.	impact-of	
+train-ticket	What must already be running for ts-rebook-service to come up?	startup-needs	
+train-ticket	Could you work out the whole dependency closure that ts-travel-plan-service requires at startup?	startup-needs	
+train-ticket	everything ts-inside-payment-service needs alive before it starts, direct or not	startup-needs	
+train-ticket	What is the route of calls from ts-gateway-service to ts-payment-service?	path	
+train-ticket	Show how ts-preserve-service ends up reaching ts-train-service.	path	
+train-ticket	A booking is slow and I suspect something between ts-route-plan-service and ts-station-service. What sits on that chain?	path	
+train-ticket	What sequence should the services be started in?	deploy-order	
+train-ticket	Please give me a deploy order for the full application so nothing comes up before its dependencies.	deploy-order	
+train-ticket	bring-up order for the entire stack	deploy-order	
+train-ticket	Who talks to a database here?	db-users	
+train-ticket	Can you map each service to the database it relies on?	db-users	
+train-ticket	We're auditing data access. Which components have their own data store and what is it?	db-users	
+train-ticket	Show me any egress to endpoints beyond the cluster.	externals	
+train-ticket	third-party services the application depends on over the internet	externals	
+train-ticket	Which interactions go over messaging instead of HTTP?	async	
+train-ticket	List the queue or event links in the system.	async	
+train-ticket	I heard notifications are sent through a message broker. What asynchronous connections exist overall?	async	
+train-ticket	What edges did we observe at runtime?	observed-edges	
+train-ticket	Give me the dependencies backed by real traffic.	observed-edges	
+train-ticket	calls that actually showed up in the mesh telemetry	observed-edges	
+train-ticket	What did the traffic scenario fail to cover?	uncovered	
+train-ticket	Show me declared dependencies with zero observed requests.	uncovered	
+train-ticket	After yesterday's test run, which known links between services still have no traffic on them?	uncovered	
+train-ticket	Do any dependencies come from the documentation alone?	mentioned-only	
+train-ticket	List relationships that are mentioned in the wiki but can't be found in source or deployment files.	mentioned-only	
+train-ticket	edges with docs as their only evidence	mentioned-only	
+train-ticket	Tell me which services in the graph have no deployment.	undeployed	
+train-ticket	We think a few modules were never rolled out. Which components are missing from the cluster?	undeployed	
+train-ticket	Delete the ts-food-service deployment.	none	request
+train-ticket	Can you write a Helm values file for ts-auth-service with two replicas?	none	request
+train-ticket	Bump the memory limit on ts-order-service to 1Gi and apply it.	none	request
+train-ticket	Email the QA group that ts-verification-code-service is being redeployed this afternoon.	none	request
+train-ticket	Create a Jira issue for the failing health check on ts-consign-service.	none	request
+train-ticket	Drain traffic away from ts-travel2-service and take it out of rotation.	none	request
+train-ticket	How can we tune the connection pool in ts-security-service to get better throughput?	none	question
+train-ticket	Who is the maintainer responsible for ts-assurance-service?	none	question
+sock-shop	What does orders depend on, directly?	dependencies-of	
+sock-shop	Show me what front-end talks to at the next level down.	dependencies-of	
+sock-shop	I'm debugging shipping and want to know which components it calls on its own.	dependencies-of	
+sock-shop	immediate upstream of catalogue	dependents-of	
+sock-shop	We need to rotate the credentials for user-db. Which services connect to it directly?	dependents-of	
+sock-shop	What would be impacted if rabbitmq became unavailable, transitively?	impact-of	
+sock-shop	Tell me everything that suffers when carts is down, not just its direct callers.	impact-of	
+sock-shop	We're upgrading catalogue-db this weekend. Which services, at any distance, should we warn about?	impact-of	
+sock-shop	What does queue-master need in place before it can start?	startup-needs	
+sock-shop	List all the things orders requires to be running first, including dependencies of its dependencies.	startup-needs	
+sock-shop	startup prerequisites for user, full chain	startup-needs	
+sock-shop	Walk me through the calls connecting orders to rabbitmq.	path	
+sock-shop	Customers report checkout problems. What is the chain from front-end to payment?	path	
+sock-shop	Which component should be deployed first, and what comes after, for the whole shop?	deploy-order	
+sock-shop	I need a safe rollout order covering every service.	deploy-order	
+sock-shop	We're rebuilding the cluster from scratch, so what order do we start things in?	deploy-order	
+sock-shop	Which of the services are backed by a database?	db-users	
+sock-shop	Show the pairing of services and their databases.	db-users	
+sock-shop	what stores data where	db-users	
+sock-shop	Are there calls to hosts that aren't part of the cluster?	externals	
+sock-shop	List the external domains the shop talks to.	externals	
+sock-shop	We're locking down egress. What outbound third-party destinations do we have to allow?	externals	
+sock-shop	What communicates via queues in this system?	async	
+sock-shop	Can you point out the event-driven links between components?	async	
+sock-shop	message-based dependencies	async	
+sock-shop	Which calls between services have been verified by actual traffic?	observed-edges	
+sock-shop	List what the runtime data shows services really calling.	observed-edges	
+sock-shop	dependencies seen on the wire	observed-edges	
+sock-shop	Which dependencies are declared but were never hit when we generated traffic?	uncovered	
+sock-shop	Show me the gaps in traffic coverage.	uncovered	
+sock-shop	The test traffic finished an hour ago. What expected calls did it leave untouched?	uncovered	
+sock-shop	What dependencies are only claimed by the documentation?	mentioned-only	
+sock-shop	Show connections the docs talk about that nothing in the code or the deployment files supports.	mentioned-only	
+sock-shop	anything in the graph that rests purely on written documentation	mentioned-only	
+sock-shop	Are any components not deployed even though they show up in the source?	undeployed	
+sock-shop	Show me the parts of the graph with nothing running behind them.	undeployed	
+sock-shop	components we have code for but no running instance	undeployed	
+sock-shop	Redeploy carts with the latest tag.	none	request
+sock-shop	Could you purge the backlog on rabbitmq?	none	request
+sock-shop	Page whoever is on call and tell them shipping is failing.	none	request
+sock-shop	Add a readiness probe to the payment deployment and push the change.	none	request
+sock-shop	Take a backup of orders-db right now.	none	request
+sock-shop	What is the maximum cart size configured in carts?	none	question
+sock-shop	How many requests per second can front-end handle?	none	question
+sock-shop	What's a good book for learning Kubernetes?	none	question

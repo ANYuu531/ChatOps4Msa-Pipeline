@@ -265,7 +265,7 @@ public class RouterHoldoutDatasetTest {
     @Test
     void theEnglishDevelopmentAndTestHalvesAreEnglishRoutableAndRepeatNothing() throws Exception {
         checkEnglishSet(CalibrationSupport.EN_DEV_RESOURCE, List.of(CalibrationSupport.CALIB_EN_RESOURCE), 75, 3, 12);
-        checkEnglishSet(CalibrationSupport.EN_TEST_RESOURCE, List.of(CalibrationSupport.CALIB_EN_RESOURCE, CalibrationSupport.EN_DEV_RESOURCE), 75, 3, 12);
+        checkEnglishSet(CalibrationSupport.EN_TEST_RESOURCE, List.of(CalibrationSupport.CALIB_EN_RESOURCE, CalibrationSupport.EN_DEV_RESOURCE), 200, 6, 30);
     }
 
     private static void checkEnglishSet(String resource, List<String> alsoEarlier, int atLeast, int perIntentAtLeast, int noneAtLeast) throws Exception {
