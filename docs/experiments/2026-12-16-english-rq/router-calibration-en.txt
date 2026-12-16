@@ -13,8 +13,4 @@ what outside services does it depend on              externals        externals 
 is any communication event-driven                    async            async             0.562  0.355 ok
 which edges lack evidence beyond the docs            mentioned-only   mentioned-only    0.805  0.635 ok
 how confident is this report                         about-report     about-report      0.578  0.458 ok
-refiner  which calls did the traffic miss                     uncovered        rewritten: "which declared calls never got traffic?" → uncovered 1.00 (next observed-edges 0.76) — ok
-refiner  how much of the graph was covered at runtime         uncovered        rewritten: "what is the runtime coverage?" → uncovered 1.00 (next observed-edges 0.63) — ok
-refiner  what outside services does it depend on              externals        rewritten: "what are the external dependencies?" → externals 1.00 (next db-users 0.59) — ok
-refiner summary (question-refiner=true): rewordings tried 11, accepted 10, accepted+WRONG 0; answered by the router 32/33 (before: 22)
-English sentences: 19; correct 18; confident and wrong 1; unsure 3
+English sentences: 15; correct 15; confident 12; unsure 3; edit veto 0

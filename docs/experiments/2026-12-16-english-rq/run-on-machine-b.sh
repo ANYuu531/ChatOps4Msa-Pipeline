@@ -31,10 +31,10 @@ grep -E "^question|ok$|WRONG|unsure|veto|^accuracy" "$LOG/calibration.log" > "$D
 python3 - "$D/router-calibration.txt" > "$D/router-calibration-en.txt" <<'PY'
 import re, sys
 rows = [l.rstrip('\n') for l in open(sys.argv[1], encoding='utf-8')]
-en = [l for l in rows if not re.search(r'[一-鿿]', l) and not l.startswith(('question', 'edit veto', 'accuracy'))]
+end = next(k for k, l in enumerate(rows) if l.startswith('edit veto'))   # only the table: the refiner's lines come after it
+en = [l for l in rows[1:end] if not re.search(r'[\u4e00-\u9fff]', l)]
 print('\n'.join(en))
-ok = sum('WRONG' not in l for l in en)
-print(f"English sentences: {len(en)}; correct {ok}; confident and wrong {sum('WRONG' in l and 'unsure' not in l for l in en)}; unsure {sum('unsure' in l for l in en)}")
+print(f"English sentences: {len(en)}; correct {sum('WRONG' not in l for l in en)}; confident {sum('unsure' not in l and 'WRONG' not in l for l in en)}; unsure {sum('unsure' in l for l in en)}; edit veto {sum('edit veto' in l for l in en)}")
 PY
 tail -1 "$D/router-calibration-en.txt"; grep -E "^edit veto|^accuracy" "$D/router-calibration.txt"
 

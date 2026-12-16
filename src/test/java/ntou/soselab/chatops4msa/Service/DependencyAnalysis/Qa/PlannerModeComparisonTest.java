@@ -121,6 +121,9 @@ public class PlannerModeComparisonTest {
             String holdoutSet = "hard3".equals(which) ? "holdout-hard3" : "hard2".equals(which) ? "holdout-hard2" : "hard".equals(which) ? "holdout-hard" : "fresh".equals(which) ? "holdout-fresh" : "holdout-0914";
             for (HoldoutRow h : holdout) if (repo.contains(h.project.toLowerCase(Locale.ROOT))) here.add(holdoutRow(holdoutSet, h));
             for (HoldoutRow h : fresh) if (repo.contains(h.project.toLowerCase(Locale.ROOT))) here.add(holdoutRow("holdout-fresh", h));
+            // -Dqa.planner-modes.lang=en: the English questions only (2026-12-16: the paper reports English questions).
+            if ("en".equals(System.getProperty("qa.planner-modes.lang")))
+                here.removeIf(r -> r.question.codePoints().anyMatch(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN));
 
             for (Row r : here) {
                 List<double[]> raw = cache.embed(List.of(r.question));
