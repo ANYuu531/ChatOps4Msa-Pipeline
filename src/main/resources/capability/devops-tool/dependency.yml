@@ -618,6 +618,13 @@ low_code:
         - toolkit-depstate-supplied-values:
             assign: supplied_values
 
+        # Which routes exist at the entry URL: the workload the ingress was observed
+        # reaching, joined with the routes its source declares. No LLM. Without it the
+        # generator chooses among every endpoint in the repository and sends a
+        # backend's path to the frontend (404, no edge), round after round.
+        - toolkit-depstate-entry-routes:
+            assign: entry_routes
+
         # ---- Generate a scenario aimed at what is still missing ----
         - toolkit-llm-call:
             prompt: |
@@ -644,6 +651,9 @@ low_code:
 
               ## Values the user has already supplied (bound — use {{name}}, never ask again)
               ${supplied_values}
+
+              ## What the entry URL serves (computed from the runtime entry edge and the source; authoritative)
+              ${entry_routes}
 
               ## API surface + dependency edges extracted from the source code
               ${code_extraction_notes}

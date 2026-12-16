@@ -3,6 +3,8 @@ package ntou.soselab.chatops4msa.Entity.ToolkitFunction;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.DependencyAnalysisStateStore;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.AskItem;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.TrafficRunner;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.EntryRoutes;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.RuntimeGraphBuilder;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.TrafficScenario;
 import ntou.soselab.chatops4msa.Service.DiscordService.UserContextHolder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,6 +79,19 @@ public class TrafficToolkit extends ToolkitFunction {
 
         TrafficRunner.RunReport report = trafficRunner.run(scenario, entry_url.trim(), passes);
         String rendered = report.render(entry_url.trim(), passes);
+        if (haveUser) {
+            // A 404 on a path another service declares gets named as such, with the entry
+            // service's own routes: the generic note above did not stop the generator
+            // from sending the same backend path round after round.
+            DependencyAnalysisStateStore.State state = stateStore.get(userId);
+            if (state != null) {
+                rendered += EntryRoutes.of(
+                        RuntimeGraphBuilder.fromIstioRequests(
+                                state.stage(DependencyAnalysisStateStore.STAGE_TRAFFIC_RAW), state.namespace),
+                        state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName)
+                        .annotate(report, entry_url.trim());
+            }
+        }
 
         if (haveUser) {
             // Kept so a resume can show what was already tried and refine it,

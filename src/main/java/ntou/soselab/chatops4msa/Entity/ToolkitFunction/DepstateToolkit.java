@@ -11,6 +11,7 @@ import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.GraphNormalizer;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.K8sGraphBuilder;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.RuntimeGraphBuilder;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.EntryRoutes;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.AskItem;
 import ntou.soselab.chatops4msa.Service.DiscordService.JDAService;
 import ntou.soselab.chatops4msa.Service.DiscordService.UserContextHolder;
@@ -460,6 +461,23 @@ public class DepstateToolkit extends ToolkitFunction {
             sb.append('\n');
         }
         return sb.toString();
+    }
+
+    /**
+     * The routes the entry URL serves, for the traffic generator: the workload the
+     * ingress was observed reaching, joined with the routes its source declares
+     * ({@link EntryRoutes}). Empty before the first round of traffic, when no entry
+     * edge has been observed yet.
+     */
+    public String toolkitDepstateEntryRoutes() {
+        String userId = requireUser();
+        if (userId == null) return "";
+        DependencyAnalysisStateStore.State state = stateStore.get(userId);
+        if (state == null) return "";
+        return EntryRoutes.of(
+                RuntimeGraphBuilder.fromIstioRequests(
+                        state.stage(DependencyAnalysisStateStore.STAGE_TRAFFIC_RAW), state.namespace),
+                state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName).render();
     }
 
     private String requireUser() {

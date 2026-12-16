@@ -34,6 +34,15 @@ You are given, in the user message:
   are already bound: write {{name}} and it resolves. Never ask for one again, and
   never substitute a literal of your own for one.
 
+IF "WHAT THE ENTRY URL SERVES" IS GIVEN, it settles where a path lives. It is computed,
+not guessed: the entry service is the workload the ingress was observed reaching, and
+each route is listed under the service whose source declares it. Send the entry
+service's own routes (or a path the Istio routing forwards). A route listed under
+another service is that service's inbound API: to cross the edge into it, find the
+entry route whose handler calls it (a page, a form POST) and send that instead. The
+execution report repeats this for every step that 404'd for this reason; such a step
+is never fixed by changing its body, only by replacing its path.
+
 EXAMPLE REQUESTS ARE YOUR BEST SOURCE OF PAYLOADS. A deep write path (a deposit, a
 checkout) only fires on a semantically valid body, and guessing the fields is the
 usual reason it 4xx's. When the example-requests section is present, COPY the exact
