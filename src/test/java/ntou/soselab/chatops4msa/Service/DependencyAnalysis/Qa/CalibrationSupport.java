@@ -314,7 +314,10 @@ final class CalibrationSupport {
         return routeLikeProduction(router, refiner, question, rawVector, mentioned, "");
     }
 
+    /** The configured model; {@code -Dqa.embedding-model=…} overrides it for a comparison run (2026-12-16: text-embedding-3-large). */
     static String embeddingModel(Properties p) {
+        String override = System.getProperty("qa.embedding-model", "");
+        if (!override.isBlank()) return override;
         return p.getProperty("openai.api.embedding-model", "text-embedding-3-small");
     }
 

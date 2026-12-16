@@ -7,9 +7,12 @@
 # 4. 新盲寫的英文句（12/15，程式凍結在 67b56cb 之後才寫）：開發的那一半 en-dev 每次都跑。
 #    封存的測試那一半 en-test 只在加參數 test 時才跑：系統定案後跑一次，跑完不再改程式。
 # 用法（在 repo 根目錄）：bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh [test]
+# 12/16 第二輪（指令三處修正＋改寫提示詞加語言規則，改寫全部是新的呼叫）：
+#    RESULTS=results-round2 bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh
 set -u
 E=docs/experiments/2026-12-15-english-only
-R=$E/results-polarity
+R=$E/${RESULTS:-results-polarity}   # 12/16 第二輪：RESULTS=results-round2
+mkdir -p "$R"
 SR=docs/experiments/2026-12-08-selective-risk/selective_risk.py
 KEEP="$HOME/.depweaver-qa-cache"
 LOG=$(mktemp -d "${TMPDIR:-/tmp}/english.XXXX")
@@ -29,11 +32,11 @@ mkdir -p target/qa-calibration; cp "$KEEP"/*.json target/qa-calibration/ 2>/dev/
 T="-Dsurefire.failIfNoSpecifiedTests=false"; O=target/qa-calibration
 
 echo "== 0 離線：方向判定、路由、改寫、資料集（含新校準集沒有和舊句子重複）"
-mvn -q test -Dtest='DirectionScopeTest,DirectionLexiconTest,ObservationPolarityTest,SemanticRouterTest,QuestionRefinerTest,RouterHoldoutDatasetTest' $T > "$LOG/offline.log" 2>&1 \
+mvn -q test -Dtest='DirectionScopeTest,DirectionLexiconTest,ObservationPolarityTest,SpeechActTest,SemanticRouterTest,QuestionRefinerTest,RouterHoldoutDatasetTest' $T > "$LOG/offline.log" 2>&1 \
   && echo "   OK" || { echo "   離線測試沒過（先修好再跑，不然結果不能用）："; grep -E "FAIL|expected|same as|nearly|not English|names no" "$LOG/offline.log" | head -20; exit 1; }
 
-run() {  # $1 = -Dqa.holdout 值（空 = 9/14），$2 = 輸出名
-  local H=""; [ -n "$1" ] && H="-Dqa.holdout=$1"
+run() {  # $1 = -Dqa.holdout 值（空 = 9/14），$2 = 輸出名，$3 = 另外的 -D 參數（可省）
+  local H=""; [ -n "$1" ] && H="-Dqa.holdout=$1"; H="$H ${3:-}"
   rm -f $O/refine-summary.md $O/refine-per-question.csv
   mvn -q test -Dqa.calibrate=true $H -Dtest=QuestionRefinerHoldoutTest $T > "$LOG/$2.log" 2>&1
   if [ -f $O/refine-per-question.csv ]; then cp $O/refine-summary.md "$R/$2-summary.md"; cp $O/refine-per-question.csv "$R/$2-per-question.csv"; echo "   $2 OK"
@@ -79,6 +82,14 @@ else
   echo "== 5 封存的測試那一半：這次不跑（定案後再加參數 test）"
 fi
 
+echo "== 6 對照：embedding 換成 text-embedding-3-large（英文校準 127 句＋開發集；門檻不變，全部是新的呼叫）"
+BIG="-Dqa.embedding-model=text-embedding-3-large"
+run calib-en large-calib-en "$BIG"
+run en-dev large-en-dev "$BIG"
+if [ -f "$R/large-en-dev-per-question.csv" ] && [ -f "$R/large-calib-en-per-question.csv" ]; then
+  python3 $E/embedding/compare_embedding.py "$R" > "$R/embedding-compare.md" 2>&1; cat "$R/embedding-compare.md"
+fi
+
 echo
 echo "完整結果在 $R/；log：$LOG"
-echo "傳回來：git add $E && git commit -m 'negation from the parse: machine B results' && git push"
+echo "傳回來：git add $E && git commit -m 'english: machine B results (${RESULTS:-results-polarity})' && git push"

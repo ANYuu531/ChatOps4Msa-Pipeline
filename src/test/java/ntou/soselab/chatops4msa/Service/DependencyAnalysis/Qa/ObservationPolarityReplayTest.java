@@ -33,6 +33,7 @@ public class ObservationPolarityReplayTest {
         sets.put("direction", CalibrationSupport.DIRECTION_RESOURCE);
         sets.put("parallel", CalibrationSupport.PARALLEL_RESOURCE);
         sets.put("calib-en", CalibrationSupport.CALIB_EN_RESOURCE);
+        sets.put("en-dev", CalibrationSupport.EN_DEV_RESOURCE);
         String extra = System.getProperty("qa.polarity.sets", "");
         List<String> out = new ArrayList<>();
         out.add("set\tproject\texpected\tregex\tparse\tquestion");
@@ -47,7 +48,12 @@ public class ObservationPolarityReplayTest {
                 String regex = excludes ? "OBSERVED" : negated ? "UNOBSERVED" : "UNKNOWN";
                 out.add(String.join("\t", s.getKey(), r.project, String.join("|", r.expected), regex,
                         ObservationPolarity.read(r.question).toString(), r.question));
-                acts.add(String.join("\t", s.getKey(), String.join("|", r.expected), SpeechAct.read(r.question).toString(), r.question));
+                // The reading the system uses: a guessed verb that is a node name is not one (2026-12-16).
+                String act = SpeechAct.read(r.question).toString();
+                if (SpeechAct.isCommand(r.question) && !SpeechAct.isCommand(r.question,
+                        GraphGrounding.mentionedNodes(r.question, CalibrationSupport.projectGraph(r.project))))
+                    act = "OTHER (opens with a node name; was " + act + ")";
+                acts.add(String.join("\t", s.getKey(), String.join("|", r.expected), act, r.question));
             }
         }
         Path dir = Path.of("target/qa-calibration");

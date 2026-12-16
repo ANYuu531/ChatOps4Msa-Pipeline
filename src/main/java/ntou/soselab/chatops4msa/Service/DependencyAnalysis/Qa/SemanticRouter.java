@@ -510,7 +510,7 @@ public final class SemanticRouter {
                 confident, queries, skipLlm, false, Double.NEGATIVE_INFINITY, missingNode);
         // 4. A command is not a question (2026-12-15): "restart everything that calls X" names a service and a
         //    relation, and the vector lands on dependents-of. The form of the sentence says it asks for an action.
-        return question != null && SpeechAct.isCommand(question) ? decision.asCommand() : decision;
+        return question != null && SpeechAct.isCommand(question, mentioned) ? decision.asCommand() : decision;
     }
 
     static Intent byName(String name) {

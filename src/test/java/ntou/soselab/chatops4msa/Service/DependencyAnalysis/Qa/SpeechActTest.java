@@ -1,5 +1,6 @@
 package ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa;
 
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.SpeechAct.Kind;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -59,5 +60,41 @@ class SpeechActTest {
         reads(Kind.OTHER, "callers of the gateway, direct ones only");
         reads(Kind.OTHER, "how do I restart the mailer?");
         reads(Kind.UNKNOWN, "把呼叫 frontend 的服務都重啟");
+    }
+
+    private static DependencyGraph graph() {
+        DependencyGraph g = new DependencyGraph("ns");
+        for (String n : java.util.List.of("ledgerwriter", "mailer", "checkout", "billing")) g.addNode(n, DependencyGraph.KIND_SERVICE);
+        return g;
+    }
+
+    /** 2026-12-16: a service name that opens a fragment is not a verb, whatever the parser makes of it behind "please". */
+    @Test
+    void aNodeNameThatOpensTheMessageIsNotAVerb() {
+        DependencyGraph g = graph();
+        for (String m : java.util.List.of("ledgerwriter direct dependencies", "mailer downstream services", "ledgerwriter immediate callers")) {
+            org.junit.jupiter.api.Assertions.assertFalse(SpeechAct.isCommand(m, GraphGrounding.mentionedNodes(m, g)), m + " -> " + SpeechAct.read(m));
+        }
+        // A verb the tagger saw as written stays a command, node or not.
+        String m = "Restart mailer and everything that calls it.";
+        org.junit.jupiter.api.Assertions.assertTrue(SpeechAct.isCommand(m, GraphGrounding.mentionedNodes(m, g)), SpeechAct.read(m).toString());
+        m = "reboot every pod that talks to mailer";
+        org.junit.jupiter.api.Assertions.assertTrue(SpeechAct.isCommand(m, GraphGrounding.mentionedNodes(m, g)), SpeechAct.read(m).toString());
+    }
+
+    /** 2026-12-16: an edit drawn from a command is kept only between named ends. */
+    @Test
+    void anEditFromACommandNeedsNamedEnds() {
+        DependencyGraph g = graph();
+        java.util.function.BiFunction<String, java.util.List<String>, Boolean> kept =
+                (msg, args) -> SpeechAct.namesEnds(new GraphQuery("add-edge", args), msg, g);
+        // Described things, not components.
+        org.junit.jupiter.api.Assertions.assertFalse(kept.apply("Roll out billing to the canary cluster.", java.util.List.of("billing", "canary cluster")));
+        org.junit.jupiter.api.Assertions.assertFalse(kept.apply("Could you attach a liveness check to mailer?", java.util.List.of("liveness check", "mailer")));
+        org.junit.jupiter.api.Assertions.assertFalse(kept.apply("Mount a config volume on checkout.", java.util.List.of("", "config volume")));
+        // Both on the graph; and a new system given by name.
+        org.junit.jupiter.api.Assertions.assertTrue(kept.apply("connect checkout to billing", java.util.List.of("checkout", "billing")));
+        org.junit.jupiter.api.Assertions.assertTrue(kept.apply("wire mailer to sendgrid", java.util.List.of("mailer", "sendgrid")));
+        org.junit.jupiter.api.Assertions.assertTrue(kept.apply("hook checkout up to Stripe", java.util.List.of("checkout", "Stripe")));
     }
 }

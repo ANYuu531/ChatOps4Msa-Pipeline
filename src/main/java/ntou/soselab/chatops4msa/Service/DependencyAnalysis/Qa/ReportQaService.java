@@ -396,7 +396,7 @@ public class ReportQaService {
             }
         }
         queries = queries.stream().filter(q -> !q.isEdit()).toList();
-        if (queries.isEmpty() && SpeechAct.isCommand(question)) {
+        if (queries.isEmpty() && SpeechAct.isCommand(question, mentioned)) {
             // "restart everything that calls frontend": say what this thread can do instead of answering the query it resembles.
             String reply = COMMAND_REPLY;
             archive.history.add(new JSONObject().put("role", "user").put("content", question));

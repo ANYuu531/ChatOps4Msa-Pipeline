@@ -161,3 +161,35 @@ COMPSAC 論文的問答實驗只放英文句的結果，中文句先不管。
 - **測試集** `router-en-test.tsv`（`-Dqa.holdout=en-test`）：**封存**。系統還會改的時候不看句子、不跑。定案後跑一次，跑完不再改程式。
 
 `run-polarity-on-machine-b.sh` 每次都跑開發集；加參數 `test` 才跑測試集。計分用 `score_en.py`（依種類列出路由直接回答幾句、錯幾句、最後錯幾句，再列出每一句錯）。
+
+## 12/16：機器 B 結果與第二輪修正
+
+機器 B 跑完（4e8f65f，`results-polarity/`）：
+
+| 句子 | 句數 | 路由直接回答 | 錯 | 上界 | 整條流程最後錯 |
+|---|---|---|---|---|---|
+| 開發集 en-dev（跑之前沒人看過） | 84 | 38 | 0 | 7.6% | 4 |
+| 英文校準 208 句（看過、修過，開發集數字） | 208 | 94 | 0 | 3.1% | – |
+
+- 六批舊題的英文句，路由直接回答的都是 0 錯。
+- 共形預測（`results-polarity/conformal-router.md`）比現行門檻差：直接回答的變少、還多錯 3 到 5 句，不採用。
+
+開發集錯的 4 句與修法（都不加詞表）：
+
+| 句子 | 原因 | 修法 |
+|---|---|---|
+| balancereader direct dependencies | 加 please 重新分析時，服務名被讀成動詞，整句當成指令，規劃器答對的結果被丟掉 | 動詞是補救規則猜出來的、而句首是圖上的元件名稱 → 不是指令（`SpeechAct.isCommand(question, mentioned)`） |
+| Deploy ts-order-service to the staging namespace. | 指令判對，規劃器回 add-edge，指令保留改圖計畫 → 進改圖對話 | 指令的改圖計畫，兩端都要是有名字的東西：圖上的元件，或句子裡不帶冠詞的名稱（connect payment to stripe）。the staging namespace、a readiness probe 帶冠詞，是描述不是名稱（`SpeechAct.namesEnds`） |
+| Could you add a readiness probe to shipping? | 同上 | 同上 |
+| links only the README talks about | 規劃器沒給答案；改寫選對意圖但寫成中文，被語言檢查擋掉 | 改寫提示詞把語言規則獨立成一條：不管例句是什麼語言，用問句的語言寫 |
+
+- 舊題 1,018 句英文重播：指令的讀法沒有一句改變。
+- 現有的英文改圖說法（add orders -> ordersdb、remove Stripe API -> orders、add a line to postgres）都保留。
+- 已知會誤擋：不講 edge／line、又用冠詞描述新元件的改圖指令（link orders to the payments gateway）會回「做不了」；講 add an edge from … 就不受影響。
+- 已知擋不到：指令的對象不帶冠詞又不在圖上（deploy X to staging）仍會被當成改圖。
+- 改寫提示詞變了，機器 B 的改寫全部是新的呼叫，舊題的改寫結果可能跟著變；所以第二輪六批舊題也要重看。
+- 第二輪之後開發集已用過；下一次是封存的測試集，只跑一次。
+
+### 第二輪一起跑的對照：embedding 換成 text-embedding-3-large
+
+沒試過的一項。系統用 `text-embedding-3-small`；腳本第 6 步用 `-Dqa.embedding-model=text-embedding-3-large`（只在實驗程式裡覆寫，正式設定不動）重跑英文校準 127 句和開發集 84 句，門檻不變。`embedding/compare_embedding.py` 列兩種讀法：照現行門檻路由直接回答幾句、錯幾句；以及不靠門檻的比較（第一名意圖對不對、依分數排序在第一句錯之前能答幾句、錯誤率 5% 以內能答幾句），因為兩個模型的分數尺度不同。結果在 `results-round2/embedding-compare.md`。要換模型就得重新校準門檻、六批全部重跑，所以先看這份對照值不值得。

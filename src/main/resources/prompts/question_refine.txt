@@ -21,8 +21,12 @@ Rules:
 - A question that asks for the OPPOSITE of a kind (edges with no traffic vs. edges seen
   in traffic; services that are deployed vs. not deployed) is a different kind, not a
   rewording of it. Never flip "with" and "without", "confirmed" and "unconfirmed".
-- "rewrite" is the user's question said again as ONE sentence, in the user's language,
-  worded as closely as possible to the phrasings of that kind.
+- "rewrite" is the user's question said again as ONE sentence, worded as closely as
+  possible to the phrasings of that kind.
+- Write "rewrite" in the language of the user's question, whatever language the example
+  phrasings are in: an English question gets an English rewrite, a Chinese question a
+  Chinese one. If the examples of the kind are in another language, say the same thing
+  in the user's language.
 - Keep the user's meaning exactly. Do not add a condition, drop a negation, or change
   which direction a call goes ("who calls X" and "what does X call" are different kinds).
 - Keep the service names the user wrote, spelled as the user spelled them, in the

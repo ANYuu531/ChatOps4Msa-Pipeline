@@ -154,8 +154,9 @@ public class GraphQueryPlanner {
         if (!out.equals(queries)) System.out.println("[DEBUG] planner plan oriented: " + queries + " -> " + out);
         // A command (SpeechAct, 2026-12-15: "scale up everything that depends on X") is not answered as the query it
         // resembles; the one thing the system can do on command is edit the graph, so only an edit plan is kept.
-        if (SpeechAct.isCommand(question)) {
-            List<GraphQuery> edits = out.stream().filter(GraphQuery::isEdit).toList();
+        // Of those, only an edit between named ends (2026-12-16: "deploy X to the staging namespace" came back as add-edge).
+        if (SpeechAct.isCommand(question, mentioned)) {
+            List<GraphQuery> edits = out.stream().filter(q -> q.isEdit() && SpeechAct.namesEnds(q, question, graph)).toList();
             if (!edits.equals(out)) System.out.println("[DEBUG] command, not a question (" + SpeechAct.read(question) + "): dropped " + out);
             return edits;
         }

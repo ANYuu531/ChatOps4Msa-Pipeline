@@ -3,6 +3,7 @@ package ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa;
 import edu.stanford.nlp.ling.IndexedWord;
 import edu.stanford.nlp.semgraph.SemanticGraph;
 import edu.stanford.nlp.semgraph.SemanticGraphEdge;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.DependencyGraph;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -55,6 +56,11 @@ final class SpeechAct {
     }
 
     record Result(Kind kind, String verb, String why) {
+        /** The verb was not tagged a verb in the message as written: found behind "please", or by its position. */
+        boolean guessedVerb() {
+            return why.contains("behind please") || why.contains("bare word");
+        }
+
         @Override
         public String toString() {
             return kind + (verb.isEmpty() ? "" : " " + verb) + (why.isEmpty() ? "" : " (" + why + ")");
@@ -80,6 +86,62 @@ final class SpeechAct {
 
     static boolean isCommand(String question) {
         return read(question).kind() == Kind.COMMAND;
+    }
+
+    /**
+     * {@link #isCommand(String)}, with the graph's say on the first word (2026-12-16). "balancereader direct
+     * dependencies" came out as a command: behind "please" the parser read the service name as a verb. When the verb
+     * was only guessed (the tagger did not see one in the message as written) and the message opens with the name of
+     * a node of the graph, that word is a name, not a verb.
+     */
+    static boolean isCommand(String question, List<DependencyGraph.Node> mentioned) {
+        Result r = read(question);
+        if (r.kind() != Kind.COMMAND) return false;
+        return !(r.guessedVerb() && opensWithNode(question, mentioned));
+    }
+
+    private static boolean opensWithNode(String question, List<DependencyGraph.Node> mentioned) {
+        if (mentioned == null || mentioned.isEmpty()) return false;
+        int first = 0;
+        while (first < question.length() && !Character.isLetterOrDigit(question.charAt(first))) first++;
+        for (GraphGrounding.Span s : GraphGrounding.spans(question, mentioned)) if (s.start <= first) return true;
+        return false;
+    }
+
+    /**
+     * Whether an edit the planner drew from a command names real ends (2026-12-16). "Deploy ts-order-service to the
+     * staging namespace" and "add a readiness probe to shipping" came back as add-edge: the planner's nearest thing
+     * to a command. An edge runs between things with names. An end is accepted when it is a node of the graph, or
+     * when the message gives it as a bare name ("connect payment to stripe"); "the staging namespace", "a readiness
+     * probe" carry an article — a description of something, not the name of a component.
+     */
+    static boolean namesEnds(GraphQuery edit, String question, DependencyGraph graph) {
+        if (!DirectionParser.enabled() || HAN.matcher(question).find()) return true;
+        SemanticGraph g = DirectionParser.graph(question.strip());
+        boolean any = false;
+        for (String arg : edit.args) {
+            if (arg == null || arg.isBlank()) continue;
+            any = true;
+            if (graph != null && GraphQuery.resolveNode(arg, graph) != null) continue;
+            if (!bareName(g, arg)) return false;
+        }
+        return any;
+    }
+
+    /** The argument stands in the message, and its last word (the head of the phrase) has no determiner. */
+    private static boolean bareName(SemanticGraph g, String arg) {
+        String[] want = arg.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+");
+        String last = want.length == 0 ? "" : want[want.length - 1];
+        if (last.isEmpty()) return false;
+        for (IndexedWord w : g.vertexListSorted()) {
+            if (!w.word().toLowerCase(Locale.ROOT).equals(last)) continue;
+            for (SemanticGraphEdge e : g.outgoingEdgeIterable(w)) {
+                String rel = e.getRelation().toString();
+                if (rel.startsWith("det") || rel.startsWith("nmod:poss") || rel.equals("nummod")) return false;
+            }
+            return true;
+        }
+        return false;
     }
 
     static Result read(String question) {
