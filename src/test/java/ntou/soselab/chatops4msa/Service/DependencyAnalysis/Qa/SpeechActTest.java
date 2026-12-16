@@ -96,5 +96,13 @@ class SpeechActTest {
         org.junit.jupiter.api.Assertions.assertTrue(kept.apply("connect checkout to billing", java.util.List.of("checkout", "billing")));
         org.junit.jupiter.api.Assertions.assertTrue(kept.apply("wire mailer to sendgrid", java.util.List.of("mailer", "sendgrid")));
         org.junit.jupiter.api.Assertions.assertTrue(kept.apply("hook checkout up to Stripe", java.util.List.of("checkout", "Stripe")));
+        // Whatever shape the planner gives the edit: one end left blank, or the service "added" as a node.
+        org.junit.jupiter.api.Assertions.assertFalse(kept.apply("Could you attach a liveness check to mailer?", java.util.List.of("", "mailer")));
+        org.junit.jupiter.api.Assertions.assertFalse(SpeechAct.namesEnds(new GraphQuery("add-node", java.util.List.of("billing")), "Roll out billing to the canary cluster.", g));
+        org.junit.jupiter.api.Assertions.assertFalse(SpeechAct.namesEnds(new GraphQuery("add-node", java.util.List.of("liveness check")), "Could you attach a liveness check to mailer?", g));
+        org.junit.jupiter.api.Assertions.assertTrue(SpeechAct.namesEnds(new GraphQuery("add-node", java.util.List.of("redis")), "add redis", g));
+        // Naming the graph's own part is not a command, so the open-ended form still reaches the edit dialogue.
+        reads(Kind.ASK, "add a line to postgres");
+        reads(Kind.ASK, "draw a line from mailer to the queue");
     }
 }

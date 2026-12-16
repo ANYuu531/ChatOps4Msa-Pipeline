@@ -10,4 +10,4 @@ present	tell|show|explain|describe|say|mention|report|state|reveal|indicate|answ
 present	see|look|spot|check|inspect|examine|verify|confirm|identify|find|discover|detect|compare|count	Levin 1993 ch. 30 (perception), 35 (search), 84 (discover)
 present	give|get|fetch|pull|bring|hand|send|provide|return|output|print|display|dump|share	Levin 1993 ch. 13 (give / get), 11 (send)
 present	draw|sketch|plot|illustrate|depict|picture|visuali[sz]e|render|map|chart|diagram|graph|trace|outline|highlight|walk	Levin 1993 ch. 25 (image creation)
-artifact	graphs?|diagrams?|pictures?|images?|charts?|subgraphs?|edges?|arrows?	the system's own objects (GraphQuery operators, GraphEdit); not "node": a cluster has nodes too, and an edit plan is kept anyway
+artifact	graphs?|diagrams?|pictures?|images?|charts?|subgraphs?|edges?|arrows?|lines?	the system's own objects (GraphQuery operators, GraphEdit); not "node": a cluster has nodes too, and an edit plan is kept anyway

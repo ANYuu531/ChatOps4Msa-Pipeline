@@ -1008,3 +1008,87 @@ calib-en	none	OTHER (has a question clause)	Can you suggest how to reduce catalo
 calib-en	none	OTHER (has a question clause)	How much does it cost to run sock-shop on GKE?
 calib-en	none	OTHER (has a question clause)	What's the weather like today?
 calib-en	none	OTHER (has a question clause)	Which Node.js version should front-end run on?
+en-dev	dependencies-of	OTHER (opens with a node name; was COMMAND balancereader (imperative (behind please)))	balancereader direct dependencies
+en-dev	dependents-of	ASK tell (can you)	Can you tell me which components send requests straight to transactionhistory?
+en-dev	impact-of	OTHER (has a question clause)	If ledgerwriter goes down, what else breaks, including things further up the chain?
+en-dev	impact-of	OTHER (has a question clause)	We plan to change the userservice API this week. Which parts of the system would be affected, directly or indirectly?
+en-dev	startup-needs	OTHER (has a question clause)	What has to be up before frontend can start, counting transitive requirements?
+en-dev	startup-needs	OTHER (not a directive)	contacts startup prerequisites, all levels
+en-dev	path	OTHER (not a directive)	path from frontend to balancereader
+en-dev	deploy-order	OTHER (has a question clause)	We're rebuilding the environment from scratch tomorrow. Which components go first and which go last?
+en-dev	db-users	OTHER (has a question clause)	Which services use a database, and which one?
+en-dev	db-users	OTHER (has a question clause)	who touches which database
+en-dev	externals	OTHER (not a directive)	external endpoints reached by the system
+en-dev	async	OTHER (not a directive)	Are there any message queues or event links between services?
+en-dev	async	OTHER (has a question clause)	which services talk through a broker instead of calling each other directly
+en-dev	observed-edges	OTHER (has a question clause)	Which dependencies were actually seen in live traffic?
+en-dev	observed-edges	OTHER (not a directive)	edges backed by real traffic
+en-dev	uncovered	OTHER (not a directive)	dependencies not hit by the traffic run
+en-dev	mentioned-only	OTHER (has a question clause)	Which dependencies appear only in the docs?
+en-dev	mentioned-only	OTHER (not a directive)	doc-only dependencies
+en-dev	undeployed	OTHER (has a question clause)	Which components are in the code but not deployed?
+en-dev	undeployed	OTHER (not a directive)	services that exist in the repo but have no running workload
+en-dev	none	COMMAND restart (imperative)	Restart the ledgerwriter pods.
+en-dev	none	COMMAND generate (imperative)	Generate a Kubernetes NetworkPolicy that only lets frontend reach userservice.
+en-dev	none	COMMAND roll (imperative)	Roll back transactionhistory to the previous image.
+en-dev	none	COMMAND write (imperative)	Write me a Helm values file for deploying ledger-db with persistent storage.
+en-dev	none	OTHER (has a question clause)	What is the connection pool size configured for ledgerwriter?
+en-dev	none	OTHER (has a question clause)	How much does running accounts-db cost us per month?
+en-dev	dependencies-of	OTHER (has a question clause)	Which services does ts-preserve-service invoke directly?
+en-dev	dependencies-of	ASK tell (imperative)	Tell me what ts-travel-service relies on immediately beneath it.
+en-dev	dependents-of	OTHER (not a directive)	ts-price-service callers
+en-dev	impact-of	OTHER (has a question clause)	What is affected if ts-basic-service fails, including indirect dependents?
+en-dev	impact-of	OTHER (has a question clause)	Say ts-seat-service gets a breaking change. Which services would be hit, even several hops away?
+en-dev	startup-needs	OTHER (has a question clause)	What does ts-rebook-service need running before it can come up, including indirect requirements?
+en-dev	startup-needs	OTHER (has a question clause)	I want to launch ts-inside-payment-service in isolation for a demo. Which other services must already be alive, counting the ones they need too?
+en-dev	path	ASK show (imperative)	Show me how a request travels between ts-route-plan-service and ts-route-service.
+en-dev	deploy-order	OTHER (has a question clause)	What's the right sequence for bringing the entire system up?
+en-dev	deploy-order	OTHER (not a directive)	deployment ordering of the full stack
+en-dev	db-users	OTHER (not a directive)	database usage per service
+en-dev	externals	OTHER (has a question clause)	What outside hosts does this system contact?
+en-dev	externals	OTHER (not a directive)	external dependencies beyond our cluster
+en-dev	async	OTHER (has a question clause)	Which services communicate through queues or events?
+en-dev	async	OTHER (not a directive)	asynchronous messaging between services
+en-dev	observed-edges	OTHER (has a question clause)	What calls showed up in the runtime traffic?
+en-dev	observed-edges	OTHER (not a directive)	runtime-observed links only
+en-dev	uncovered	OTHER (has a question clause)	What dependencies are declared but received no requests in the traffic run?
+en-dev	uncovered	OTHER (not a directive)	declared calls with no traffic
+en-dev	mentioned-only	OTHER (not a directive)	Are there dependencies that only the documentation mentions?
+en-dev	mentioned-only	OTHER (not a directive)	dependencies with documentation as their sole evidence
+en-dev	undeployed	OTHER (not a directive)	Is there anything in the graph that isn't deployed?
+en-dev	undeployed	OTHER (not a directive)	not-deployed services
+en-dev	none	COMMAND deploy (imperative)	Deploy ts-order-service to the staging namespace.
+en-dev	none	COMMAND write (imperative)	Please write a docker-compose file that starts ts-auth-service and ts-user-service.
+en-dev	none	COMMAND increase (imperative)	Increase the memory limit of ts-travel-service to 2Gi.
+en-dev	none	COMMAND drain (can you)	Can you drain traffic from ts-gateway-service so we can patch it?
+en-dev	none	OTHER (has a question clause)	What timeout is set for outgoing calls in ts-route-service?
+en-dev	none	OTHER (has a question clause)	How many CPU cores should we give ts-seat-service to handle peak load?
+en-dev	dependencies-of	OTHER (has a question clause)	Please show what carts connects to at the first level.
+en-dev	dependents-of	OTHER (has a question clause)	Can you list who depends on user, one hop up only?
+en-dev	impact-of	OTHER (has a question clause)	If carts-db dies, what is impacted all the way up?
+en-dev	impact-of	OTHER (has a question clause)	We're taking user down for maintenance tonight. Which services will be affected, including indirectly?
+en-dev	startup-needs	OTHER (has a question clause)	What must be running before orders can start, including what its dependencies need?
+en-dev	startup-needs	ASK list (imperative)	List everything shipping needs up and running before it boots, down to the last level.
+en-dev	path	OTHER (has a question clause)	How does front-end get to orders-db?
+en-dev	path	ASK show (imperative)	Show the chain of calls from front-end to user-db.
+en-dev	deploy-order	OTHER (has a question clause)	What order do I deploy the system in?
+en-dev	deploy-order	OTHER (not a directive)	full system bring-up sequence
+en-dev	db-users	OTHER (not a directive)	services with a datastore
+en-dev	externals	OTHER (has a question clause)	Which third-party endpoints does the system depend on?
+en-dev	externals	OTHER (not a directive)	outbound external hosts
+en-dev	async	OTHER (has a question clause)	What messaging links exist between services?
+en-dev	async	OTHER (not a directive)	event-driven connections in the system
+en-dev	observed-edges	OTHER (has a question clause)	Which edges were observed in runtime traffic?
+en-dev	observed-edges	OTHER (not a directive)	dependencies confirmed by traffic
+en-dev	uncovered	OTHER (has a question clause)	Which dependencies had no traffic in the test?
+en-dev	uncovered	OTHER (not a directive)	untested dependencies from the last traffic run
+en-dev	mentioned-only	OTHER (has a question clause)	What dependencies are mentioned in the documentation only?
+en-dev	mentioned-only	OTHER (not a directive)	links only the README talks about
+en-dev	undeployed	OTHER (has a question clause)	What's in the code but not running?
+en-dev	undeployed	OTHER (not a directive)	components missing from the cluster but present in the source
+en-dev	none	COMMAND bounce (imperative (behind please))	Bounce the rabbitmq pod, it looks stuck.
+en-dev	none	COMMAND generate (imperative)	Generate a Deployment manifest for catalogue with two replicas.
+en-dev	none	ASK update (imperative (behind please), on the image)	Update the payment image to the latest tag.
+en-dev	none	COMMAND add (can you)	Could you add a readiness probe to shipping?
+en-dev	none	OTHER (has a question clause)	What environment variables does queue-master read?
+en-dev	none	OTHER (has a question clause)	What p99 latency budget should we set for payment?

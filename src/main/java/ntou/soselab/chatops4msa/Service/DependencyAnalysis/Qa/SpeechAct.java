@@ -109,23 +109,30 @@ final class SpeechAct {
     }
 
     /**
-     * Whether an edit the planner drew from a command names real ends (2026-12-16). "Deploy ts-order-service to the
-     * staging namespace" and "add a readiness probe to shipping" came back as add-edge: the planner's nearest thing
-     * to a command. An edge runs between things with names. An end is accepted when it is a node of the graph, or
-     * when the message gives it as a bare name ("connect payment to stripe"); "the staging namespace", "a readiness
-     * probe" carry an article — a description of something, not the name of a component.
+     * Whether an edit the planner drew from a command is one (2026-12-16). "Deploy ts-order-service to the staging
+     * namespace" and "add a readiness probe to shipping" came back as edits: the planner's nearest thing to a command.
+     * A command that edits the graph without saying "edge" or "line" states the edit in full:
+     * <ul>
+     *   <li>an edge: both ends given ("add orders -> ordersdb", "connect payment to stripe"), each a node of the
+     *       graph or a bare name in the message. "the staging namespace", "a readiness probe" carry an article — a
+     *       description of something, not the name of a component;</li>
+     *   <li>a node: a bare name that is not on the graph yet ("add redis"); adding a node that is there is no edit.</li>
+     * </ul>
+     * "add a line to postgres" names the graph's own part and is not read as a command at all.
      */
     static boolean namesEnds(GraphQuery edit, String question, DependencyGraph graph) {
         if (!DirectionParser.enabled() || HAN.matcher(question).find()) return true;
         SemanticGraph g = DirectionParser.graph(question.strip());
-        boolean any = false;
+        if ("add-node".equals(edit.op)) {
+            String name = edit.args.isEmpty() ? "" : edit.args.get(0);
+            return !name.isBlank() && (graph == null || GraphQuery.resolveNode(name, graph) == null) && bareName(g, name);
+        }
         for (String arg : edit.args) {
-            if (arg == null || arg.isBlank()) continue;
-            any = true;
+            if (arg == null || arg.isBlank()) return false;
             if (graph != null && GraphQuery.resolveNode(arg, graph) != null) continue;
             if (!bareName(g, arg)) return false;
         }
-        return any;
+        return !edit.args.isEmpty();
     }
 
     /** The argument stands in the message, and its last word (the head of the phrase) has no determiner. */

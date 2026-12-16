@@ -388,10 +388,17 @@ public final class SemanticRouter {
      * carry the most examples. Grouped by intent in score order, best intent first.
      */
     public List<Candidate> shortlist(double[] questionVector, int intents, int perIntent, int restPerIntent) {
+        return shortlist(questionVector, intents, perIntent, restPerIntent, example -> true);
+    }
+
+    /** As above, over the examples {@code keep} lets through (2026-12-16: the examples in the question's own language). */
+    public List<Candidate> shortlist(double[] questionVector, int intents, int perIntent, int restPerIntent,
+                                     java.util.function.Predicate<String> keep) {
         List<Candidate> out = new ArrayList<>();
         if (questionVector == null || !ensureIndexed()) return out;
         List<Candidate> all = new ArrayList<>();
         for (int i = 0; i < exampleVectors.size(); i++) {
+            if (!keep.test(exampleText.get(i))) continue;
             all.add(new Candidate(exampleOwner.get(i), exampleText.get(i), ChunkRetriever.cosine(questionVector, exampleVectors.get(i))));
         }
         all.sort((a, b) -> Double.compare(b.score, a.score));

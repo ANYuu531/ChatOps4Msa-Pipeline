@@ -178,7 +178,20 @@ public final class QuestionRefiner {
      * @param mentioned      the nodes the question names; the rewording's arguments are these
      */
     public Result refine(String question, double[] questionVector, List<DependencyGraph.Node> mentioned) {
-        List<SemanticRouter.Candidate> candidates = router.shortlist(questionVector, intents, EXAMPLES_PER_INTENT, restExamples);
+        Result first = attempt(question, mentioned, router.shortlist(questionVector, intents, EXAMPLES_PER_INTENT, restExamples));
+        if (!CHANGES_LANGUAGE.equals(first.reason)) return first;
+        // The model follows the language of the examples it is shown (2026-12-16: "links only the README talks about"
+        // came back as a Chinese sentence because the nearest examples were Chinese; saying "in the user's language"
+        // louder in the prompt did not help and moved other rewordings). Asked once more with the examples that are
+        // in the question's language only; a rewording that still changes language is dropped as before.
+        Result again = attempt(question, mentioned, router.shortlist(questionVector, intents, EXAMPLES_PER_INTENT, restExamples,
+                example -> sameLanguage(question, example)));
+        return again.shortlist.isEmpty() ? first : again;
+    }
+
+    private static final String CHANGES_LANGUAGE = "rewrite changes language";
+
+    private Result attempt(String question, List<DependencyGraph.Node> mentioned, List<SemanticRouter.Candidate> candidates) {
         List<String> shortlist = new ArrayList<>();
         for (SemanticRouter.Candidate c : candidates) if (!shortlist.contains(c.intent.name)) shortlist.add(c.intent.name);
         if (shortlist.isEmpty()) return new Result(shortlist, NONE, "", null, false, "no examples indexed");
@@ -198,7 +211,7 @@ public final class QuestionRefiner {
         if (p.rewrite.isBlank()) return new Result(shortlist, p.intent, "", null, false, "empty rewrite");
         // A rewording in another script is not the user's question any more (11/19: "translate the
         // report into Japanese?" came back as a Chinese about-report question and routed at 0.90).
-        if (!sameLanguage(question, p.rewrite)) return new Result(shortlist, p.intent, p.rewrite, null, false, "rewrite changes language");
+        if (!sameLanguage(question, p.rewrite)) return new Result(shortlist, p.intent, p.rewrite, null, false, CHANGES_LANGUAGE);
 
         List<double[]> v = embedder == null ? null : embedder.embed(List.of(p.rewrite));
         if (v == null || v.size() != 1 || v.get(0) == null) return new Result(shortlist, p.intent, p.rewrite, null, false, "rewrite not embedded");

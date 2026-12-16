@@ -8,7 +8,9 @@
 #    封存的測試那一半 en-test 只在加參數 test 時才跑：系統定案後跑一次，跑完不再改程式。
 # 用法（在 repo 根目錄）：bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh [test]
 # 12/16 第二輪（指令三處修正＋改寫提示詞加語言規則，改寫全部是新的呼叫）：
-#    RESULTS=results-round2 bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh
+#    RESULTS=results-round2 LARGE=1 bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh
+# 12/16 第三輪（改寫提示詞改回原樣，所以改寫走快取；LARGE=1 才跑大 embedding 的對照，這輪不用）：
+#    RESULTS=results-round3 bash docs/experiments/2026-12-15-english-only/run-polarity-on-machine-b.sh
 set -u
 E=docs/experiments/2026-12-15-english-only
 R=$E/${RESULTS:-results-polarity}   # 12/16 第二輪：RESULTS=results-round2
@@ -82,11 +84,13 @@ else
   echo "== 5 封存的測試那一半：這次不跑（定案後再加參數 test）"
 fi
 
+if [ "${LARGE:-}" = "1" ]; then
 echo "== 6 對照：embedding 換成 text-embedding-3-large（英文校準 127 句＋開發集；門檻不變，全部是新的呼叫）"
 BIG="-Dqa.embedding-model=text-embedding-3-large"
 run calib-en large-calib-en "$BIG"
 run en-dev large-en-dev "$BIG"
-if [ -f "$R/large-en-dev-per-question.csv" ] && [ -f "$R/large-calib-en-per-question.csv" ]; then
+fi
+if [ "${LARGE:-}" = "1" ] && [ -f "$R/large-en-dev-per-question.csv" ] && [ -f "$R/large-calib-en-per-question.csv" ]; then
   python3 $E/embedding/compare_embedding.py "$R" > "$R/embedding-compare.md" 2>&1; cat "$R/embedding-compare.md"
 fi
 

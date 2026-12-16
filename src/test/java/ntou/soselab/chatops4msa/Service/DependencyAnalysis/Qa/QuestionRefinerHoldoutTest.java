@@ -269,7 +269,7 @@ public class QuestionRefinerHoldoutTest {
                 "router_intent", "router_score", "router_runner_up", "router_confident",
                 "refinable", "shortlist", "model_intent", "rewrite", "rewrite_route", "judge", "rewrite_outcome", "pick_outcome",
                 "planner_intents", "planner_outcome", "pipeline_outcome", "note", "planner_raw_intents", "direction_scope",
-                "polarity", "router_scores"));
+                "polarity", "router_scores", "planner_raw_plan", "speech_act"));
         for (Row r : rows) {
             SemanticRouter.Decision d = r.route(cur.t, cur.m, cur.h);
             boolean deferred = !d.confident;
@@ -285,7 +285,9 @@ public class QuestionRefinerHoldoutTest {
                     r.plannerIntents(), r.plannerOutcome() + (r.planError.isEmpty() ? "" : " (" + r.planError + ")"),
                     deferred ? r.pipelineOutcome(cur.t, cur.m, cur.h) : "", r.row.note,
                     r.rawPlannerIntents(), DirectionScope.read(r.row.question, r.mentioned).toString(),
-                    ObservationPolarity.read(r.row.question).toString(), allScores(r.scores)));
+                    ObservationPolarity.read(r.row.question).toString(), allScores(r.scores),
+                    r.rawPlan == null ? "" : r.rawPlan.toString(),
+                    SpeechAct.read(r.row.question) + (SpeechAct.isCommand(r.row.question) && !SpeechAct.isCommand(r.row.question, r.mentioned) ? " [opens with a node name: not a command]" : "")));
         }
         Files.writeString(CalibrationSupport.OUT_DIR.resolve("refine-per-question.csv"), sb.toString());
     }
