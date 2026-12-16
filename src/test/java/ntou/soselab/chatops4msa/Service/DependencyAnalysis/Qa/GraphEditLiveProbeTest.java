@@ -112,8 +112,49 @@ public class GraphEditLiveProbeTest {
                     List.of("圖上少了 kafka-connect 連到 postgres 的線，幫我加上", "1", "好", "確定", "undo"),
                     r -> r.edgesAfter.get(3) == r.before.getEdges().size() + 1 && r.reply(4).contains("undone") && r.unchanged()));
 
+    /** The same eight scenarios with every turn in English (2026-12-16); run with -Dprobe.live.lang=en. */
+    static final List<Scenario> YAS_EN = List.of(
+            new Scenario("1 · missing edge: kafka-connect → postgres",
+                    "opens an addition, the evidence lists the Debezium JSON; pick 1 → suggests db → written",
+                    List.of("The graph is missing the edge from kafka-connect to postgres, please add it", "1", "ok", "yes"),
+                    r -> r.reply(0).contains("debezium") && r.added("kafka-connect", "postgres")),
+            new Scenario("2 · missing edge: storefront-nextjs → storefront (said another way, own evidence pasted)",
+                    "opens an addition; storefront/.env.production:1 pasted → the line is read, documented → written",
+                    List.of("storefront-nextjs actually calls storefront, add that edge", "storefront/.env.production:1", "ok", "yes"),
+                    r -> r.added("storefront-nextjs", "storefront")),
+            new Scenario("3 · a name that is not on the graph: cart → Stripe API",
+                    "asks \"did you mean … or new\"; new → external host → no evidence → written as inferred",
+                    List.of("add an edge from cart to Stripe API", "new", "4", "none", "ok", "yes"),
+                    r -> r.added("cart", "stripe")),
+            new Scenario("4 · no source given: → tax",
+                    "asks which service calls tax; the graph is unchanged after cancel",
+                    List.of("add an edge to tax", "cancel"),
+                    r -> r.openAfter.get(0) && r.reply(0).contains("tax") && !r.openAfter.get(1) && r.unchanged()),
+            new Scenario("5 · a question, not an edit",
+                    "answered as usual, no addition opened, graph unchanged",
+                    List.of("does cart call product?"),
+                    r -> !r.openAfter.get(0) && r.unchanged() && !r.plans.get(0).contains("add-edge")),
+            new Scenario("6 · a question in the middle of an addition",
+                    "the second message is answered as a question, with a reminder that the addition is still open; unchanged after cancel",
+                    List.of("The graph is missing the edge from kafka-connect to postgres, please add it", "who uses postgres?", "cancel"),
+                    r -> r.openAfter.get(1) && r.reply(1).contains("still open") && !r.openAfter.get(2) && r.unchanged()),
+            new Scenario("7 · remove an edge, then undo: cart → product",
+                    "the confirmation lists the edge's evidence (ProductService.java); one edge fewer after yes; as before after undo",
+                    List.of("remove the edge from cart to product", "yes", "undo"),
+                    r -> r.openAfter.get(0) && r.reply(0).contains("productservice.java")
+                            && r.edgesAfter.get(1) == r.before.getEdges().size() - 1 && r.reply(2).contains("undone") && r.unchanged()),
+            new Scenario("8 · add an edge, then undo: kafka-connect → postgres",
+                    "one edge more after it is written; as before after undo",
+                    List.of("The graph is missing the edge from kafka-connect to postgres, please add it", "1", "ok", "yes", "undo"),
+                    r -> r.edgesAfter.get(3) == r.before.getEdges().size() + 1 && r.reply(4).contains("undone") && r.unchanged()));
+
+    private static List<Scenario> scenarios() {
+        return "en".equals(System.getProperty("probe.live.lang")) ? YAS_EN : YAS;
+    }
+
     @Test
     void playTheTestSentences() throws Exception {
+        final List<Scenario> YAS = scenarios();
         Properties p = new Properties();
         LLMService llm;
         if ("true".equals(System.getProperty("probe.live.stand-in"))) {
@@ -254,13 +295,13 @@ public class GraphEditLiveProbeTest {
             String system = messages.getJSONObject(0).getString("content");
             String question = messages.getJSONObject(messages.length() - 1).getString("content");
             if (system.contains("# CONTEXT")) return "(stand-in answer to: " + question + ")";
-            if (question.contains("拿掉")) return "[{\"op\":\"remove-edge\",\"args\":[\"cart\",\"product\"]}]";
+            if (question.contains("拿掉") || question.contains("remove the edge")) return "[{\"op\":\"remove-edge\",\"args\":[\"cart\",\"product\"]}]";
             if (question.contains("kafka-connect")) return "[{\"op\":\"add-edge\",\"args\":[\"kafka-connect\",\"postgres\"]}]";
             if (question.contains("storefront-nextjs")) return "[{\"op\":\"add-edge\",\"args\":[\"storefront-nextjs\",\"storefront\"]}]";
             if (question.contains("Stripe")) return "[{\"op\":\"add-edge\",\"args\":[\"cart\",\"Stripe API\"]}]";
             if (question.contains("tax")) return "[{\"op\":\"add-edge\",\"args\":[\"\",\"tax\"]}]";
-            if (question.contains("會不會呼叫")) return "[{\"op\":\"path\",\"args\":[\"cart\",\"product\"]}]";
-            if (question.contains("被誰用")) return "[{\"op\":\"dependents-of\",\"args\":[\"postgres\"]}]";
+            if (question.contains("會不會呼叫") || question.contains("does cart call")) return "[{\"op\":\"path\",\"args\":[\"cart\",\"product\"]}]";
+            if (question.contains("被誰用") || question.contains("who uses")) return "[{\"op\":\"dependents-of\",\"args\":[\"postgres\"]}]";
             return "[]";
         });
         return llm;

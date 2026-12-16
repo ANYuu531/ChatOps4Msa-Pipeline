@@ -1,0 +1,15 @@
+# The ten Bank of Anthos questions of answer-labels.tsv, all in English (2026-12-16): the four that were English are
+# unchanged, the six that were Chinese are translated. Same gold queries. PureLlmBaselineTest reads this file with
+# -Dqa.baseline.labels=/qa/answer-labels-en.tsv.
+#
+# project	question	gold_op	gold_args	note
+bank-of-anthos	Which services does frontend call?	dependencies-of	frontend	direct callees
+bank-of-anthos	Which services call ledgerwriter?	dependents-of	ledgerwriter	direct callers
+bank-of-anthos	If accounts-db goes down, which services are affected?	impact-of	accounts-db	transitive dependents
+bank-of-anthos	What has to be running before frontend can serve a request?	startup-needs	frontend	transitive dependencies
+bank-of-anthos	Which services access a database directly?	db-users
+bank-of-anthos	Which dependencies were never confirmed by runtime traffic?	unobserved-edges
+bank-of-anthos	Which nodes on the graph are not actually deployed?	undeployed
+bank-of-anthos	List every external host this system talks to.	externals
+bank-of-anthos	What order should the services be deployed in?	deploy-order
+bank-of-anthos	Is there any relation between transactionhistory and ledger-db?	path	transactionhistory|ledger-db	both directions

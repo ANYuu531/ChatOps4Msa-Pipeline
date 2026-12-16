@@ -221,7 +221,8 @@ public class PureLlmBaselineTest {
 
         // The questions for this archive's project.
         List<String[]> rows = new ArrayList<>();
-        for (String[] c : CalibrationSupport.readTsv("/qa/answer-labels.tsv", "project")) {
+        // -Dqa.baseline.labels=/qa/answer-labels-en.tsv: the same ten questions, all in English (2026-12-16).
+        for (String[] c : CalibrationSupport.readTsv(System.getProperty("qa.baseline.labels", "/qa/answer-labels.tsv"), "project")) {
             if (c.length >= 3 && archive.repoName.toLowerCase(Locale.ROOT).contains(c[0].trim().toLowerCase(Locale.ROOT))) rows.add(c);
         }
         Assumptions.assumeTrue(!rows.isEmpty(), "no labelled questions for " + archive.repoName);
