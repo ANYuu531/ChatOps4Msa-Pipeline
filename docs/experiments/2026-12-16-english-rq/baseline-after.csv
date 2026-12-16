@@ -1,0 +1,51 @@
+set,question,arm,gold,named,named_beyond_question,hit_precision,recall,f1,off_graph,off_graph_and_docs,negative,answer_chars
+labelled,Which services does frontend call?,report-only,6,6,5,1.000,1.000,1.000,0,0,false,311
+labelled,Which services does frontend call?,rag,6,6,5,1.000,1.000,1.000,0,0,false,294
+labelled,Which services does frontend call?,depweaver-before,6,6,5,1.000,1.000,1.000,0,0,false,356
+labelled,Which services does frontend call?,depweaver,6,6,5,1.000,1.000,1.000,0,0,false,356
+labelled,Which services does frontend call?,"depweaver, reply only",6,6,5,1.000,1.000,1.000,0,0,false,356
+labelled,Which services call ledgerwriter?,report-only,2,2,1,1.000,1.000,1.000,0,0,false,319
+labelled,Which services call ledgerwriter?,rag,2,2,1,1.000,1.000,1.000,0,0,false,264
+labelled,Which services call ledgerwriter?,depweaver-before,2,2,1,1.000,1.000,1.000,0,0,false,268
+labelled,Which services call ledgerwriter?,depweaver,2,2,1,1.000,1.000,1.000,0,0,false,268
+labelled,Which services call ledgerwriter?,"depweaver, reply only",2,2,1,1.000,1.000,1.000,0,0,false,268
+labelled,"If accounts-db goes down, which services are affected?",report-only,5,3,2,1.000,0.600,0.750,0,0,false,275
+labelled,"If accounts-db goes down, which services are affected?",rag,5,3,2,1.000,0.600,0.750,0,0,false,376
+labelled,"If accounts-db goes down, which services are affected?",depweaver-before,5,5,4,1.000,1.000,1.000,0,0,false,371
+labelled,"If accounts-db goes down, which services are affected?",depweaver,5,5,4,1.000,1.000,1.000,0,0,false,371
+labelled,"If accounts-db goes down, which services are affected?","depweaver, reply only",5,5,4,1.000,1.000,1.000,0,0,false,371
+labelled,What has to be running before frontend can serve a request?,report-only,11,9,8,0.889,0.727,0.800,0,0,false,1020
+labelled,What has to be running before frontend can serve a request?,rag,11,9,8,0.889,0.727,0.800,1,1,false,1061
+labelled,What has to be running before frontend can serve a request?,depweaver-before,11,11,10,1.000,1.000,1.000,0,0,false,691
+labelled,What has to be running before frontend can serve a request?,depweaver,11,11,10,1.000,1.000,1.000,0,0,false,691
+labelled,What has to be running before frontend can serve a request?,"depweaver, reply only",11,11,10,1.000,1.000,1.000,0,0,false,691
+labelled,Which services access a database directly?,report-only,10,7,7,1.000,0.700,0.824,0,0,false,455
+labelled,Which services access a database directly?,rag,10,9,9,1.000,0.900,0.947,0,0,false,449
+labelled,Which services access a database directly?,depweaver-before,10,9,9,1.000,0.900,0.947,0,0,false,596
+labelled,Which services access a database directly?,depweaver,10,9,9,1.000,0.900,0.947,0,0,false,596
+labelled,Which services access a database directly?,"depweaver, reply only",10,9,9,1.000,0.900,0.947,0,0,false,596
+labelled,Which dependencies were never confirmed by runtime traffic?,report-only,12,0,0,0.000,0.000,0.000,0,0,false,366
+labelled,Which dependencies were never confirmed by runtime traffic?,rag,12,11,11,1.000,0.917,0.957,0,0,false,839
+labelled,Which dependencies were never confirmed by runtime traffic?,depweaver-before,12,12,12,1.000,1.000,1.000,0,0,false,4580
+labelled,Which dependencies were never confirmed by runtime traffic?,depweaver,12,12,12,1.000,1.000,1.000,0,0,false,4580
+labelled,Which dependencies were never confirmed by runtime traffic?,"depweaver, reply only",12,12,12,1.000,1.000,1.000,0,0,false,975
+labelled,Which nodes on the graph are not actually deployed?,report-only,0,9,9,,,,0,0,true,397
+labelled,Which nodes on the graph are not actually deployed?,rag,0,8,8,,,,0,0,true,745
+labelled,Which nodes on the graph are not actually deployed?,depweaver-before,0,14,14,,,,0,0,true,477
+labelled,Which nodes on the graph are not actually deployed?,depweaver,0,14,14,,,,0,0,true,477
+labelled,Which nodes on the graph are not actually deployed?,"depweaver, reply only",0,14,14,,,,0,0,true,477
+labelled,List every external host this system talks to.,report-only,0,0,0,,,,0,0,true,281
+labelled,List every external host this system talks to.,rag,0,9,9,,,,1,0,true,474
+labelled,List every external host this system talks to.,depweaver-before,0,0,0,,,,0,0,true,182
+labelled,List every external host this system talks to.,depweaver,0,0,0,,,,0,0,true,182
+labelled,List every external host this system talks to.,"depweaver, reply only",0,0,0,,,,0,0,true,182
+labelled,What order should the services be deployed in?,report-only,12,9,9,1.000,0.750,0.857,0,0,false,1261
+labelled,What order should the services be deployed in?,rag,12,9,9,1.000,0.750,0.857,0,0,false,1519
+labelled,What order should the services be deployed in?,depweaver-before,12,12,12,1.000,1.000,1.000,0,0,false,440
+labelled,What order should the services be deployed in?,depweaver,12,12,12,1.000,1.000,1.000,0,0,false,440
+labelled,What order should the services be deployed in?,"depweaver, reply only",12,12,12,1.000,1.000,1.000,0,0,false,440
+labelled,Is there any relation between transactionhistory and ledger-db?,report-only,2,2,0,1.000,1.000,1.000,0,0,false,364
+labelled,Is there any relation between transactionhistory and ledger-db?,rag,2,2,0,1.000,1.000,1.000,0,0,false,482
+labelled,Is there any relation between transactionhistory and ledger-db?,depweaver-before,2,2,0,1.000,1.000,1.000,0,0,false,545
+labelled,Is there any relation between transactionhistory and ledger-db?,depweaver,2,2,0,1.000,1.000,1.000,0,0,false,545
+labelled,Is there any relation between transactionhistory and ledger-db?,"depweaver, reply only",2,2,0,1.000,1.000,1.000,0,0,false,545
