@@ -365,3 +365,28 @@
  (#match? @_obj "(?i)^(app|router|server|api|fastify|koa|express)$")
  (#any-of? @_verb "get" "post" "put" "delete" "patch" "all" "route")
  (#match? @in-handler.path "^/"))
+
+; ---------- What a read field is used as ----------
+; The variable a field's value is assigned to says what the handler takes it for:
+;   recipient = request.form['account_num']   ->  account_num, used as "recipient"
+; A name alone (account_num) does not say whose account it is; the source does.
+
+((variable_declarator
+   name: (identifier) @http-input.as
+   value: (member_expression
+     object: (member_expression
+       object: (identifier) @_req
+       property: (property_identifier) @http-input.source)
+     property: (property_identifier) @http-input.name))
+ (#match? @_req "^(req|request)$")
+ (#any-of? @http-input.source "body" "query" "headers" "cookies"))
+
+; const { qty: quantity } = req.body
+((variable_declarator
+   name: (object_pattern
+     (pair_pattern key: (property_identifier) @http-input.name value: (identifier) @http-input.as))
+   value: (member_expression
+     object: (identifier) @_req
+     property: (property_identifier) @http-input.source))
+ (#match? @_req "^(req|request)$")
+ (#any-of? @http-input.source "body" "query" "headers" "cookies"))

@@ -108,6 +108,7 @@ final class RequestFields {
         joinClassPrefixes(ledger, prefixByFile);
 
         List<EdgeLedger.Edge> expanded = new ArrayList<>();
+        Map<String, EdgeLedger.Edge> byRead = new LinkedHashMap<>();
         if (any) {
             for (EdgeLedger.Edge e : ledger.getEdges()) {
                 if (!INPUT.equals(e.section) || e.fields.containsKey("resolved")) continue;
@@ -128,13 +129,27 @@ final class RequestFields {
                     Map<String, Set<String>> declaredIn = fieldsByType.getOrDefault(type, Map.of());
                     names.addAll(closest(declaredIn, e.file));
                 }
+                // What the handler takes the field for: the variable its value goes to
+                // (recipient = request.form['account_num']). Said only when it adds something.
+                String as = clean(e.fields.get("as"));
+                if (as.equalsIgnoreCase(name) || as.replace("_", "").equalsIgnoreCase(name.replace("_", "").replace("-", ""))) as = "";
                 for (String n : names) {
+                    String key = e.file + "|" + e.line + "|" + source + "|" + n;
+                    EdgeLedger.Edge same = byRead.get(key);
+                    if (same != null) {
+                        // One read matched by two patterns (the read, and the read being assigned).
+                        if (!as.isEmpty()) same.fields.putIfAbsent("as", as);
+                        continue;
+                    }
                     Map<String, String> fields = new LinkedHashMap<>();
                     fields.put("source", source.isEmpty() ? "request" : source);
                     fields.put("name", n);
                     if (fn != null) fields.put("fn", fn.getValue());
+                    if (!as.isEmpty()) fields.put("as", as);
                     fields.put("resolved", "true");
-                    expanded.add(new EdgeLedger.Edge(INPUT, fields, e.file, e.line, e.confidence));
+                    EdgeLedger.Edge row = new EdgeLedger.Edge(INPUT, fields, e.file, e.line, e.confidence);
+                    byRead.put(key, row);
+                    expanded.add(row);
                 }
             }
         }

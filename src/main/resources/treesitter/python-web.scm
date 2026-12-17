@@ -191,3 +191,27 @@
        value: (string (string_content) @rabbit-consume.queue))))
  (#any-of? @_m "basic_consume" "queue_declare")
  (#eq? @_k "queue"))
+
+; ---------- What a read field is used as ----------
+; The variable a field's value is assigned to says what the handler takes it for:
+;   recipient = request.form['account_num']   ->  account_num, used as "recipient"
+; A name alone (account_num) does not say whose account it is; the source does.
+
+((assignment
+   left: (identifier) @http-input.as
+   right: (subscript
+     value: (attribute object: (identifier) @_req attribute: (identifier) @http-input.source)
+     subscript: (string (string_content) @http-input.name)))
+ (#eq? @_req "request")
+ (#any-of? @http-input.source "form" "args" "json" "values" "files"))
+
+((assignment
+   left: (identifier) @http-input.as
+   right: (call
+     function: (attribute
+       object: (attribute object: (identifier) @_req attribute: (identifier) @http-input.source)
+       attribute: (identifier) @_m)
+     arguments: (argument_list . (string (string_content) @http-input.name))))
+ (#eq? @_req "request")
+ (#eq? @_m "get")
+ (#any-of? @http-input.source "form" "args" "json" "values" "files"))

@@ -122,7 +122,8 @@
    (modifiers
      (annotation
        name: (identifier) @http-input.source
-       arguments: (annotation_argument_list (string_literal (string_fragment) @http-input.name)))))
+       arguments: (annotation_argument_list (string_literal (string_fragment) @http-input.name))))
+   name: (identifier) @http-input.as)
  (#any-of? @http-input.source
    "RequestParam" "RequestHeader" "RequestPart" "CookieValue"
    "QueryParam" "FormParam" "HeaderParam" "CookieParam" "MatrixParam"))
@@ -135,7 +136,8 @@
        arguments: (annotation_argument_list
          (element_value_pair
            key: (identifier) @_k
-           value: (string_literal (string_fragment) @http-input.name))))))
+           value: (string_literal (string_fragment) @http-input.name)))))
+   name: (identifier) @http-input.as)
  (#any-of? @http-input.source "RequestParam" "RequestHeader" "RequestPart" "CookieValue")
  (#any-of? @_k "value" "name"))
 
@@ -233,3 +235,15 @@
 ((variable_declarator
    name: (identifier) @var-binding.name
    value: (string_literal (string_fragment) @var-binding.str)))
+
+; ---------- What a read field is used as ----------
+; The variable a field's value is assigned to says what the handler takes it for:
+;   recipient = request.form['account_num']   ->  account_num, used as "recipient"
+; A name alone (account_num) does not say whose account it is; the source does.
+
+((variable_declarator
+   name: (identifier) @http-input.as
+   value: (method_invocation
+     name: (identifier) @http-input.source
+     arguments: (argument_list . (string_literal (string_fragment) @http-input.name) .)))
+ (#any-of? @http-input.source "getParameter" "getParameterValues" "getHeader" "getPart"))

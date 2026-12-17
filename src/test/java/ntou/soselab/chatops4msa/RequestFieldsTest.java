@@ -331,4 +331,104 @@ class RequestFieldsTest {
                 """);
         assertEquals(Set.of("GetMapping /api/carts/{id}", "PostMapping /api/carts"), routes(extract(kt, "kotlin")));
     }
+
+    private static Set<String> uses(EdgeLedger ledger) {
+        Set<String> out = new TreeSet<>();
+        for (EdgeLedger.Edge e : ledger.getEdges()) {
+            if (e.section.equals("http-input") && e.fields.containsKey("as")) {
+                out.add(e.fields.get("name") + "=" + e.fields.get("as"));
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void theVariableAFieldGoesToSaysWhatItIsUsedFor(@TempDir Path dir) throws Exception {
+        // Fifth Bank of Anthos run: the recipient's account was supplied twice and the
+        // transfer still went to the sender, because the generator put the sender's
+        // account in account_num. The handler says what that field is: recipient.
+        Path py = dir.resolve("py");
+        write(py, "requirements.txt", "flask\n");
+        write(py, "app.py", """
+                from flask import Flask, request
+                app = Flask(__name__)
+                @app.route('/payment', methods=['POST'])
+                def payment():
+                    recipient = request.form['account_num']
+                    amount = request.form['amount']
+                    label = request.form.get('contact_label', None)
+                    return 'ok'
+                """);
+        EdgeLedger ledger = extract(py, "python");
+        assertEquals(Set.of("account_num=recipient", "contact_label=label"), uses(ledger), "a variable named like its field adds nothing");
+        assertEquals(3, inputs(ledger, null).size(), "one row per read, not one per pattern");
+
+        Path java = dir.resolve("java");
+        write(java, "pom.xml", "<project><artifactId>a</artifactId></project>\n");
+        write(java, "src/main/java/a/C.java", """
+                package a;
+                public class C {
+                    public String pay(@RequestParam("account_num") String recipient, jakarta.servlet.http.HttpServletRequest request) {
+                        String memo = request.getParameter("note");
+                        return memo;
+                    }
+                }
+                """);
+        assertEquals(Set.of("account_num=recipient", "note=memo"), uses(extract(java, "java")));
+
+        Path kt = dir.resolve("kt");
+        write(kt, "build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+        write(kt, "src/main/kotlin/a/Api.kt", """
+                package a
+                class Api {
+                    @PostMapping("/pay")
+                    fun pay(@RequestParam("account_num") recipient: String): String = recipient
+                }
+                """);
+        assertEquals(Set.of("account_num=recipient"), uses(extract(kt, "kotlin")));
+
+        Path cs = dir.resolve("cs");
+        write(cs, "Api/Api.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"></Project>\n");
+        write(cs, "Api/PayController.cs", """
+                public class PayController : ControllerBase {
+                    [HttpPost("/pay")]
+                    public IActionResult Pay() { var recipient = Request.Form["account_num"]; return Ok(recipient); }
+                }
+                """);
+        assertEquals(Set.of("account_num=recipient"), uses(extract(cs, "csharp")));
+
+        Path go = dir.resolve("go");
+        write(go, "go.mod", "module example.com/pay\n");
+        write(go, "main.go", """
+                package main
+                import "net/http"
+                func pay(w http.ResponseWriter, r *http.Request) {
+                	recipient := r.FormValue("account_num")
+                	_ = recipient
+                }
+                """);
+        assertEquals(Set.of("account_num=recipient"), uses(extract(go, "go")));
+
+        Path js = dir.resolve("js");
+        write(js, "package.json", "{ \"name\": \"pay\" }\n");
+        write(js, "server.js", """
+                app.post('/pay', (req, res) => {
+                    const recipient = req.body.account_num;
+                    const { qty: quantity } = req.body;
+                    res.send(recipient + quantity);
+                });
+                """);
+        assertEquals(Set.of("account_num=recipient", "qty=quantity"), uses(extract(js, "javascript")));
+
+        Path php = dir.resolve("php");
+        write(php, "composer.json", "{ \"name\": \"a/pay\" }\n");
+        write(php, "pay.php", """
+                <?php
+                function pay($request) {
+                    $recipient = $_POST['account_num'];
+                    $memo = $request->input('note');
+                }
+                """);
+        assertEquals(Set.of("account_num=recipient", "note=memo"), uses(extract(php, "php")));
+    }
 }

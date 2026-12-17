@@ -225,3 +225,19 @@
        (attribute_argument_list (attribute_argument (string_literal (string_literal_content) @in-prefix.path)))))
    name: (identifier) @in-prefix.class)
  (#eq? @_ann "Route"))
+
+; ---------- What a read field is used as ----------
+; The variable a field's value is assigned to says what the handler takes it for:
+;   recipient = request.form['account_num']   ->  account_num, used as "recipient"
+; A name alone (account_num) does not say whose account it is; the source does.
+
+((variable_declarator
+   name: (identifier) @http-input.as
+   (element_access_expression
+     expression: (member_access_expression
+       expression: (identifier) @_req
+       name: (identifier) @http-input.source)
+     subscript: (bracketed_argument_list
+       (argument (string_literal (string_literal_content) @http-input.name)))))
+ (#match? @_req "^(Request|request|req)$")
+ (#any-of? @http-input.source "Form" "Query" "Headers" "Cookies"))

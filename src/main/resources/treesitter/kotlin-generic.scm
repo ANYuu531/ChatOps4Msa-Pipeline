@@ -264,3 +264,20 @@
          (user_type (type_identifier) @_ann)
          (value_arguments (value_argument (string_literal (string_content) @in-prefix.path)))))))
  (#any-of? @_ann "RequestMapping" "Path"))
+
+; ---------- What a read field is used as ----------
+; The variable a field's value is assigned to says what the handler takes it for:
+;   recipient = request.form['account_num']   ->  account_num, used as "recipient"
+; A name alone (account_num) does not say whose account it is; the source does.
+
+((function_value_parameters
+   (parameter_modifiers
+     (annotation
+       (constructor_invocation
+         (user_type (type_identifier) @http-input.source)
+         (value_arguments (value_argument (string_literal (string_content) @http-input.name))))))
+   .
+   (parameter (simple_identifier) @http-input.as))
+ (#any-of? @http-input.source
+   "RequestParam" "RequestHeader" "RequestPart" "CookieValue"
+   "QueryParam" "FormParam" "HeaderParam" "CookieParam"))

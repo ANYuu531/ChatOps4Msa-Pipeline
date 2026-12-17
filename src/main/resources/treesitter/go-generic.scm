@@ -377,3 +377,17 @@
      .))
  (#any-of? @_verb "HandleFunc" "Handle" "GET" "POST" "PUT" "DELETE" "PATCH" "Get" "Post" "Put" "Delete" "Patch")
  (#match? @in-handler.path "^/"))
+
+; ---------- What a read field is used as ----------
+; The variable a field's value is assigned to says what the handler takes it for:
+;   recipient = request.form['account_num']   ->  account_num, used as "recipient"
+; A name alone (account_num) does not say whose account it is; the source does.
+
+((short_var_declaration
+   left: (expression_list . (identifier) @http-input.as)
+   right: (expression_list . (call_expression
+     function: (selector_expression field: (field_identifier) @http-input.source)
+     arguments: (argument_list . (interpreted_string_literal (interpreted_string_literal_content) @http-input.name)))))
+ (#any-of? @http-input.source
+   "FormValue" "PostFormValue" "PostForm" "DefaultPostForm" "Query" "DefaultQuery"
+   "QueryParam" "GetHeader" "FormFile"))

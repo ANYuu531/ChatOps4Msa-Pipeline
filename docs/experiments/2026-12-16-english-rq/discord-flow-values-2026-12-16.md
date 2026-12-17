@@ -119,3 +119,35 @@ bot 的訊息（全部是英文，以下照抄重點）：
 ## 第四次之後的修改（尚未在機器 B 重跑）
 
 執行器把「轉址後實際停在哪裡」寫進報告（`redirected to: /home?msg=Payment failed: …`），讀法說明加一條。這是執行器本來就有的事實，不是新的規則；只在最終網址與送出的網址不同時出現。測試 504 個、0 失敗。
+
+---
+
+# 第五次執行：2026-12-17 09:30 – 09:51（程式 12598b2，報告多了「轉址後停在哪裡」）
+
+準備同前。密碼由使用者自己貼；其餘的值由 Claude 填並送出。
+
+| 時間 | 事件 | 服務間的邊 | 資料層 |
+|---|---|---|---|
+| 09:36 | 工具自己跑第一輪 | 1/5 | 3/3 |
+| 09:36 | 要 4 個值：username、password、accountId（查餘額與交易用的帳號）、recipientUsername | | |
+| 09:37 | 回答 testuser／密碼／1011226111／alice，自動重跑 | | |
+| 09:38 | 10 個步驟全是登入＋後端路徑（404，逐條標註），沒有送 `/payment` | 5/7 | 5/5 |
+| 09:40 | Resume：後端路徑全部消失；`POST /payment` 保留不送，改問 **`contact_account_num`**（既有聯絡人的收款帳號，名稱來自處理函式讀的欄位） | 5/7 | 5/5 |
+| 09:42 | 回答 1033623433，自動重跑：`POST /payment` 200，報告出現 `redirected to: /home?msg=Payment failed: can't send to self` | **6/7** | 5/5 |
+| 09:44 | Resume：`POST /payment` 保留不送，問 `uuid_payment`、`uuid_deposit` | 6/7 | 5/5 |
+| 09:46 | 回答兩個 UUID，自動重跑（09:47）：仍是 `can't send to self` | 6/7 | 5/5 |
+| 09:49 | Resume：問 **`recipient_account_num`**——`a different recipient account number (not the same as accountId) to avoid 'can't send to self' error` | 6/7 | 5/5 |
+| 09:50 | 回答 1033623433（同一個帳號，第二次），自動重跑（09:51）：仍是 `can't send to self` | 6/7 | 5/5 |
+
+還沒觀測到的一條：`ledgerwriter -> balancereader`。沒有按 Generate report。第 09:40 那次 Provide values 第一次按下去顯示「此交互失敗」，再按一次才開。
+
+## 讀法
+
+- 這次修改有用的部分：失敗原因進了報告，產生器讀到後照著它重問（09:49 的問句直接引用 `can't send to self`）。第四次沒有這一行時，工具問的是不相干的 `csrf_token`。
+- 沒到 7/7 的原因：收款帳號給了兩次，轉帳還是轉給自己。處理函式是 `recipient = request.form['account_num']`，只有 `account_num` 等於 `add` 時才改用 `contact_account_num`。產生器把 testuser 自己的帳號放在 `account_num`，把收款帳號放在 `contact_account_num`（第二次放在處理函式根本不讀的 `recipient_account_num`）。欄位名稱 `account_num` 看不出它是收款人；原始碼裡看得出來（讀出來的值被指定給 `recipient`）。
+- 五次執行的最高值：第二、三次 5/7，第四、五次 6/7。8/26 那次的 7/7 這幾次都沒有重現。
+- 後端路徑：第一輪重跑仍全送後端路徑，被標註後下一輪全部消失（與第三次相同，與第四次不同）。
+
+## 第五次之後的修改（尚未在機器 B 重跑）
+
+欄位多帶一項事實：讀出來的值被指定給哪個變數。Bank of Anthos 的 `/payment` 現在列成 `account_num (as recipient), contact_account_num (as recipient), contact_label (as label), amount (as user_input), uuid`。七種語言都有規則（指定敘述，或標註綁定的參數名稱）；變數名稱和欄位名稱相同時不寫。只有欄位直接被指定給變數時才讀得到，經過函式呼叫或運算的不算。測試 505 個、0 失敗；23 個系統逐邊回歸相同 23、不同 0。

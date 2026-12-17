@@ -135,8 +135,16 @@ public final class EntryRoutes {
                 // the file belongs to some other function.
                 if (nearest != null && nearest.handler().isEmpty()) owners.add(nearest);
             }
+            String as = fields.optString("as", "").trim();
             for (Route r : owners) {
-                r.inputs().computeIfAbsent(fields.optString("source", "request"), k -> new LinkedHashSet<>()).add(name);
+                Set<String> names = r.inputs().computeIfAbsent(fields.optString("source", "request"), k -> new LinkedHashSet<>());
+                // The plain name gives way to the name with its use; never both.
+                if (as.isEmpty()) {
+                    if (names.stream().noneMatch(n -> n.startsWith(name + " (as "))) names.add(name);
+                } else {
+                    names.remove(name);
+                    names.add(name + " (as " + as + ")");
+                }
             }
         }
         // One path declared twice (a GET page and its POST handler) is one line: same
@@ -231,7 +239,9 @@ public final class EntryRoutes {
         }
         sb.append("Where a route lists what its handler reads, those are the field names its source "
                 + "takes from the request (form = form-encoded body, args = query string, json = JSON "
-                + "body). Send exactly those names; a missing one is answered with 400.\n");
+                + "body). Send exactly those names; a missing one is answered with 400. "
+                + "\"name (as x)\" means the handler stores that field in a variable called x: "
+                + "x is what the value is used for, whatever the field is called.\n");
         sb.append("Routes declared by OTHER services. They exist on that service, not at the entry URL, "
                 + "unless the Istio routing forwards a prefix to it; to cross an edge into one of these "
                 + "services, send the entry route whose handler calls it:\n");
