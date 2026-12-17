@@ -57,3 +57,37 @@ bot 的訊息（全部是英文，以下照抄重點）：
 - 和 8/26 的差別：8/26 是 5/7 →（密碼、收款帳號）→ 6/7 → 7/7；這次是 1/5 →（六個值）→ 5/7，停住。值都給對了，卡在產生器選錯路徑，不是缺值。流量腳本由 LLM 產生，每次不同。
 - 提問、回覆、流量報告全部是英文；操作者的回答是帳號、數字。
 - 操作者仍是作者這一邊（使用者＋Claude），不算非作者操作者。
+
+---
+
+# 第三次執行：2026-12-17 02:10 – 02:26（程式 5572ea7，加了入口路由判斷）
+
+準備同第二次：六個服務的 pod rollout restart（兩個資料庫 StatefulSet 這次沒重啟）、容器 hosts、第 1 層關閉。密碼由使用者自己貼。
+
+| 時間 | 事件 | 服務間的邊 | 資料層 |
+|---|---|---|---|
+| 02:16 | 工具自己跑第一輪 | 1/5 | 3/3 |
+| 02:16 | 要 4 個值：username、password、recipient（問的是收款人的使用者名稱）、amount | | |
+| 02:18 | 回答 testuser／密碼／alice／10，自動重跑 | | |
+| 02:21 | 這一輪仍送後端路徑（`/contacts/testuser`、`/balances/testuser`、`/transactions/testuser`、`POST /transactions`，全 404）；報告末尾出現新的 `Sent to the wrong service (computed, not a guess)`，逐條指名所屬服務 | 5/7 | 5/5 |
+| 02:22 | Pause → Resume：轉帳改送 `POST /payment`，回 **400**（Flask 的通用 Bad Request 頁，沒說缺哪個欄位）；三條 GET 後端路徑還在 | 5/7 | 5/5 |
+| 02:26 | 再 Resume 一次：所有步驟都是入口服務自己的路由（`/login`、`/home`、`/deposit`、`/payment`、`/logout`），沒有任何後端路徑；`POST /payment`、`POST /deposit` 仍 400 | 5/7 | 5/5 |
+
+## 讀法
+
+- 入口路由判斷有用：提示詞裡那一節第一輪沒被採用，但報告裡逐條指名的標註有效——下一輪轉帳就改送 `/payment`，再下一輪後端路徑全部消失。
+- 還沒到 7/7 的原因換了一個：路徑對了，內容被拒絕。`/payment` 的處理函式讀表單欄位 `account_num`、`amount`、`uuid`（`src/frontend/frontend.py:220–238`），產生器不知道欄位名稱，Flask 的 400 也不說。這些名稱第 1 層（repo 自己的範例請求）本來會給，這個實驗把它關了。
+- 另外這次問的是「收款人的使用者名稱」，而 `/payment` 要的是收款帳號；欄位名稱對了之後這個值還會被拒絕一次。
+
+## 第三次之後的修改（2026-12-17，尚未在機器 B 重跑）
+
+欄位名稱改成從原始碼讀，跟路由一樣交給產生器：入口路由那一節每條路由後面列出「處理函式讀哪些欄位」，路由回 400 時報告再列一次。
+
+- 七種語言都有規則（`src/main/resources/treesitter/*.scm` 的 `http-input`）：Python（Flask 的 `request.form[...]`、FastAPI 的 `Form(...)` 與模型參數）、Java（`@RequestParam`／`@RequestBody` 等 Spring 與 JAX-RS 標註、Servlet 的 `getParameter`）、Kotlin、C#（`[FromBody]`／`[FromQuery]`、`Request.Form[...]`）、Go（`FormValue`、`Query().Get`、`BindJSON(&x)`、`json.NewDecoder(r.Body).Decode(&x)`）、JavaScript／TypeScript（`req.body.x`、解構）、PHP（`$_POST[...]`、Laravel／Symfony 的 request 物件）。
+- 內容綁到型別的（`@RequestBody Transaction`、Go 的 struct）展開成該型別的欄位；Go 用 struct tag 的名稱。
+- 路由和處理函式分開寫的（Go 的 `HandleFunc("/cart", svc.addToCart)`、Express、Laravel）用處理函式名稱對回路由。
+- 順帶修正：Java／Kotlin／C# 類別層級的路由前綴接到方法的路徑上（`/api/orders` ＋ `@PostMapping` → `POST /api/orders`）；Go 的 `baseUrl+"/cart"` 認得出路由。
+- 真實原始碼上看過的：Bank of Anthos frontend（`/payment` 讀 `account_num, contact_account_num, contact_label, amount, uuid`）、ledgerwriter（`POST /transactions` 的 JSON 欄位）、Online Boutique frontend（Go，結帳 10 個表單欄位）、train-ticket ts-order-service、ecommerce order-service、robot-shop user（`POST /login` 讀 `name, password`）。C#、Kotlin、PHP 只有單元測試、沒有在真實專案上看過。
+- 沒做的：繼承與巢狀型別的欄位、NestJS 的參數裝飾器、Django 的 `urls.py`、JAX-RS 沒有標註的內容參數。讀不出來時不輸出欄位，行為同修改前。
+- 23 個系統逐邊回歸：相同 23、不同 0（這些規則不產生邊）。測試 503 個、0 失敗。
+

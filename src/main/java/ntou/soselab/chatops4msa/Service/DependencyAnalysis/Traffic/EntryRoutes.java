@@ -38,7 +38,17 @@ public final class EntryRoutes {
     private static final Set<String> HTTP_METHODS = Set.of("GET", "POST", "PUT", "DELETE", "PATCH");
 
     /** One declared route: the verb as the source wrote it (may be empty), the path and where it is. */
-    public record Route(String verb, String path, String ref) {
+    public record Route(String verb, String path, String ref, String file, int line, String handler,
+                        Map<String, Set<String>> inputs) {
+        /** The request fields its handler reads, by where it reads them: "form: a, b; args: c". */
+        String showInputs() {
+            List<String> parts = new ArrayList<>();
+            for (Map.Entry<String, Set<String>> e : inputs.entrySet()) {
+                parts.add(e.getKey() + ": " + String.join(", ", e.getValue()));
+            }
+            return String.join("; ", parts);
+        }
+
         String show() {
             // The verb as an HTTP method where the source's word says one (get, PostMapping);
             // a method-agnostic declaration (route, RequestMapping, Path) shows the path alone.
@@ -88,9 +98,60 @@ public final class EntryRoutes {
             String service = owner.apply(file);
             if (service == null || service.isBlank()) continue;
             int line = row.optInt("line", -1);
-            Route route = new Route(fields.optString("verb", ""), path, line > 0 ? file + ":" + line : file);
-            List<Route> list = out.routesByService.computeIfAbsent(service, k -> new ArrayList<>());
-            if (list.stream().noneMatch(r -> r.show().equals(route.show()))) list.add(route);
+            Route route = new Route(fields.optString("verb", ""), path, line > 0 ? file + ":" + line : file,
+                    file, line, fields.optString("handler", "").trim(), new LinkedHashMap<>());
+            out.routesByService.computeIfAbsent(service, k -> new ArrayList<>()).add(route);
+        }
+        // Which route a request field belongs to. A route registered with a named handler
+        // (mux.HandleFunc("/cart", svc.addToCart)) owns what that function reads, in any
+        // file of the same service. Otherwise the handler's body follows its declaration
+        // (a decorator, an annotation, an inline callback), so the field belongs to the
+        // route declared closest above it in the same file.
+        for (int i = 0; i < edges.length(); i++) {
+            JSONObject row = edges.optJSONObject(i);
+            if (row == null || !"http-input".equals(row.optString("section"))) continue;
+            JSONObject fields = row.optJSONObject("fields");
+            String name = fields == null ? "" : fields.optString("name", "").trim();
+            if (name.isEmpty()) continue;
+            String file = row.optString("file", "");
+            int line = row.optInt("line", -1);
+            String fn = fields.optString("fn", "").trim();
+            String service = owner.apply(file);
+            List<Route> owners = new ArrayList<>();
+            if (!fn.isEmpty() && service != null) {
+                for (Route r : out.routesByService.getOrDefault(service, List.of())) {
+                    if (fn.equals(r.handler())) owners.add(r);
+                }
+            }
+            if (owners.isEmpty()) {
+                Route nearest = null;
+                for (List<Route> list : out.routesByService.values()) {
+                    for (Route r : list) {
+                        if (!r.file().equals(file) || r.line() <= 0 || r.line() > line) continue;
+                        if (nearest == null || r.line() > nearest.line()) nearest = r;
+                    }
+                }
+                // A route that names its handler has no body below it: what follows it in
+                // the file belongs to some other function.
+                if (nearest != null && nearest.handler().isEmpty()) owners.add(nearest);
+            }
+            for (Route r : owners) {
+                r.inputs().computeIfAbsent(fields.optString("source", "request"), k -> new LinkedHashSet<>()).add(name);
+            }
+        }
+        // One path declared twice (a GET page and its POST handler) is one line: same
+        // text, the fields of both.
+        for (List<Route> list : out.routesByService.values()) {
+            Map<String, Route> byText = new LinkedHashMap<>();
+            for (Route r : list) {
+                Route first = byText.putIfAbsent(r.show(), r);
+                if (first == null) continue;
+                for (Map.Entry<String, Set<String>> e : r.inputs().entrySet()) {
+                    first.inputs().computeIfAbsent(e.getKey(), k -> new LinkedHashSet<>()).addAll(e.getValue());
+                }
+            }
+            list.clear();
+            list.addAll(byText.values());
         }
         return out;
     }
@@ -163,7 +224,14 @@ public final class EntryRoutes {
         sb.append("Entry service (the workload the ingress was observed reaching): ")
                 .append(String.join(", ", entryServices)).append('\n');
         sb.append("Routes its own source declares. These exist at the entry URL:\n");
-        for (Route r : entryRoutes()) sb.append("- ").append(r.show()).append("  [").append(r.ref()).append("]\n");
+        for (Route r : entryRoutes()) {
+            sb.append("- ").append(r.show()).append("  [").append(r.ref()).append("]");
+            if (!r.inputs().isEmpty()) sb.append("  handler reads ").append(r.showInputs());
+            sb.append('\n');
+        }
+        sb.append("Where a route lists what its handler reads, those are the field names its source "
+                + "takes from the request (form = form-encoded body, args = query string, json = JSON "
+                + "body). Send exactly those names; a missing one is answered with 400.\n");
         sb.append("Routes declared by OTHER services. They exist on that service, not at the entry URL, "
                 + "unless the Istio routing forwards a prefix to it; to cross an edge into one of these "
                 + "services, send the entry route whose handler calls it:\n");
@@ -192,13 +260,34 @@ public final class EntryRoutes {
                     + String.join("/", entryServices) + ". Do not send it again.";
             if (!lines.contains(line)) lines.add(line);
         }
-        if (lines.isEmpty()) return "";
-        StringBuilder sb = new StringBuilder("\n## Sent to the wrong service (computed, not a guess)\n");
-        for (String line : lines) sb.append(line).append('\n');
-        List<String> own = new ArrayList<>();
-        for (Route r : entryRoutes()) own.add(r.show());
-        sb.append("The entry URL only serves: ").append(String.join(", ", own)).append(".\n")
-                .append("Replace each step above with the entry route whose handler makes that call.\n");
+        StringBuilder sb = new StringBuilder();
+        if (!lines.isEmpty()) {
+            sb.append("\n## Sent to the wrong service (computed, not a guess)\n");
+            for (String line : lines) sb.append(line).append('\n');
+            List<String> own = new ArrayList<>();
+            for (Route r : entryRoutes()) own.add(r.show());
+            sb.append("The entry URL only serves: ").append(String.join(", ", own)).append(".\n")
+                    .append("Replace each step above with the entry route whose handler makes that call.\n");
+        }
+        // A 400 from an entry route whose handler's fields are known: say which fields.
+        List<String> rejected = new ArrayList<>();
+        for (TrafficRunner.StepResult step : report.steps) {
+            if (step.status != 400 || step.unreachable || step.awaitingValue) continue;
+            String path = pathOf(step.url, entryUrl);
+            for (Route r : entryRoutes()) {
+                if (path == null || !matches(r.path(), path) || r.inputs().isEmpty()) continue;
+                String line = "- " + step.method + " " + path + " answered 400. Its handler reads "
+                        + r.showInputs() + "  [" + r.ref() + "]";
+                if (!rejected.contains(line)) rejected.add(line);
+            }
+        }
+        if (!rejected.isEmpty()) {
+            sb.append("\n## Rejected by the route (the fields its source reads)\n");
+            for (String line : rejected) sb.append(line).append('\n');
+            sb.append("Send every field the handler reads, under exactly these names and in the body "
+                    + "kind shown (form = form-encoded). A field whose value you do not have is asked "
+                    + "of the user (rule 10a), not left out.\n");
+        }
         return sb.toString();
     }
 }

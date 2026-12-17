@@ -30,6 +30,7 @@ public class EdgeLedger {
         SECTION_TITLES.put("feign", "Synchronous - Feign clients");
         SECTION_TITLES.put("http-client", "Synchronous - HTTP client calls (RestTemplate / WebClient / requests / httpx)");
         SECTION_TITLES.put("http-server", "Inbound - HTTP endpoints exposed by this service");
+        SECTION_TITLES.put("http-input", "Inbound - request fields an endpoint's handler reads (form / query / JSON)");
         SECTION_TITLES.put("url", "Synchronous - absolute URL literals in code");
         SECTION_TITLES.put("kafka-produce", "Asynchronous - Kafka producers (service -> topic)");
         SECTION_TITLES.put("kafka-consume", "Asynchronous - Kafka consumers (topic -> service)");
@@ -177,12 +178,16 @@ public class EdgeLedger {
                     .append(" contained syntax errors and were parsed partially)");
         }
         sb.append('\n');
-        sb.append("Edges found: ").append(edges.size()).append("\n\n");
+        // Request fields are read from the structured form (EntryRoutes gives the traffic
+        // generator those of the entry service); thousands of them do not belong in this text.
+        long shown = edges.stream().filter(e -> !"http-input".equals(e.section)).count();
+        sb.append("Edges found: ").append(shown).append("\n\n");
 
         // Group by section, preserving the canonical section order then any extras.
         Map<String, List<Edge>> bySection = new LinkedHashMap<>();
         for (String known : SECTION_TITLES.keySet()) bySection.put(known, new ArrayList<>());
         for (Edge e : edges) {
+            if ("http-input".equals(e.section)) continue;
             bySection.computeIfAbsent(e.section, k -> new ArrayList<>()).add(e);
         }
 

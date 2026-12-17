@@ -218,3 +218,49 @@
 
 ((annotation (constructor_invocation (user_type (type_identifier) @jpa.marker)))
  (#any-of? @jpa.marker "Entity" "Table" "MappedSuperclass" "Embeddable" "Repository" "MapperScan" "Document"))
+
+; ---------- What an endpoint's handler reads from the request ----------
+; @RequestParam("amount") amount: String
+((function_value_parameters
+   (parameter_modifiers
+     (annotation
+       (constructor_invocation
+         (user_type (type_identifier) @http-input.source)
+         (value_arguments (value_argument (string_literal (string_content) @http-input.name)))))))
+ (#any-of? @http-input.source
+   "RequestParam" "RequestHeader" "RequestPart" "CookieValue"
+   "QueryParam" "FormParam" "HeaderParam" "CookieParam"))
+
+; @RequestParam amount: String  -- the parameter's own name is the field
+((function_value_parameters
+   (parameter_modifiers (annotation (user_type (type_identifier) @http-input.source)))
+   .
+   (parameter (simple_identifier) @http-input.name))
+ (#any-of? @http-input.source "RequestParam" "RequestPart" "CookieValue"))
+
+; @RequestBody tx: Transaction  -- the fields are the type's
+((function_value_parameters
+   (parameter_modifiers (annotation (user_type (type_identifier) @http-input.source)))
+   .
+   (parameter (simple_identifier) (user_type (type_identifier) @http-input.type)))
+ (#any-of? @http-input.source "RequestBody" "ModelAttribute"))
+
+; data class Transaction(val amount: Int, val toAccount: String)
+(class_declaration
+  (type_identifier) @in-type.type
+  (primary_constructor (class_parameter (simple_identifier) @in-type.name)))
+
+; @PostMapping fun save(…)  -- no path of its own: it answers at the class's prefix
+((function_declaration
+   (modifiers (annotation (user_type (type_identifier) @http-server.verb))))
+ (#any-of? @http-server.verb "GetMapping" "PostMapping" "PutMapping" "DeleteMapping" "PatchMapping")
+ (#set! http-server.path ""))
+
+; @RequestMapping("/api/orders") class OrderController
+((class_declaration
+   (modifiers
+     (annotation
+       (constructor_invocation
+         (user_type (type_identifier) @_ann)
+         (value_arguments (value_argument (string_literal (string_content) @in-prefix.path)))))))
+ (#any-of? @_ann "RequestMapping" "Path"))

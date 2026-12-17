@@ -311,3 +311,57 @@
 
 ((new_expression constructor: (identifier) @persistence.marker)
  (#any-of? @persistence.marker "Sequelize" "PrismaClient" "MongoClient" "Pool" "Redis" "Client" "DataSource"))
+
+; ---------- What an endpoint's handler reads from the request ----------
+; req.body.amount / req.query.q / req.headers.authorization
+((member_expression
+   object: (member_expression
+     object: (identifier) @_req
+     property: (property_identifier) @http-input.source)
+   property: (property_identifier) @http-input.name)
+ (#match? @_req "^(req|request)$")
+ (#any-of? @http-input.source "body" "query" "headers" "cookies"))
+
+; req.body['amount']
+((subscript_expression
+   object: (member_expression
+     object: (identifier) @_req
+     property: (property_identifier) @http-input.source)
+   index: (string (string_fragment) @http-input.name))
+ (#match? @_req "^(req|request)$")
+ (#any-of? @http-input.source "body" "query" "headers" "cookies"))
+
+; const { amount, toAccount } = req.body
+((variable_declarator
+   name: (object_pattern
+     [(shorthand_property_identifier_pattern) @http-input.name
+      (pair_pattern key: (property_identifier) @http-input.name)])
+   value: (member_expression
+     object: (identifier) @_req
+     property: (property_identifier) @http-input.source))
+ (#match? @_req "^(req|request)$")
+ (#any-of? @http-input.source "body" "query" "headers" "cookies"))
+
+; The function a read sits in, and the function a route names as its handler:
+;   router.post('/orders', auth, orders.create)
+(function_declaration name: (identifier) @in-fn.name)
+(method_definition name: (property_identifier) @in-fn.name)
+(variable_declarator
+  name: (identifier) @in-fn.name
+  value: [(arrow_function) (function_expression)])
+(assignment_expression
+  left: (member_expression property: (property_identifier) @in-fn.name)
+  right: [(arrow_function) (function_expression)])
+
+((call_expression
+   function: (member_expression
+     object: (identifier) @_obj
+     property: (property_identifier) @_verb)
+   arguments: (arguments
+     . (string (string_fragment) @in-handler.path)
+     [(identifier) @in-handler.name
+      (member_expression property: (property_identifier) @in-handler.name)]
+     .))
+ (#match? @_obj "(?i)^(app|router|server|api|fastify|koa|express)$")
+ (#any-of? @_verb "get" "post" "put" "delete" "patch" "all" "route")
+ (#match? @in-handler.path "^/"))

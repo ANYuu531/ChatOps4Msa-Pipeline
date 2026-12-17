@@ -169,3 +169,59 @@
 
 ((class_declaration (base_list (identifier) @persistence.marker))
  (#match? @persistence.marker "DbContext$"))
+
+; ---------- What an endpoint's handler reads from the request ----------
+; [FromQuery] string amount / [FromForm] string amount / [FromHeader] string id
+((parameter
+   (attribute_list (attribute name: (identifier) @http-input.source))
+   name: (identifier) @http-input.name)
+ (#any-of? @http-input.source "FromQuery" "FromForm" "FromHeader"))
+
+; [FromBody] Transaction tx  -- the fields are the type's
+((parameter
+   (attribute_list (attribute name: (identifier) @http-input.source))
+   type: (identifier) @http-input.type)
+ (#eq? @http-input.source "FromBody"))
+
+; An [ApiController] binds a complex parameter of a writing action from the body without
+; an attribute:  [HttpPost] public IActionResult Pay(Transaction tx)
+((method_declaration
+   (attribute_list (attribute name: (identifier) @_verb))
+   parameters: (parameter_list
+     (parameter . type: (identifier) @http-input.type)))
+ (#match? @_verb "^Http(Post|Put|Patch)$")
+ (#set! http-input.source "body"))
+
+; Request.Form["amount"] / Request.Query["q"] / Request.Headers["X-Id"]
+((element_access_expression
+   expression: (member_access_expression
+     expression: (identifier) @_req
+     name: (identifier) @http-input.source)
+   subscript: (bracketed_argument_list
+     (argument (string_literal (string_literal_content) @http-input.name))))
+ (#match? @_req "^(Request|request|req)$")
+ (#any-of? @http-input.source "Form" "Query" "Headers" "Cookies"))
+
+; The fields of a declared type: properties of a class, parameters of a record
+(class_declaration
+  name: (identifier) @in-type.type
+  body: (declaration_list (property_declaration name: (identifier) @in-type.name)))
+
+(record_declaration
+  name: (identifier) @in-type.type
+  (parameter_list (parameter name: (identifier) @in-type.name)))
+
+; [HttpPost] public IActionResult Save(…)  -- no template of its own: the class's route
+((method_declaration
+   (attribute_list (attribute name: (identifier) @http-server.verb .)))
+ (#match? @http-server.verb "^Http(Get|Post|Put|Delete|Patch)$")
+ (#set! http-server.path ""))
+
+; [Route("api/[controller]")] public class OrdersController
+((class_declaration
+   (attribute_list
+     (attribute
+       name: (identifier) @_ann
+       (attribute_argument_list (attribute_argument (string_literal (string_literal_content) @in-prefix.path)))))
+   name: (identifier) @in-prefix.class)
+ (#eq? @_ann "Route"))

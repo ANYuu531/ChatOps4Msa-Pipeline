@@ -285,3 +285,95 @@
    arguments: (argument_list . (interpreted_string_literal (interpreted_string_literal_content) @http-server.path)))
  (#any-of? @http-server.verb "HandleFunc" "Handle" "GET" "POST" "PUT" "DELETE" "PATCH" "Get" "Post" "Put" "Delete" "Patch")
  (#match? @http-server.path "^/"))
+
+; A route under a prefix held in a variable: r.HandleFunc(baseUrl+"/cart", h). The
+; literal is the route as written; the prefix is a deployment setting, usually empty.
+((call_expression
+   function: (selector_expression field: (field_identifier) @http-server.verb)
+   arguments: (argument_list . (binary_expression
+     left: (identifier)
+     right: (interpreted_string_literal (interpreted_string_literal_content) @http-server.path))))
+ (#any-of? @http-server.verb "HandleFunc" "Handle" "GET" "POST" "PUT" "DELETE" "PATCH" "Get" "Post" "Put" "Delete" "Patch")
+ (#match? @http-server.path "^/"))
+
+; ---------- What an endpoint's handler reads from the request ----------
+; r.FormValue("amount") / c.PostForm("amount") / c.Query("q") / c.GetHeader("X-Id")
+((call_expression
+   function: (selector_expression field: (field_identifier) @http-input.source)
+   arguments: (argument_list . (interpreted_string_literal (interpreted_string_literal_content) @http-input.name)))
+ (#any-of? @http-input.source
+   "FormValue" "PostFormValue" "PostForm" "DefaultPostForm" "Query" "DefaultQuery"
+   "QueryParam" "GetHeader" "FormFile"))
+
+; r.URL.Query().Get("q") / r.Header.Get("X-Id") / r.Form.Get("amount")
+((call_expression
+   function: (selector_expression
+     operand: (call_expression function: (selector_expression field: (field_identifier) @http-input.source))
+     field: (field_identifier) @_get)
+   arguments: (argument_list . (interpreted_string_literal (interpreted_string_literal_content) @http-input.name)))
+ (#eq? @http-input.source "Query")
+ (#eq? @_get "Get"))
+
+((call_expression
+   function: (selector_expression
+     operand: (selector_expression field: (field_identifier) @http-input.source)
+     field: (field_identifier) @_get)
+   arguments: (argument_list . (interpreted_string_literal (interpreted_string_literal_content) @http-input.name)))
+ (#any-of? @http-input.source "Header" "Form" "PostForm")
+ (#eq? @_get "Get"))
+
+; A body decoded into a variable by a web framework's binder:  c.BindJSON(&req)
+((call_expression
+   function: (selector_expression field: (field_identifier) @_bind)
+   arguments: (argument_list (unary_expression operand: (identifier) @http-input.bindvar)))
+ (#any-of? @_bind "BindJSON" "ShouldBindJSON" "ShouldBind" "Bind" "BodyParser" "ShouldBindQuery" "BindQuery")
+ (#set! http-input.source "body"))
+
+; …or by the standard library, from the request's own body:  json.NewDecoder(r.Body).Decode(&req)
+((call_expression
+   function: (selector_expression
+     operand: (call_expression
+       arguments: (argument_list (selector_expression
+         operand: (identifier) @_req
+         field: (field_identifier) @_body)))
+     field: (field_identifier) @_decode)
+   arguments: (argument_list (unary_expression operand: (identifier) @http-input.bindvar)))
+ (#match? @_req "^(r|req|request)$")
+ (#eq? @_body "Body")
+ (#eq? @_decode "Decode")
+ (#set! http-input.source "json"))
+
+; var req PaymentRequest  /  req := PaymentRequest{}
+(var_declaration
+  (var_spec name: (identifier) @in-var.name type: (type_identifier) @in-var.type))
+
+(short_var_declaration
+  left: (expression_list . (identifier) @in-var.name .)
+  right: (expression_list . (composite_literal type: (type_identifier) @in-var.type) .))
+
+; type PaymentRequest struct { Amount int `json:"amount"` }
+(type_declaration
+  (type_spec
+    name: (type_identifier) @in-type.type
+    type: (struct_type
+      (field_declaration_list
+        (field_declaration
+          name: (field_identifier) @in-type.name
+          tag: (raw_string_literal)? @in-type.tag)))))
+
+; The function a read sits in, and the function a route names as its handler:
+;   mux.HandleFunc("/cart", svc.viewCartHandler)
+(function_declaration name: (identifier) @in-fn.name)
+(method_declaration name: (field_identifier) @in-fn.name)
+
+((call_expression
+   function: (selector_expression field: (field_identifier) @_verb)
+   arguments: (argument_list
+     . [(interpreted_string_literal (interpreted_string_literal_content) @in-handler.path)
+        (binary_expression left: (identifier)
+          right: (interpreted_string_literal (interpreted_string_literal_content) @in-handler.path))]
+     [(identifier) @in-handler.name
+      (selector_expression field: (field_identifier) @in-handler.name)]
+     .))
+ (#any-of? @_verb "HandleFunc" "Handle" "GET" "POST" "PUT" "DELETE" "PATCH" "Get" "Post" "Put" "Delete" "Patch")
+ (#match? @in-handler.path "^/"))

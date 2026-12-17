@@ -22,6 +22,12 @@ class EntryRoutesTest {
               {"section":"http-server","fields":{"verb":"route","path":"/home"},"file":"src/frontend/frontend.py","line":96,"confidence":"High"},
               {"section":"http-server","fields":{"verb":"route","path":"/payment"},"file":"src/frontend/frontend.py","line":203,"confidence":"High"},
               {"section":"http-server","fields":{"verb":"route","path":"/login"},"file":"src/frontend/frontend.py","line":431,"confidence":"High"},
+              {"section":"http-server","fields":{"verb":"route","path":"/login"},"file":"src/frontend/frontend.py","line":373,"confidence":"High"},
+              {"section":"http-input","fields":{"source":"args","name":"msg"},"file":"src/frontend/frontend.py","line":380,"confidence":"High"},
+              {"section":"http-input","fields":{"source":"form","name":"account_num"},"file":"src/frontend/frontend.py","line":220,"confidence":"High"},
+              {"section":"http-input","fields":{"source":"form","name":"amount"},"file":"src/frontend/frontend.py","line":231,"confidence":"High"},
+              {"section":"http-input","fields":{"source":"form","name":"uuid"},"file":"src/frontend/frontend.py","line":238,"confidence":"High"},
+              {"section":"http-input","fields":{"source":"form","name":"username"},"file":"src/frontend/frontend.py","line":438,"confidence":"High"},
               {"section":"http-server","fields":{"verb":"PostMapping","path":"/transactions"},"file":"src/ledger/ledgerwriter/src/main/java/anthos/LedgerWriterController.java","line":132,"confidence":"High"},
               {"section":"http-server","fields":{"verb":"GetMapping","path":"/balances/{accountId}"},"file":"src/ledger/balancereader/src/main/java/anthos/BalanceReaderController.java","line":120,"confidence":"High"},
               {"section":"http-server","fields":{"verb":"route","path":"/contacts/<username>"},"file":"src/accounts/contacts/contacts.py","line":80,"confidence":"High"}
@@ -45,7 +51,7 @@ class EntryRoutesTest {
         EntryRoutes r = routes(ISTIO);
         assertEquals(java.util.Set.of("frontend"), r.entryServices);
         assertTrue(r.known());
-        assertEquals(3, r.entryRoutes().size());
+        assertEquals(3, r.entryRoutes().size(), "/home, /payment, /login (declared twice, listed once)");
     }
 
     @Test
@@ -70,6 +76,27 @@ class EntryRoutesTest {
         assertEquals(1, note.split("is declared by ledgerwriter", -1).length - 1);
         assertTrue(note.contains("/payment"));
         assertFalse(note.contains("/nowhere"));
+    }
+
+    @Test
+    void handlerFieldsGoToTheRouteDeclaredAboveThem() {
+        EntryRoutes r = routes(ISTIO);
+        String section = r.render();
+        assertTrue(section.contains("- /payment  [src/frontend/frontend.py:203]  handler reads form: account_num, amount, uuid"), section);
+        // /login is declared twice (page and form handler): one line, both handlers' fields
+        assertEquals(1, section.split("- /login ", -1).length - 1);
+        assertTrue(section.contains("args: msg") && section.contains("form: username"), section);
+        assertFalse(section.contains("- /home  [src/frontend/frontend.py:96]  handler"), "no fields read there");
+    }
+
+    @Test
+    void a400NamesTheFieldsTheHandlerReads() {
+        EntryRoutes r = routes(ISTIO);
+        TrafficRunner.RunReport report = new TrafficRunner.RunReport();
+        report.steps.add(step("POST", "http://bankofanthos.local:31403/payment", 400));
+        String note = r.annotate(report, "http://bankofanthos.local:31403/");
+        assertTrue(note.contains("POST /payment answered 400. Its handler reads form: account_num, amount, uuid"), note);
+        assertFalse(note.contains("wrong service"));
     }
 
     @Test
@@ -105,5 +132,32 @@ class EntryRoutesTest {
         s.url = url;
         s.status = status;
         return s;
+    }
+
+    @Test
+    void fieldsReachARouteThroughItsNamedHandler() {
+        // Go / Express / Laravel: the route is registered in one file and names its
+        // handler; the handler reads the request in another. The fields follow the name,
+        // and what merely sits below a named-handler route in its own file is not its.
+        String code = """
+                {"repo":"o/shop","edges":[
+                  {"section":"service-root","fields":{"dir":"src/frontend","name":"frontend"},"file":"src/frontend/go.mod","line":-1,"confidence":"High"},
+                  {"section":"http-server","fields":{"verb":"HandleFunc","path":"/cart","handler":"addToCart"},"file":"src/frontend/main.go","line":10,"confidence":"High"},
+                  {"section":"http-server","fields":{"verb":"HandleFunc","path":"/pay","handler":"payHandler"},"file":"src/frontend/main.go","line":11,"confidence":"High"},
+                  {"section":"http-input","fields":{"source":"FormValue","name":"product_id","fn":"addToCart"},"file":"src/frontend/handlers.go","line":40,"confidence":"High"},
+                  {"section":"http-input","fields":{"source":"json","name":"amount","fn":"payHandler"},"file":"src/frontend/handlers.go","line":60,"confidence":"High"},
+                  {"section":"http-input","fields":{"source":"FormValue","name":"debug","fn":"main"},"file":"src/frontend/main.go","line":30,"confidence":"High"}
+                ]}
+                """;
+        String istio = """
+                {"status":"success","data":{"result":[
+                  {"metric":{"source_workload":"istio-ingressgateway","destination_workload":"frontend"},"value":[0,"3"]}
+                ]}}
+                """;
+        EntryRoutes r = EntryRoutes.of(RuntimeGraphBuilder.fromIstioRequests(istio, "shop"), code, "o/shop");
+        String text = r.render();
+        assertTrue(text.contains("/cart") && text.contains("FormValue: product_id"), text);
+        assertTrue(text.contains("json: amount"), text);
+        assertFalse(text.contains("debug"), text);
     }
 }

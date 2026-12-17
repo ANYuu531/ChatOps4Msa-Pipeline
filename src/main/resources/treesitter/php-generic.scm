@@ -164,3 +164,45 @@
  (#eq? @_s "Route")
  (#any-of? @http-server.verb "get" "post" "put" "delete" "patch" "any" "match")
  (#match? @http-server.path "^/"))
+
+; ---------- What an endpoint's handler reads from the request ----------
+; $_POST['amount'] / $_GET['q'] / $_REQUEST['x'] / $_FILES['doc']
+((subscript_expression
+   (variable_name (name) @http-input.source)
+   (string (string_content) @http-input.name))
+ (#any-of? @http-input.source "_POST" "_GET" "_REQUEST" "_FILES" "_COOKIE"))
+
+; Laravel: $request->input('amount') / ->query('q') / ->post('amount') / ->header('X-Id')
+((member_call_expression
+   object: (variable_name (name) @_req)
+   name: (name) @http-input.source
+   arguments: (arguments . (argument (string (string_content) @http-input.name))))
+ (#match? @_req "^(request|req)$")
+ (#any-of? @http-input.source "input" "get" "query" "post" "header" "file" "cookie"))
+
+; Symfony: $request->request->get('amount') / $request->query->get('q')
+((member_call_expression
+   object: (member_access_expression
+     object: (variable_name (name) @_req)
+     name: (name) @http-input.source)
+   name: (name) @_get
+   arguments: (arguments . (argument (string (string_content) @http-input.name))))
+ (#match? @_req "^(request|req)$")
+ (#any-of? @http-input.source "request" "query" "headers" "files" "cookies")
+ (#eq? @_get "get"))
+
+; The function a read sits in, and the method a route names as its handler:
+;   Route::post('/orders', [OrderController::class, 'store'])
+(method_declaration name: (name) @in-fn.name)
+(function_definition name: (name) @in-fn.name)
+
+((scoped_call_expression
+   scope: (name) @_s
+   name: (name) @_verb
+   arguments: (arguments
+     . (argument (string (string_content) @in-handler.path))
+     (argument (array_creation_expression
+       (array_element_initializer (string (string_content) @in-handler.name)) .))))
+ (#eq? @_s "Route")
+ (#any-of? @_verb "get" "post" "put" "delete" "patch" "any" "match")
+ (#match? @in-handler.path "^/"))

@@ -96,6 +96,82 @@
      (string_literal (string_fragment) @http-server.path)))
  (#eq? @http-server.verb "Path"))
 
+; A mapping with no path of its own answers at the class's prefix:
+;   @RequestMapping("/api/orders") class C { @PostMapping public … save(…) }
+((method_declaration
+   (modifiers (marker_annotation name: (identifier) @http-server.verb)))
+ (#any-of? @http-server.verb "GetMapping" "PostMapping" "PutMapping" "DeleteMapping" "PatchMapping")
+ (#set! http-server.path ""))
+
+; The prefix a class puts before its methods' routes (Spring @RequestMapping, JAX-RS @Path)
+((class_declaration
+   (modifiers
+     (annotation
+       name: (identifier) @_ann
+       arguments: (annotation_argument_list
+         [(string_literal (string_fragment) @in-prefix.path)
+          (element_value_pair value: (string_literal (string_fragment) @in-prefix.path))]))))
+ (#any-of? @_ann "RequestMapping" "Path"))
+
+; ---------- What an endpoint's handler reads from the request ----------
+; The field names a route needs are a fact of its source (RequestFields). The traffic
+; generator is given them instead of guessing a body the route answers with 400.
+
+; @RequestParam("amount") / @RequestHeader("X-Id") / JAX-RS @QueryParam("q") @FormParam("amount")
+((formal_parameter
+   (modifiers
+     (annotation
+       name: (identifier) @http-input.source
+       arguments: (annotation_argument_list (string_literal (string_fragment) @http-input.name)))))
+ (#any-of? @http-input.source
+   "RequestParam" "RequestHeader" "RequestPart" "CookieValue"
+   "QueryParam" "FormParam" "HeaderParam" "CookieParam" "MatrixParam"))
+
+; @RequestParam(value = "amount", required = false)
+((formal_parameter
+   (modifiers
+     (annotation
+       name: (identifier) @http-input.source
+       arguments: (annotation_argument_list
+         (element_value_pair
+           key: (identifier) @_k
+           value: (string_literal (string_fragment) @http-input.name))))))
+ (#any-of? @http-input.source "RequestParam" "RequestHeader" "RequestPart" "CookieValue")
+ (#any-of? @_k "value" "name"))
+
+; @RequestParam String amount  -- the parameter's own name is the field
+((formal_parameter
+   (modifiers (marker_annotation name: (identifier) @http-input.source))
+   name: (identifier) @http-input.name)
+ (#any-of? @http-input.source "RequestParam" "RequestPart" "CookieValue"))
+
+; @RequestBody Transaction t / @ModelAttribute Transaction t  -- the fields are the type's
+((formal_parameter
+   (modifiers [(marker_annotation name: (identifier) @http-input.source)
+               (annotation name: (identifier) @http-input.source)])
+   type: (type_identifier) @http-input.type)
+ (#any-of? @http-input.source "RequestBody" "ModelAttribute" "BeanParam"))
+
+; Servlet API: request.getParameter("amount") / request.getHeader("X-Id")
+((method_invocation
+   name: (identifier) @http-input.source
+   arguments: (argument_list . (string_literal (string_fragment) @http-input.name) .))
+ (#any-of? @http-input.source "getParameter" "getParameterValues" "getHeader" "getPart"))
+
+; The fields of a declared type (static members are not fields of the body)
+((class_declaration
+   name: (identifier) @in-type.type
+   body: (class_body
+     (field_declaration
+       (modifiers) @_mods
+       declarator: (variable_declarator name: (identifier) @in-type.name))))
+ (#not-match? @_mods "static"))
+
+(record_declaration
+  name: (identifier) @in-type.type
+  parameters: (formal_parameters (formal_parameter name: (identifier) @in-type.name)))
+
+
 ; ---------- Persistence / JPA (a DB-USAGE signal, not a target) ----------
 ; These markers prove the service actually has persistence code (entities /
 ; repositories), which is what separates a database the service REALLY uses from

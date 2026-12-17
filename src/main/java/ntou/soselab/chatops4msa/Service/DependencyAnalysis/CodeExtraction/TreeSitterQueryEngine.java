@@ -130,6 +130,15 @@ public class TreeSitterQueryEngine {
                 if (line < 0 || first.line < line) line = first.line;
             }
             if (emitted.isEmpty()) continue;
+            // (#set! section.field "value"): a field the syntax implies but does not spell
+            // (a body bound by BindJSON is "body"). A captured value of the same name wins.
+            for (Predicate p : predicateCache.getOrDefault(match.getPatternIndex(), List.of())) {
+                if (!"set!".equals(p.name) || p.args.size() != 2) continue;
+                if (p.args.get(0) instanceof Predicate.Literal key && p.args.get(1) instanceof Predicate.Literal value
+                        && key.text().contains(".") && !key.text().startsWith(HELPER_PREFIX)) {
+                    emitted.putIfAbsent(key.text(), new Capture(value.text(), line));
+                }
+            }
             results.add(new Match(emitted, line));
         }
         return results;

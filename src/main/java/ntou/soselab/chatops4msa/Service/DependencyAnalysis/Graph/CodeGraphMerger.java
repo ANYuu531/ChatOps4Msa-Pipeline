@@ -97,7 +97,7 @@ public class CodeGraphMerger {
      * ({@code env-address}). They seed the names.greenfield vocabulary and resolve
      * indirected targets; they are never rendered as arrows.
      */
-    private static final Set<String> META_SECTIONS = Set.of("service-root", "env-address", "workload-env", "compose-port", "key-read", "parsed-dir",
+    private static final Set<String> META_SECTIONS = Set.of("http-input", "service-root", "env-address", "workload-env", "compose-port", "key-read", "parsed-dir",
             "dockerfile-from", "image-build",
             "k8s-workload", "compose-service", "k8s-service", "k8s-namespace", "module-deps", "name-constant", "import",
             "compose-alias", "url-metadata", "k8s-gateway", "compose-mount", "registry-name");

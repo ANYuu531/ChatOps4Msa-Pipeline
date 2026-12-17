@@ -124,6 +124,52 @@
  (#match? @_obj "(?i)^(app|router|bp|blueprint|api)$")
  (#any-of? @http-server.verb "get" "post" "put" "delete" "patch" "route"))
 
+; ---------- What an endpoint's handler reads from the request ----------
+; request.form['amount'] / request.args.get('msg') / request.json['id']
+; The field names a route needs are a fact of its source. The traffic generator is
+; given them (EntryRoutes) instead of guessing a body that the route answers with 400.
+
+((subscript
+   value: (attribute
+     object: (identifier) @_req
+     attribute: (identifier) @http-input.source)
+   subscript: (string (string_content) @http-input.name))
+ (#eq? @_req "request")
+ (#any-of? @http-input.source "form" "args" "json" "values" "files"))
+
+((call
+   function: (attribute
+     object: (attribute
+       object: (identifier) @_req
+       attribute: (identifier) @http-input.source)
+     attribute: (identifier) @_m)
+   arguments: (argument_list . (string (string_content) @http-input.name)))
+ (#eq? @_req "request")
+ (#eq? @_m "get")
+ (#any-of? @http-input.source "form" "args" "json" "values" "files"))
+
+; FastAPI: def pay(amount: int = Form(...), note: str = Query(None))
+((typed_default_parameter
+   name: (identifier) @http-input.name
+   value: (call function: (identifier) @http-input.source))
+ (#any-of? @http-input.source "Form" "Query" "Header" "Cookie" "File" "Body"))
+
+; FastAPI: a body bound to a declared model, on a decorated (route) function:
+;   @app.post("/pay")  def pay(req: Payment)
+((decorated_definition
+   definition: (function_definition
+     parameters: (parameters
+       (typed_parameter (identifier)
+         type: (type (identifier) @http-input.type)))))
+ (#set! http-input.source "json"))
+
+; The fields of a declared model:  class Payment(BaseModel):  amount: int
+(class_definition
+  name: (identifier) @in-type.type
+  body: (block
+    (expression_statement
+      (assignment left: (identifier) @in-type.name type: (type)))))
+
 ; ---------- RabbitMQ (pika) ----------
 
 ; channel.basic_publish(exchange="orders", routing_key="order.created", body=...)

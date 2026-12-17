@@ -62,6 +62,13 @@ public class TreeSitterExtractor {
 
     private static final int DEFAULT_SECTION_CAP = 200;
 
+    /** Request fields and their lookup rows (RequestFields) are resolution input, not report entries. */
+    private static int capOf(String section) {
+        if (RequestFields.lookupRow(section)) return 200000;
+        if (RequestFields.INPUT.equals(section)) return 5000;
+        return SECTION_CAPS.getOrDefault(section, DEFAULT_SECTION_CAP);
+    }
+
     private final Map<String, TSLanguage> languages = new ConcurrentHashMap<>();
     private final Map<String, TreeSitterQueryEngine> queryCache = new ConcurrentHashMap<>();
     private final ThreadLocal<TSParser> parsers = ThreadLocal.withInitial(TSParser::new);
@@ -239,13 +246,14 @@ public class TreeSitterExtractor {
         }
         if (csharp) normaliseDotnetConfigReads(ledger, sources.keySet());
         BindingResolver.resolve(ledger);
+        RequestFields.resolve(ledger);
         UseSite.apply(stack.language, root, ledger, sources);
 
         for (TreeSitterQueryEngine engine : engines) {
             for (String error : engine.getPredicateErrors()) ledger.addWarning(error);
         }
         for (Map.Entry<String, Integer> entry : sectionCounts.entrySet()) {
-            int cap = SECTION_CAPS.getOrDefault(entry.getKey(), DEFAULT_SECTION_CAP);
+            int cap = capOf(entry.getKey());
             if (entry.getValue() > cap) {
                 ledger.addWarning("section '" + entry.getKey() + "' truncated at " + cap
                         + " entries (" + entry.getValue() + " found in " + stack.language + ")");
@@ -365,7 +373,7 @@ public class TreeSitterExtractor {
     private void emitThin(String section, Map<String, String> fields, String file, int line,
                           EdgeLedger ledger, Map<String, Integer> sectionCounts) {
         int count = sectionCounts.merge(section, 1, Integer::sum);
-        if (count > SECTION_CAPS.getOrDefault(section, DEFAULT_SECTION_CAP)) return;
+        if (count > capOf(section)) return;
         ledger.add(section, fields, file, line, confidenceOf(section, fields));
     }
 
@@ -390,7 +398,7 @@ public class TreeSitterExtractor {
         for (Map.Entry<String, Map<String, String>> entry : bySection.entrySet()) {
             String section = entry.getKey();
             int count = sectionCounts.merge(section, 1, Integer::sum);
-            int cap = SECTION_CAPS.getOrDefault(section, DEFAULT_SECTION_CAP);
+            int cap = capOf(section);
             if (count > cap) continue;
 
             // Rule 9's parsing halves: JPA markers are a Java-standard signal (java-generic pack),
