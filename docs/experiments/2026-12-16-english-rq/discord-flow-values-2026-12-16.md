@@ -151,3 +151,28 @@ bot 的訊息（全部是英文，以下照抄重點）：
 ## 第五次之後的修改（尚未在機器 B 重跑）
 
 欄位多帶一項事實：讀出來的值被指定給哪個變數。Bank of Anthos 的 `/payment` 現在列成 `account_num (as recipient), contact_account_num (as recipient), contact_label (as label), amount (as user_input), uuid`。七種語言都有規則（指定敘述，或標註綁定的參數名稱）；變數名稱和欄位名稱相同時不寫。只有欄位直接被指定給變數時才讀得到，經過函式呼叫或運算的不算。測試 505 個、0 失敗；23 個系統逐邊回歸相同 23、不同 0。
+
+---
+
+# 第六次執行：2026-12-17 10:09 – 10:21（程式 2c49229，欄位帶上「被當成什麼用」）
+
+準備同前。密碼由使用者自己貼；其餘的值由 Claude 填並送出。
+
+| 時間 | 事件 | 服務間的邊 | 資料層 |
+|---|---|---|---|
+| 10:15 | 工具自己跑第一輪 | 1/5 | 3/3 |
+| 10:15 | 要 3 個值：username、password、recipientUsername | | |
+| 10:17 | 回答 testuser／密碼／alice，自動重跑 | | |
+| 10:18 | 10 個步驟：登入、後端路徑（404，逐條標註）、`POST /payment` 回 400 | 5/7 | 5/5 |
+| 10:19 | Resume：`POST /payment` 保留不送，要 4 個值——`account_num`（recipient account number for payment）、`contact_account_num`（recipient contact account number for payment）、`contact_label`、`uuid` | 5/7 | 5/5 |
+| 10:21 | 回答 1033623433／1033623433／Alice／一個 UUID，自動重跑：`POST /payment` 200，`redirected to: /home?msg=Payment successful` | **7/7（100%）** | 5/5 |
+
+`Every service-to-service edge has already been exercised by traffic.` 沒有按 Generate report。
+
+## 讀法
+
+- 這次到 7/7。操作者共回答兩次：第一次帳號、密碼、收款人的使用者名稱（1/5 → 5/7），第二次收款帳號等四個欄位（5/7 → 7/7）。
+- 第二次的問句用的是處理函式讀的欄位名稱，而且把 `account_num` 說成 recipient account number——這是原始碼裡 `recipient = request.form['account_num']` 的那個變數名稱。第五次沒有這項資訊時，產生器把自己的帳號放進 `account_num`，收款帳號給了兩次仍轉給自己。
+- 轉帳成功是從報告看出來的（`Payment successful`），不是只看狀態碼。
+- 六次執行（都關掉第 1 層）：第二、三次 5/7，第四、五次 6/7，第六次 7/7。每次之間改的都是「把程式拿得到的事實交給產生器」：入口服務有哪些路由（第三次前）、處理函式讀哪些欄位（第四次前）、轉址後停在哪裡（第五次前）、欄位被當成什麼用（第六次前）。提示詞裡沒有加任何 Bank of Anthos 專屬的規則。
+- 限制：只有一次 7/7，流量腳本由 LLM 產生、每次不同，沒有重複量過成功率。操作者是作者這一邊（使用者＋Claude），不算非作者操作者。
