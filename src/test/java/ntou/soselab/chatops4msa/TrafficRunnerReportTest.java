@@ -37,4 +37,24 @@ public class TrafficRunnerReportTest {
                         < rendered.indexOf("frontend -> ledgerwriter"),
                 "only the failing step gets a response snippet");
     }
+
+    @Test
+    void aRedirectedActionShowsWhereItLanded() {
+        // 2026-12-17, Bank of Anthos: POST /payment with a recipient that is not an account
+        // is answered with a redirect to /home?msg=Payment failed…; followed, it is a 200.
+        // Three rounds repeated the same transfer because the report only said [200].
+        String landed = TrafficRunner.landedOn("http://x/payment",
+                java.net.URI.create("http://x/home?msg=Payment+failed%3A+invalid+account+details"));
+        assertTrue("/home?msg=Payment failed: invalid account details".equals(landed), landed);
+        assertTrue(TrafficRunner.landedOn("http://x/home", java.net.URI.create("http://x/home")) == null,
+                "a response from the requested URL itself is not a redirect");
+
+        TrafficRunner.RunReport report = new TrafficRunner.RunReport();
+        TrafficRunner.StepResult pay = new TrafficRunner.StepResult();
+        pay.name = "payment"; pay.method = "POST"; pay.url = "http://x/payment"; pay.status = 200;
+        pay.landedOn = landed;
+        report.steps.add(pay);
+        report.executed = 1;
+        assertTrue(report.render("http://x", 2).contains("redirected to: /home?msg=Payment failed: invalid account details"));
+    }
 }

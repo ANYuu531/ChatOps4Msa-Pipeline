@@ -75,6 +75,11 @@ public class TrafficRunner {
         /** A short snippet of the response body for a 4xx/5xx, so the next round can
          *  read the actual validation error and fix the payload (whitespace-collapsed). */
         public String responseSnippet;
+        /** Where the response actually came from when the request was redirected
+         *  (path and query, decoded). A form-based app answers a rejected action with a
+         *  redirect that carries the reason — /home?msg=Payment failed: … — and the
+         *  followed redirect ends in a 200 that looks like success. */
+        public String landedOn;
         /** An UNREACHABLE: item — a declared gap, deliberately not sent. */
         public boolean unreachable;
         /** Held back because a value asked of the user has not been answered yet. */
@@ -133,6 +138,9 @@ public class TrafficRunner {
                 if (step.error != null) {
                     sb.append("    error: ").append(step.error).append('\n');
                 }
+                if (step.landedOn != null && !step.landedOn.isBlank()) {
+                    sb.append("    redirected to: ").append(step.landedOn).append('\n');
+                }
                 if (step.responseSnippet != null && !step.responseSnippet.isBlank()) {
                     sb.append("    response: ").append(step.responseSnippet).append('\n');
                 }
@@ -147,6 +155,9 @@ public class TrafficRunner {
                     + "service that rejects the input before calling downstream produces no deeper edge.\n");
             sb.append("- A transport error means the request never arrived; that step produced no "
                     + "observation at all.\n");
+            sb.append("- A `redirected to:` line is where the request ended up, as the server sent it. "
+                    + "Its status is the status of THAT page, not of the action: read the path and query "
+                    + "for the outcome the application reports (a message, an error, a return to the form).\n");
             sb.append("- A `response:` line is a snippet of a 4xx/5xx body — it usually names the "
                     + "missing/invalid field. Use it to CORRECT that request's payload next round, "
                     + "not to drop the step.\n");
@@ -314,6 +325,7 @@ public class TrafficRunner {
             HttpResponse<String> response =
                     client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
             result.status = response.statusCode();
+            result.landedOn = landedOn(url, response.uri());
 
             // A rejected request (4xx/5xx) usually explains WHY in its body ("amount is
             // required", "invalid account"). Keep a short snippet so the coverage-refinement
@@ -362,6 +374,23 @@ public class TrafficRunner {
     }
 
     /** A response body reduced to one compact, truncated line for the report; null if empty. */
+    /** The final location of a redirected request, or null when the response is the requested URL's own. */
+    public static String landedOn(String requested, URI finalUri) {
+        if (finalUri == null) return null;
+        URI asked;
+        try {
+            asked = URI.create(requested);
+        } catch (Exception e) {
+            return null;
+        }
+        String path = finalUri.getPath() == null || finalUri.getPath().isEmpty() ? "/" : finalUri.getPath();
+        String askedPath = asked.getPath() == null || asked.getPath().isEmpty() ? "/" : asked.getPath();
+        String query = finalUri.getQuery(); // decoded
+        if (path.equals(askedPath) && java.util.Objects.equals(query, asked.getQuery())) return null;
+        String text = path + (query == null || query.isBlank() ? "" : "?" + query.replace('+', ' '));
+        return text.length() > 300 ? text.substring(0, 300) + "…" : text;
+    }
+
     private String snippet(String body) {
         if (body == null || body.isBlank()) return null;
         return truncate(body.replaceAll("\\s+", " ").trim());
