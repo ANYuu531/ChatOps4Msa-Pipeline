@@ -64,7 +64,7 @@ public class TreeSitterExtractor {
 
     /** Request fields and their lookup rows (RequestFields) are resolution input, not report entries. */
     private static int capOf(String section) {
-        if (RequestFields.lookupRow(section)) return 200000;
+        if (RequestFields.lookupRow(section) || RouteReach.SPAN.equals(section)) return 200000;
         if (RequestFields.INPUT.equals(section)) return 5000;
         return SECTION_CAPS.getOrDefault(section, DEFAULT_SECTION_CAP);
     }
@@ -248,6 +248,7 @@ public class TreeSitterExtractor {
         BindingResolver.resolve(ledger);
         RequestFields.resolve(ledger);
         UseSite.apply(stack.language, root, ledger, sources);
+        RouteReach.apply(ledger, sources);
 
         for (TreeSitterQueryEngine engine : engines) {
             for (String error : engine.getPredicateErrors()) ledger.addWarning(error);
@@ -409,6 +410,16 @@ public class TreeSitterExtractor {
             // the name is host-shaped (smtp_server = 'smtp.gmail.com'; a version string under
             // `release` is not). It becomes a url row, so convention ④ — reaching a client
             // call — still decides whether it is drawn.
+            // A function's extent: the captured text is the whole function, kept only as its last line.
+            if (RouteReach.SPAN.equals(section)) {
+                Map<String, String> f = entry.getValue();
+                String body = f.getOrDefault("body", "");
+                Map<String, String> span = new LinkedHashMap<>();
+                span.put("name", f.getOrDefault("name", ""));
+                span.put("end", String.valueOf(match.line + (int) body.chars().filter(c -> c == '\n').count()));
+                ledger.add(section, span, file, match.line, "High");
+                continue;
+            }
             if ("hostlit".equals(section)) {
                 Map<String, String> f = entry.getValue();
                 if (AddressShape.keyKind(f.get("key")) == AddressShape.KeyKind.NONE) continue;

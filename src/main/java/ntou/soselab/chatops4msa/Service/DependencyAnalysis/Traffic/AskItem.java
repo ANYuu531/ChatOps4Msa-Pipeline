@@ -197,6 +197,30 @@ public class AskItem {
     }
 
     /**
+     * The variable names the operator left blank when asked, as a JSON array. A blank in a
+     * submitted form is an answer ("there is no such value"), kept so the value is neither
+     * asked for again nor waited on.
+     */
+    public static String declinedToJson(java.util.Collection<String> keys) {
+        return new JSONArray(keys).toString();
+    }
+
+    public static java.util.Set<String> declinedFromJson(String json) {
+        java.util.Set<String> keys = new java.util.LinkedHashSet<>();
+        if (json == null || json.isBlank()) return keys;
+        try {
+            JSONArray array = new JSONArray(json);
+            for (int i = 0; i < array.length(); i++) {
+                String key = array.optString(i, "").trim();
+                if (!key.isEmpty()) keys.add(key);
+            }
+        } catch (Exception ignored) {
+            // Unreadable: nothing declined.
+        }
+        return keys;
+    }
+
+    /**
      * Cleans one answer typed by a human before it is substituted into a request.
      *
      * The value goes into an HTTP request this user already asked us to send, so this

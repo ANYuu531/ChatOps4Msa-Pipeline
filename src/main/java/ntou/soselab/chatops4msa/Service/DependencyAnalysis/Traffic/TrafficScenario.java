@@ -56,7 +56,12 @@ public class TrafficScenario {
         public String exercises = "";
         /** False for UNREACHABLE: placeholder items — reported as a gap, never sent. */
         public boolean send = true;
+        /** How the body is encoded: {@link #FORM}, {@link #JSON}, or null when there is none or it is neither. */
+        public String bodyKind = null;
     }
+
+    public static final String FORM = "form";
+    public static final String JSON = "json";
 
     public final Map<String, String> variables = new LinkedHashMap<>();
     public final List<Step> steps = new ArrayList<>();
@@ -69,6 +74,12 @@ public class TrafficScenario {
      * than sending it with an empty value and reading the resulting 4xx as a signal.
      */
     public final List<AskItem> asks = new ArrayList<>();
+    /**
+     * What {@link ScenarioCheck} changed before the collection was sent, one line each. It is
+     * shown in the execution report so the next generation round reads why a field or an ask
+     * it wrote is gone.
+     */
+    public final List<String> repairs = new ArrayList<>();
 
     /** Marks an item as a reported gap rather than a request to send. */
     private static final String UNREACHABLE_PREFIX = "UNREACHABLE:";
@@ -232,6 +243,14 @@ public class TrafficScenario {
                             ? raw.toString()
                             : String.valueOf(raw);
                     if (step.body.isBlank()) step.body = null;
+                    else {
+                        String trimmed = step.body.trim();
+                        String type = step.headers.entrySet().stream()
+                                .filter(h -> h.getKey().equalsIgnoreCase("Content-Type"))
+                                .map(Map.Entry::getValue).findFirst().orElse("").toLowerCase();
+                        if (trimmed.startsWith("{")) step.bodyKind = JSON;
+                        else if (type.contains("x-www-form-urlencoded")) step.bodyKind = FORM;
+                    }
                 }
             } else if ("urlencoded".equals(mode)) {
                 // Form-encoded bodies: the shape a server-side-rendered app's form login
@@ -240,6 +259,7 @@ public class TrafficScenario {
                 // (values are simple here, so no percent-encoding that would corrupt them),
                 // and default the content type unless the collection set one.
                 step.body = urlencodedBody(body.optJSONArray("urlencoded"));
+                if (step.body != null) step.bodyKind = FORM;
                 if (step.body != null && step.headers.keySet().stream()
                         .noneMatch(k -> k.equalsIgnoreCase("Content-Type"))) {
                     step.headers.put("Content-Type", "application/x-www-form-urlencoded");

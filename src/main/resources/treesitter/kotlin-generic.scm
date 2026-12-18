@@ -281,3 +281,9 @@
  (#any-of? @http-input.source
    "RequestParam" "RequestHeader" "RequestPart" "CookieValue"
    "QueryParam" "FormParam" "HeaderParam" "CookieParam"))
+
+; ---------- Function extents (RouteReach) ----------
+; Where each function starts and ends, so a line can be attributed to the function it sits
+; in and a route to its handler. The whole node is captured only for its extent; the text
+; is not kept.
+(function_declaration (simple_identifier) @fn-span.name) @fn-span.body

@@ -39,7 +39,7 @@ public final class EntryRoutes {
 
     /** One declared route: the verb as the source wrote it (may be empty), the path and where it is. */
     public record Route(String verb, String path, String ref, String file, int line, String handler,
-                        Map<String, Set<String>> inputs) {
+                        Map<String, Set<String>> inputs, Set<String> reaches) {
         /** The request fields its handler reads, by where it reads them: "form: a, b; args: c". */
         String showInputs() {
             List<String> parts = new ArrayList<>();
@@ -99,7 +99,7 @@ public final class EntryRoutes {
             if (service == null || service.isBlank()) continue;
             int line = row.optInt("line", -1);
             Route route = new Route(fields.optString("verb", ""), path, line > 0 ? file + ":" + line : file,
-                    file, line, fields.optString("handler", "").trim(), new LinkedHashMap<>());
+                    file, line, fields.optString("handler", "").trim(), new LinkedHashMap<>(), new LinkedHashSet<>());
             out.routesByService.computeIfAbsent(service, k -> new ArrayList<>()).add(route);
         }
         // Which route a request field belongs to. A route registered with a named handler
@@ -147,6 +147,22 @@ public final class EntryRoutes {
                 }
             }
         }
+        // Which outbound address a route's handler reaches, read from its source by
+        // RouteReach: "file:line" of the row an edge of the graph was drawn from.
+        for (int i = 0; i < edges.length(); i++) {
+            JSONObject row = edges.optJSONObject(i);
+            if (row == null || !"route-reach".equals(row.optString("section"))) continue;
+            JSONObject fields = row.optJSONObject("fields");
+            String decl = fields == null ? "" : fields.optString("decl", "");
+            if (decl.isEmpty()) continue;
+            String file = row.optString("file", "");
+            int line = row.optInt("line", -1);
+            for (List<Route> list : out.routesByService.values()) {
+                for (Route r : list) {
+                    if (r.file().equals(file) && r.line() == line) r.reaches().add(file + ":" + decl);
+                }
+            }
+        }
         // One path declared twice (a GET page and its POST handler) is one line: same
         // text, the fields of both.
         for (List<Route> list : out.routesByService.values()) {
@@ -157,6 +173,7 @@ public final class EntryRoutes {
                 for (Map.Entry<String, Set<String>> e : r.inputs().entrySet()) {
                     first.inputs().computeIfAbsent(e.getKey(), k -> new LinkedHashSet<>()).addAll(e.getValue());
                 }
+                first.reaches().addAll(r.reaches());
             }
             list.clear();
             list.addAll(byText.values());
@@ -225,6 +242,139 @@ public final class EntryRoutes {
         }
     }
 
+    /** True when a route of the entry service reads form-encoded fields: a server-rendered application. */
+    boolean readsForms() {
+        for (Route r : entryRoutes()) if (r.inputs().containsKey("form")) return true;
+        return false;
+    }
+
+    private static final java.util.regex.Pattern CODE_REF = java.util.regex.Pattern.compile("^(?:code:\\s*)?(.+):(\\d+)$");
+
+    /** The routes of a service whose handlers reach a line one of these edges was drawn from. */
+    private List<Route> routesCausing(String service, DependencyGraph.Edge edge) {
+        List<Route> out = new ArrayList<>();
+        if (edge == null) return out;
+        Set<String> refs = new LinkedHashSet<>();
+        for (String ref : edge.provenanceRefs) {
+            java.util.regex.Matcher m = CODE_REF.matcher(ref == null ? "" : ref.trim());
+            if (m.matches()) refs.add(m.group(1).trim() + ":" + m.group(2));
+        }
+        for (Route r : routesByService.getOrDefault(service, List.of())) {
+            for (String reach : r.reaches()) {
+                if (refs.contains(reach)) {
+                    out.add(r);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    private static DependencyGraph.Edge edgeOf(DependencyGraph graph, String source, String target) {
+        for (DependencyGraph.Edge e : graph.getEdges()) {
+            if (e.source.equals(source) && e.target.equals(target)) return e;
+        }
+        return null;
+    }
+
+    private static String list(List<Route> routes) {
+        List<String> shown = new ArrayList<>();
+        for (Route r : routes) shown.add(r.show());
+        return String.join(", ", shown);
+    }
+
+    /**
+     * For each edge still unobserved, the request that makes it happen, as far as the
+     * source says: the routes of the calling service whose handlers reach the call
+     * ({@code RouteReach}), and when the caller is not the entry service, the entry routes
+     * that call into it, hop by hop. Empty when nothing was found for any edge.
+     *
+     * @param merged    the graph with the code edges merged in (their provenance references
+     *                  are the lines the reach rows point at)
+     * @param uncovered the edges still without runtime traffic, as "source -> target"
+     */
+    public String causes(DependencyGraph merged, java.util.Collection<String> uncovered) {
+        if (!known() || merged == null || uncovered == null) return "";
+        List<String> lines = new ArrayList<>();
+        for (String text : uncovered) {
+            String[] ends = text.split("\\s*->\\s*");
+            if (ends.length != 2) continue;
+            String source = ends[0].trim(), target = ends[1].trim();
+            List<Route> own = routesCausing(source, edgeOf(merged, source, target));
+            if (entryServices.contains(source)) {
+                if (own.isEmpty()) continue;
+                lines.add("- " + text + ": " + source + " makes this call while handling " + list(own)
+                        + ". Send " + (own.size() == 1 ? "that route" : "one of those routes") + ".");
+                continue;
+            }
+            // The caller is behind the entry service: the entry routes that call into it.
+            List<String> path = pathFromEntry(merged, source);
+            List<String> hops = new ArrayList<>();
+            boolean complete = path != null;
+            if (path != null) {
+                for (int i = 0; i + 1 < path.size(); i++) {
+                    List<Route> via = routesCausing(path.get(i), edgeOf(merged, path.get(i), path.get(i + 1)));
+                    if (via.isEmpty()) {
+                        complete = false;
+                        break;
+                    }
+                    hops.add(path.get(i) + " calls " + path.get(i + 1) + " while handling "
+                            + list(via));
+                }
+            }
+            if (own.isEmpty() && (!complete || hops.isEmpty())) continue;
+            StringBuilder sb = new StringBuilder("- " + text + ": ");
+            sb.append(own.isEmpty()
+                    ? "which of " + source + "'s routes makes this call was not found in its source"
+                    : source + " makes this call while handling its own " + list(own));
+            sb.append(". ").append(source).append(" is not at the entry URL");
+            if (complete && !hops.isEmpty()) {
+                sb.append("; it is reached like this: ").append(String.join("; then ", hops))
+                        .append(". So send that entry route, with values the whole chain accepts.");
+            } else {
+                sb.append("; which entry route calls into it was not found in the source.");
+            }
+            lines.add(sb.toString());
+        }
+        if (lines.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("How each missing edge is caused (read from the source: the handler of the route "
+                + "contains the call, in the same file). The fields each entry route reads are listed "
+                + "with the routes below:\n");
+        for (String line : lines) sb.append(line).append('\n');
+        sb.append("A listed route contains the call, but may make it only for some inputs (a check "
+                + "before the call, a branch). If the route was already sent and the edge still did not "
+                + "appear, the request was rejected or took the other branch: change its VALUES, using "
+                + "what each field is read as, not its path. An edge not listed here was not found "
+                + "this way and is left to you.\n");
+        return sb.toString();
+    }
+
+    /** The services from an entry service to this one along the graph's edges, shortest first; null when unreachable. */
+    private List<String> pathFromEntry(DependencyGraph graph, String to) {
+        Map<String, String> cameFrom = new LinkedHashMap<>();
+        java.util.ArrayDeque<String> queue = new java.util.ArrayDeque<>();
+        for (String entry : entryServices) {
+            cameFrom.put(entry, null);
+            queue.add(entry);
+        }
+        while (!queue.isEmpty()) {
+            String at = queue.poll();
+            if (at.equals(to)) {
+                java.util.LinkedList<String> path = new java.util.LinkedList<>();
+                for (String s2 = at; s2 != null; s2 = cameFrom.get(s2)) path.addFirst(s2);
+                return path;
+            }
+            for (DependencyGraph.Edge e : graph.getEdges()) {
+                if (e.source.equals(at) && !cameFrom.containsKey(e.target)) {
+                    cameFrom.put(e.target, at);
+                    queue.add(e.target);
+                }
+            }
+        }
+        return null;
+    }
+
     /** The prompt section; empty when the entry service or its routes are not known. */
     public String render() {
         if (!known()) return "";
@@ -241,7 +391,16 @@ public final class EntryRoutes {
                 + "takes from the request (form = form-encoded body, args = query string, json = JSON "
                 + "body). Send exactly those names; a missing one is answered with 400. "
                 + "\"name (as x)\" means the handler stores that field in a variable called x: "
-                + "x is what the value is used for, whatever the field is called.\n");
+                + "x is what the value is used for, whatever the field is called. A field that is NOT "
+                + "in a route's list is not read by it: do not send one and do not ask the user for one "
+                + "(a token, a hidden form field). Such a field is removed before sending.\n");
+        if (readsForms()) {
+            sb.append("Routes above read form fields, so this entry service takes form posts like a web "
+                    + "application: send its own routes, with a form-encoded body where a route reads "
+                    + "form fields. A form post is normally answered with a redirect, and a login with a "
+                    + "session cookie rather than a JSON body: do not capture a token from such a "
+                    + "response; the cookie jar carries the session to the later steps.\n");
+        }
         sb.append("Routes declared by OTHER services. They exist on that service, not at the entry URL, "
                 + "unless the Istio routing forwards a prefix to it; to cross an edge into one of these "
                 + "services, send the entry route whose handler calls it:\n");

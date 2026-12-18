@@ -310,6 +310,30 @@ low_code:
             stage: example_requests
             assign: example_requests
 
+        # One GET of the entry URL before anything is generated. Which workload the
+        # ingress reaches is only known once a request has gone through it; with that,
+        # the first collection is already written against the routes that exist at the
+        # entry URL (and the fields their handlers read) instead of against every
+        # endpoint in the repository. Skipped by the runner when there is no entry_url.
+        - toolkit-traffic-run:
+            scenario_json: '{"info":{"name":"entry probe"},"item":[{"name":"entry probe","request":{"method":"GET","url":"/","description":"ingress -> entry service"}}]}'
+            entry_url: ${entry_url}
+            repeats: 1
+            assign: entry_probe_report
+
+        - toolkit-prometheus-query:
+            host_url: ${istio_prometheus_host_url}
+            promql: |
+              sum by(source_workload,destination_workload)(istio_requests_total{reporter="destination",destination_workload_namespace="${namespace}"})
+            assign: istio_requests_raw
+
+        - toolkit-depstate-put:
+            stage: traffic_raw
+            value: ${istio_requests_raw}
+
+        - toolkit-depstate-entry-routes:
+            assign: entry_routes
+
         - toolkit-llm-call:
             prompt: |
               ## Entry URL (all relative paths resolve against this)
@@ -317,6 +341,9 @@ low_code:
 
               ## Authentication hint supplied by the user ('none' if absent)
               ${auth_hint}
+
+              ## What the entry URL serves (computed from the runtime entry edge and the source; authoritative. Empty when the entry service could not be determined)
+              ${entry_routes}
 
               ## API surface + dependency edges extracted from the source code
               ${code_extraction_notes}
@@ -588,12 +615,6 @@ low_code:
             stage: auth_hint
             assign: auth_hint
 
-        # The previous completeness check adds colour (which payloads 4xx'd, why): it
-        # is the LLM's reading of the gaps.
-        - toolkit-depstate-get:
-            stage: health
-            assign: previous_health_check
-
         # The AUTHORITATIVE objective: the exact service->service edges Istio has not
         # yet observed, computed deterministically (no LLM) from the raw traffic vs the
         # code edges. Empty until traffic has been driven at least once.
@@ -640,32 +661,26 @@ low_code:
               cause exactly these edges to happen. This list is authoritative.
               ${deterministic_coverage}
 
-              ## Completeness check (LLM reading of the gaps — payload/sequence hints)
-              ${previous_health_check}
-
-              ## The scenario already tried
-              ${previous_scenario}
-
-              ## How it went (fix what returned 4xx; do not repeat it unchanged)
-              ${previous_traffic_report}
-
-              ## Values the user has already supplied (bound — use {{name}}, never ask again)
-              ${supplied_values}
-
-              ## What the entry URL serves (computed from the runtime entry edge and the source; authoritative)
+              ## What the entry URL serves, and how each missing edge is caused (computed from the runtime entry edge and the source; authoritative)
               ${entry_routes}
 
-              ## API surface + dependency edges extracted from the source code
-              ${code_extraction_notes}
+              ## How it went (the execution report of the collection below; fix what failed, keep what worked)
+              ${previous_traffic_report}
+
+              ## Values the user has already supplied, and values the user said do not exist
+              ${supplied_values}
+
+              ## The collection already tried
+              ${previous_scenario}
 
               ## Example requests from the project's own load/e2e/API artefacts (copy real payloads from these)
               ${example_requests}
 
+              ## API surface + dependency edges extracted from the source code
+              ${code_extraction_notes}
+
               ## Kubernetes / Istio routing
               ${k8s_runtime_notes}
-
-              ## Architecture summary from the documentation
-              ${deepwiki_dependency_notes}
             prompt_template: traffic_scenario_generation
             assign: traffic_scenario
 

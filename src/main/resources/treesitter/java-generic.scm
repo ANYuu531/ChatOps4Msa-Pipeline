@@ -247,3 +247,10 @@
      name: (identifier) @http-input.source
      arguments: (argument_list . (string_literal (string_fragment) @http-input.name) .)))
  (#any-of? @http-input.source "getParameter" "getParameterValues" "getHeader" "getPart"))
+
+; ---------- Function extents (RouteReach) ----------
+; Where each function starts and ends, so a line can be attributed to the function it sits
+; in and a route to its handler. The whole node is captured only for its extent; the text
+; is not kept.
+(method_declaration name: (identifier) @fn-span.name) @fn-span.body
+(constructor_declaration name: (identifier) @fn-span.name) @fn-span.body

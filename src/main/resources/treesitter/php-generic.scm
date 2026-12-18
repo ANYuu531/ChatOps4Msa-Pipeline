@@ -227,3 +227,10 @@
      arguments: (arguments . (argument (string (string_content) @http-input.name)))))
  (#match? @_req "^(request|req)$")
  (#any-of? @http-input.source "input" "get" "query" "post" "header" "file" "cookie"))
+
+; ---------- Function extents (RouteReach) ----------
+; Where each function starts and ends, so a line can be attributed to the function it sits
+; in and a route to its handler. The whole node is captured only for its extent; the text
+; is not kept.
+(method_declaration name: (name) @fn-span.name) @fn-span.body
+(function_definition name: (name) @fn-span.name) @fn-span.body

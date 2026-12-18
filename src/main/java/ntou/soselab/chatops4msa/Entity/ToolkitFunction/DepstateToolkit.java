@@ -307,8 +307,9 @@ public class DepstateToolkit extends ToolkitFunction {
             message.append("_(").append(asks.size() - MAX_ASKS_PER_MODAL)
                     .append(" more will be asked in the next round — Discord allows five per form.)_\n");
         }
-        message.append("\nClicking **Provide values** opens a form. Answer what you know and leave "
-                + "the rest blank; the analysis then re-drives traffic with them automatically.");
+        message.append("\nClicking **Provide values** opens a form. Answer what you know. A value left "
+                + "blank is taken as \"there is no such value\": it is not asked again and the request "
+                + "is sent without it. The analysis then re-drives traffic automatically.");
 
         jdaService.sendChatOpsChannelMessageWithButtons(message.toString(),
                 List.of(Button.primary(ASK_VALUES_BUTTON_ID, "Provide values")));
@@ -330,23 +331,39 @@ public class DepstateToolkit extends ToolkitFunction {
 
         java.util.Map<String, String> values = AskItem.valuesFromJson(
                 stateStore.getStage(userId, DependencyAnalysisStateStore.STAGE_USER_VALUES));
-        if (values.isEmpty()) return "";
+        java.util.Set<String> declined = AskItem.declinedFromJson(
+                stateStore.getStage(userId, DependencyAnalysisStateStore.STAGE_DECLINED_ASKS));
+        declined.removeAll(values.keySet());
+        if (values.isEmpty() && declined.isEmpty()) return "";
 
         StringBuilder sb = new StringBuilder();
-        sb.append("The user has supplied these values. They are already bound as collection "
-                + "variables: reference them as {{key}} and do not invent a replacement or "
-                + "hard-code a literal in their place.\n");
-        for (String key : values.keySet()) sb.append("- {{").append(key).append("}}\n");
-        // A supplied value can be wrong FOR THIS ROUND's objective — an account number
-        // that is the sender's own when the edge needs a transfer to someone else. The
-        // loop used to be stuck there: the value was bound, re-asking was forbidden, so
-        // the generator declared the edge UNREACHABLE rather than say what it needed.
-        sb.append("If the execution report shows a supplied value is itself the problem — the "
-                + "request keeps failing because of it, or it is semantically wrong for this "
-                + "round's objective — you MAY ask again, under a NEW variable name that says "
-                + "what is different (e.g. {{recipient_account}} rather than {{account_num}}), "
-                + "and state in the question why the previous value does not work. Do not "
-                + "silently reuse it and do not give up on the edge instead.\n");
+        if (!values.isEmpty()) {
+            sb.append("The user has supplied these values. They are already bound as collection "
+                    + "variables: reference them as {{key}} and do not invent a replacement or "
+                    + "hard-code a literal in their place.\n");
+            for (String key : values.keySet()) sb.append("- {{").append(key).append("}}\n");
+            // A supplied value can be wrong FOR THIS ROUND's objective — an account number
+            // that is the sender's own when the edge needs a transfer to someone else. The
+            // loop used to be stuck there: the value was bound, re-asking was forbidden, so
+            // the generator declared the edge UNREACHABLE rather than say what it needed.
+            sb.append("If the execution report shows a supplied value is itself the problem — the "
+                    + "request keeps failing because of it, or it is semantically wrong for this "
+                    + "round's objective — you MAY ask again, under a NEW variable name that says "
+                    + "what is different (e.g. {{recipient_account}} rather than {{account_num}}), "
+                    + "and state in the question why the previous value does not work. Do not "
+                    + "silently reuse it and do not give up on the edge instead.\n");
+        }
+        // The other answer an operator can give: there is no such value. Without this the
+        // generator asked for the same thing every round (a CSRF token in an application
+        // that has none) and the request that carried it was never sent.
+        if (!declined.isEmpty()) {
+            sb.append("The user was asked for these and answered that there is NO such value "
+                    + "(this deployment does not have it):\n");
+            for (String key : declined) sb.append("- ").append(key).append('\n');
+            sb.append("Do not ask for any of them again, under this name or another. Write the "
+                    + "request WITHOUT that field or header and send it; a request is never held "
+                    + "back for one of these.\n");
+        }
         return sb.toString();
     }
 
@@ -403,24 +420,7 @@ public class DepstateToolkit extends ToolkitFunction {
         DependencyAnalysisStateStore.State state = stateStore.get(userId);
         if (state == null) return "";
 
-        DependencyGraph graph = RuntimeGraphBuilder.fromIstioRequests(
-                state.stage(DependencyAnalysisStateStore.STAGE_TRAFFIC_RAW), state.namespace);
-        // Same in-mesh TCP observations the report path folds in, so a database edge the
-        // mesh HAS seen is not reported back to the resume loop as a missing target.
-        RuntimeGraphBuilder.mergeIstioTcp(graph,
-                state.stage(DependencyAnalysisStateStore.STAGE_TCP_RAW));
-        CodeGraphMerger.merge(graph,
-                state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName);
-        // Mark deployment status so CoverageAnalyzer can drop undeployed/phantom edges
-        // (a framework name, a doc alias, an undeployed service) from the resume
-        // objective — otherwise the loop chases traffic it can never send. Matches how
-        // the report path builds the graph; a no-op when the k8s stage is absent.
-        K8sGraphBuilder.enrich(graph, state.stage(DependencyAnalysisStateStore.STAGE_K8S_RAW));
-        // Same alias-collapse / phantom-drop the report path applies, so the resume
-        // objective is stated against real workloads, not build-time noise. The
-        // operator's alias answers apply here too; nothing new is asked from this path.
-        GraphNormalizer.normalize(graph, AliasResolution.Answers.fromJson(
-                state.stage(DependencyAnalysisStateStore.STAGE_ALIAS_ANSWERS)), null);
+        DependencyGraph graph = coverageGraph(state);
 
         CoverageAnalyzer.Report coverage = CoverageAnalyzer.analyze(graph);
         if (!coverage.hasEdges()) return "";
@@ -474,10 +474,39 @@ public class DepstateToolkit extends ToolkitFunction {
         if (userId == null) return "";
         DependencyAnalysisStateStore.State state = stateStore.get(userId);
         if (state == null) return "";
-        return EntryRoutes.of(
+        EntryRoutes routes = EntryRoutes.of(
                 RuntimeGraphBuilder.fromIstioRequests(
                         state.stage(DependencyAnalysisStateStore.STAGE_TRAFFIC_RAW), state.namespace),
-                state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName).render();
+                state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName);
+        String section = routes.render();
+        if (section.isEmpty()) return "";
+        // The step from "this edge is missing" to "send this route", where the source says it.
+        DependencyGraph graph = coverageGraph(state);
+        String causes = routes.causes(graph, CoverageAnalyzer.analyze(graph).uncovered);
+        return causes.isEmpty() ? section : causes + "\n" + section;
+    }
+
+    /** The graph coverage is measured on: runtime observations with the code edges merged in, normalized. */
+    private DependencyGraph coverageGraph(DependencyAnalysisStateStore.State state) {
+        DependencyGraph graph = RuntimeGraphBuilder.fromIstioRequests(
+                state.stage(DependencyAnalysisStateStore.STAGE_TRAFFIC_RAW), state.namespace);
+        // Same in-mesh TCP observations the report path folds in, so a database edge the
+        // mesh HAS seen is not reported back to the resume loop as a missing target.
+        RuntimeGraphBuilder.mergeIstioTcp(graph,
+                state.stage(DependencyAnalysisStateStore.STAGE_TCP_RAW));
+        CodeGraphMerger.merge(graph,
+                state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName);
+        // Mark deployment status so CoverageAnalyzer can drop undeployed/phantom edges
+        // (a framework name, a doc alias, an undeployed service) from the resume
+        // objective — otherwise the loop chases traffic it can never send. Matches how
+        // the report path builds the graph; a no-op when the k8s stage is absent.
+        K8sGraphBuilder.enrich(graph, state.stage(DependencyAnalysisStateStore.STAGE_K8S_RAW));
+        // Same alias-collapse / phantom-drop the report path applies, so the resume
+        // objective is stated against real workloads, not build-time noise. The
+        // operator's alias answers apply here too; nothing new is asked from this path.
+        GraphNormalizer.normalize(graph, AliasResolution.Answers.fromJson(
+                state.stage(DependencyAnalysisStateStore.STAGE_ALIAS_ANSWERS)), null);
+        return graph;
     }
 
     private String requireUser() {

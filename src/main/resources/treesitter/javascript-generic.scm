@@ -390,3 +390,16 @@
      property: (property_identifier) @http-input.source))
  (#match? @_req "^(req|request)$")
  (#any-of? @http-input.source "body" "query" "headers" "cookies"))
+
+; ---------- Function extents (RouteReach) ----------
+; Where each function starts and ends, so a line can be attributed to the function it sits
+; in and a route to its handler. The whole node is captured only for its extent; the text
+; is not kept.
+(function_declaration name: (identifier) @fn-span.name) @fn-span.body
+(method_definition name: (property_identifier) @fn-span.name) @fn-span.body
+(variable_declarator
+  name: (identifier) @fn-span.name
+  value: [(arrow_function) (function_expression)]) @fn-span.body
+(assignment_expression
+  left: (member_expression property: (property_identifier) @fn-span.name)
+  right: [(arrow_function) (function_expression)]) @fn-span.body

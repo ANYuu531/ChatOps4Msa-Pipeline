@@ -100,6 +100,12 @@ public class DependencyAnalysisStateStore {
     public static final String STAGE_PENDING_ASKS = "pending_asks";
     public static final String STAGE_USER_VALUES = "user_values";
     /**
+     * The values the operator was asked for and left blank (JSON array of variable names).
+     * A blank is an answer: the deployment has no such value, or the operator does not hold
+     * it. It is not asked again and no request waits on it.
+     */
+    public static final String STAGE_DECLINED_ASKS = "declined_asks";
+    /**
      * The same shape for NAMES: the service names in the docs/code that no alignment
      * rule could map onto the graph (JSON list of {@code AliasResolution.Question}),
      * and what the operator said each one is ({@code AliasResolution.Answers} JSON).

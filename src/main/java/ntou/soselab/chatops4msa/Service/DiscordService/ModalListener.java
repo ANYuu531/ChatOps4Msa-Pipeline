@@ -77,31 +77,42 @@ public class ModalListener extends ListenerAdapter {
         Map<String, String> values = AskItem.valuesFromJson(
                 stateStore.getStage(testerId, DependencyAnalysisStateStore.STAGE_USER_VALUES));
 
+        // A blank in a submitted form is an answer too: the operator has no such value
+        // (the application has no CSRF token; there is no second account). It used to stay
+        // pending, so the same question came back every round and the request that needed
+        // it was never sent. Now it is recorded, not asked again, and not waited on.
+        java.util.Set<String> declined = AskItem.declinedFromJson(
+                stateStore.getStage(testerId, DependencyAnalysisStateStore.STAGE_DECLINED_ASKS));
+
         List<String> answered = new ArrayList<>();
+        List<String> leftBlank = new ArrayList<>();
         for (ModalMapping mapping : event.getValues()) {
             String value = AskItem.sanitize(mapping.getAsString());
-            if (value.isEmpty()) continue;              // left blank: still pending
+            if (value.isEmpty()) {
+                if (!values.containsKey(mapping.getId())) {
+                    declined.add(mapping.getId());
+                    leftBlank.add(mapping.getId());
+                }
+                continue;
+            }
             values.put(mapping.getId(), value);
+            declined.remove(mapping.getId());
             answered.add(mapping.getId());
-        }
-
-        if (answered.isEmpty()) {
-            event.reply("Nothing was filled in, so no traffic was re-driven. "
-                    + "Click **Provide values** again when you have them.").setEphemeral(true).queue();
-            return;
         }
 
         stateStore.putStage(testerId, DependencyAnalysisStateStore.STAGE_USER_VALUES,
                 AskItem.valuesToJson(values));
-        // Whatever is still blank stays pending, so the next round can ask again.
+        stateStore.putStage(testerId, DependencyAnalysisStateStore.STAGE_DECLINED_ASKS,
+                AskItem.declinedToJson(declined));
+        // Only what the form did not show (Discord allows five inputs) is still pending.
         List<AskItem> stillPending = new ArrayList<>();
         for (AskItem ask : pending) {
-            if (!values.containsKey(ask.key)) stillPending.add(ask);
+            if (!values.containsKey(ask.key) && !declined.contains(ask.key)) stillPending.add(ask);
         }
         stateStore.putStage(testerId, DependencyAnalysisStateStore.STAGE_PENDING_ASKS,
                 AskItem.toJson(stillPending));
 
-        event.reply(summary(pending, values, answered, stillPending)).queue();
+        event.reply(summary(pending, values, answered, leftBlank, stillPending)).queue();
 
         // Re-drive traffic with the new values. Off the event thread: the resume runs
         // for minutes, and Discord's ack window is three seconds.
@@ -236,7 +247,7 @@ public class ModalListener extends ListenerAdapter {
      * request; it is simply never displayed or put in a prompt).
      */
     private String summary(List<AskItem> pending, Map<String, String> values,
-                           List<String> answered, List<AskItem> stillPending) {
+                           List<String> answered, List<String> leftBlank, List<AskItem> stillPending) {
         Map<String, AskItem> byKey = new LinkedHashMap<>();
         for (AskItem ask : pending) byKey.put(ask.key, ask);
 
@@ -246,8 +257,18 @@ public class ModalListener extends ListenerAdapter {
             String shown = ask == null ? values.get(key) : ask.maskIfSecret(values.get(key));
             sb.append("• `").append(key).append("` = ").append(shown).append('\n');
         }
+        if (answered.isEmpty()) sb.append("_(no new value)_\n");
+        if (!leftBlank.isEmpty()) {
+            sb.append("\nLeft blank, so taken as \"there is no such value\" (not asked again; the "
+                    + "request is sent without it): ");
+            for (int i = 0; i < leftBlank.size(); i++) {
+                if (i > 0) sb.append(", ");
+                sb.append('`').append(leftBlank.get(i)).append('`');
+            }
+            sb.append('\n');
+        }
         if (!stillPending.isEmpty()) {
-            sb.append("\nStill unanswered (will be asked again): ");
+            sb.append("\nNot in this form yet (asked next): ");
             for (int i = 0; i < stillPending.size(); i++) {
                 if (i > 0) sb.append(", ");
                 sb.append('`').append(stillPending.get(i).key).append('`');

@@ -180,14 +180,14 @@ public class EdgeLedger {
         sb.append('\n');
         // Request fields are read from the structured form (EntryRoutes gives the traffic
         // generator those of the entry service); thousands of them do not belong in this text.
-        long shown = edges.stream().filter(e -> !"http-input".equals(e.section)).count();
+        long shown = edges.stream().filter(e -> !"http-input".equals(e.section) && !"route-reach".equals(e.section)).count();
         sb.append("Edges found: ").append(shown).append("\n\n");
 
         // Group by section, preserving the canonical section order then any extras.
         Map<String, List<Edge>> bySection = new LinkedHashMap<>();
         for (String known : SECTION_TITLES.keySet()) bySection.put(known, new ArrayList<>());
         for (Edge e : edges) {
-            if ("http-input".equals(e.section)) continue;
+            if ("http-input".equals(e.section) || "route-reach".equals(e.section)) continue;
             bySection.computeIfAbsent(e.section, k -> new ArrayList<>()).add(e);
         }
 

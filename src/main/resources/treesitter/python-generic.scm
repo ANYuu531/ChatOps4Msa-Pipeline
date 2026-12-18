@@ -183,3 +183,9 @@
      function: (attribute object: (string) attribute: (identifier) @_f)
      arguments: (argument_list (identifier) @var-binding.ref)))
  (#eq? @_f "format"))
+
+; ---------- Function extents (RouteReach) ----------
+; Where each function starts and ends, so a line can be attributed to the function it sits
+; in and a route to its handler. The whole node is captured only for its extent; the text
+; is not kept.
+(function_definition name: (identifier) @fn-span.name) @fn-span.body

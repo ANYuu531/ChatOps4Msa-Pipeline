@@ -260,8 +260,8 @@ public class ButtonListener extends ListenerAdapter {
 
     /**
      * Builds the Tier 3 form from the pending asks in the checkpoint, one text input
-     * per value. Inputs are optional: the operator answers what they know, and an
-     * unanswered value simply stays pending rather than blocking the round.
+     * per value. Inputs are optional: the operator answers what they know, and a value
+     * left blank is taken as "there is no such value" (not asked again, not waited on).
      *
      * The answers are handled by {@link ModalListener}.
      */
@@ -282,8 +282,8 @@ public class ButtonListener extends ListenerAdapter {
         for (AskItem ask : asks) {
             if (added++ >= DepstateToolkit.MAX_ASKS_PER_MODAL) break;
             TextInput.Builder input = TextInput.create(ask.key, label(ask), TextInputStyle.SHORT)
-                    // Optional on purpose: a half-answered form is still progress, and
-                    // forcing a guess is exactly what Tier 3 exists to avoid.
+                    // Optional on purpose: forcing a guess is exactly what Tier 3 exists to
+                    // avoid, and a blank is how the operator says the value does not exist.
                     .setRequired(false)
                     .setMaxLength(200);
             if (!ask.example.isEmpty()) input.setPlaceholder(truncate(ask.example, 100));

@@ -4,6 +4,7 @@ import ntou.soselab.chatops4msa.Service.DependencyAnalysis.DependencyAnalysisSta
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.AskItem;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.TrafficRunner;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.EntryRoutes;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.ScenarioCheck;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.RuntimeGraphBuilder;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.TrafficScenario;
 import ntou.soselab.chatops4msa.Service.DiscordService.UserContextHolder;
@@ -77,21 +78,31 @@ public class TrafficToolkit extends ToolkitFunction {
                     stateStore.getStage(userId, DependencyAnalysisStateStore.STAGE_USER_VALUES)));
         }
 
-        TrafficRunner.RunReport report = trafficRunner.run(scenario, entry_url.trim(), passes);
-        String rendered = report.render(entry_url.trim(), passes);
+        // What the entry URL serves, when a round of traffic has already shown which
+        // workload the ingress reaches. Used before sending (ScenarioCheck) and after
+        // (the 404 / 400 notes).
+        EntryRoutes entryRoutes = null;
         if (haveUser) {
-            // A 404 on a path another service declares gets named as such, with the entry
-            // service's own routes: the generic note above did not stop the generator
-            // from sending the same backend path round after round.
             DependencyAnalysisStateStore.State state = stateStore.get(userId);
             if (state != null) {
-                rendered += EntryRoutes.of(
+                entryRoutes = EntryRoutes.of(
                         RuntimeGraphBuilder.fromIstioRequests(
                                 state.stage(DependencyAnalysisStateStore.STAGE_TRAFFIC_RAW), state.namespace),
-                        state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName)
-                        .annotate(report, entry_url.trim());
+                        state.stage(DependencyAnalysisStateStore.STAGE_CODE_EDGES), state.repoName);
             }
+            // Settled by facts rather than by the next generation round: a value the
+            // operator said does not exist, and a value asked for a field the route's
+            // handler does not read. Neither holds a request back any more.
+            ScenarioCheck.apply(scenario, entryRoutes, entry_url.trim(), AskItem.declinedFromJson(
+                    stateStore.getStage(userId, DependencyAnalysisStateStore.STAGE_DECLINED_ASKS)));
         }
+
+        TrafficRunner.RunReport report = trafficRunner.run(scenario, entry_url.trim(), passes);
+        String rendered = report.render(entry_url.trim(), passes);
+        // A 404 on a path another service declares gets named as such, with the entry
+        // service's own routes: the generic note above did not stop the generator
+        // from sending the same backend path round after round.
+        if (entryRoutes != null) rendered += entryRoutes.annotate(report, entry_url.trim());
 
         if (haveUser) {
             // Kept so a resume can show what was already tried and refine it,

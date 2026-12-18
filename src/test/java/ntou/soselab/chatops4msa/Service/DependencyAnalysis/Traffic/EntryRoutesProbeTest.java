@@ -42,6 +42,14 @@ class EntryRoutesProbeTest {
                 System.getProperty("probe.repo-name", repoPath));
         System.out.println("\n================ ENTRY ROUTES ================");
         System.out.println(routes.known() ? routes.render() : "(not known: entry service has no declared routes)");
+        // Every code edge between services counts as missing here: nothing but the entry edge was "observed".
+        DependencyGraph code = new DependencyGraph("probe");
+        ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.CodeGraphMerger.merge(code,
+                ledger.toJson().toString(), System.getProperty("probe.repo-name", repoPath));
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (DependencyGraph.Edge e : code.getEdges()) missing.add(e.source + " -> " + e.target);
+        System.out.println("================ HOW EACH EDGE IS CAUSED (" + missing.size() + " code edges) ================");
+        System.out.println(routes.causes(code, missing));
         for (String p : System.getProperty("probe.paths", "").split(",")) {
             if (!p.isBlank()) System.out.println(p + " -> wrong service: " + routes.wrongService(p.trim()));
         }

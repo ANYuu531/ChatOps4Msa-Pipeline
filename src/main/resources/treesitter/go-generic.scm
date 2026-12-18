@@ -391,3 +391,10 @@
  (#any-of? @http-input.source
    "FormValue" "PostFormValue" "PostForm" "DefaultPostForm" "Query" "DefaultQuery"
    "QueryParam" "GetHeader" "FormFile"))
+
+; ---------- Function extents (RouteReach) ----------
+; Where each function starts and ends, so a line can be attributed to the function it sits
+; in and a route to its handler. The whole node is captured only for its extent; the text
+; is not kept.
+(function_declaration name: (identifier) @fn-span.name) @fn-span.body
+(method_declaration name: (field_identifier) @fn-span.name) @fn-span.body

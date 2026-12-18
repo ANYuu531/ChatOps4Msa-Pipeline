@@ -94,6 +94,8 @@ public class TrafficRunner {
         public int transportErrors;
         /** Non-fatal parse problems (skipped items, unsupported captures) surfaced to the user. */
         public final List<String> warnings = new ArrayList<>();
+        /** What was changed in the collection before it was sent ({@link ScenarioCheck}). */
+        public final List<String> repairs = new ArrayList<>();
         /** Values still awaiting a human (Tier 3); the user is asked for these after the run. */
         public final List<AskItem> pendingAsks = new ArrayList<>();
 
@@ -110,6 +112,15 @@ public class TrafficRunner {
             if (!warnings.isEmpty()) {
                 sb.append("Collection warnings (parsed leniently):\n");
                 for (String warning : warnings) sb.append("- ").append(warning).append('\n');
+                sb.append('\n');
+            }
+
+            // Said before the steps: a field or an ask the generator wrote is gone, and the
+            // next round must not put it back.
+            if (!repairs.isEmpty()) {
+                sb.append("Changed before sending (decided from the source and the operator's answers, "
+                        + "not a guess; keep these changes):\n");
+                for (String repair : repairs) sb.append("- ").append(repair).append('\n');
                 sb.append('\n');
             }
 
@@ -208,6 +219,7 @@ public class TrafficRunner {
 
         RunReport report = new RunReport();
         report.warnings.addAll(scenario.warnings);
+        report.repairs.addAll(scenario.repairs);
         report.pendingAsks.addAll(scenario.asks);
 
         // Variables still waiting on a human: a step that needs one is held back rather

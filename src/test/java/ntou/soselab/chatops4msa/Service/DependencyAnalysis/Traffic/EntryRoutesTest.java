@@ -160,4 +160,43 @@ class EntryRoutesTest {
         assertTrue(text.contains("json: amount"), text);
         assertFalse(text.contains("debug"), text);
     }
+
+    // ---- 2026-12-18: the step from "this edge is missing" to "send this route" ----
+
+    private static final String REACH = CODE.replace("\n]}", """
+            ,
+              {"section":"route-reach","fields":{"decl":"663"},"file":"src/frontend/frontend.py","line":203,"confidence":"Medium"},
+              {"section":"route-reach","fields":{"decl":"667"},"file":"src/frontend/frontend.py","line":96,"confidence":"Medium"},
+              {"section":"route-reach","fields":{"decl":"86"},"file":"src/ledger/ledgerwriter/src/main/java/anthos/LedgerWriterController.java","line":132,"confidence":"Medium"}
+            ]}""");
+
+    private static DependencyGraph merged() {
+        DependencyGraph g = new DependencyGraph("bank-of-anthos");
+        g.addEdge("frontend", "ledgerwriter", null, DependencyGraph.PROV_CODE, null, false, 0, "code: src/frontend/frontend.py:663");
+        g.addEdge("frontend", "balancereader", null, DependencyGraph.PROV_CODE, null, false, 0, "code: src/frontend/frontend.py:667");
+        g.addEdge("ledgerwriter", "balancereader", null, DependencyGraph.PROV_CODE, null, false, 0, "code: src/ledger/ledgerwriter/src/main/java/anthos/LedgerWriterController.java:86");
+        g.addEdge("frontend", "contacts", null, DependencyGraph.PROV_CODE, null, false, 0, "code: src/frontend/frontend.py:673");
+        return g;
+    }
+
+    @Test
+    void aMissingEdgeIsTiedToTheEntryRouteThatCausesIt() {
+        EntryRoutes r = EntryRoutes.of(RuntimeGraphBuilder.fromIstioRequests(ISTIO, "bank-of-anthos"), REACH,
+                "GoogleCloudPlatform/bank-of-anthos");
+        String text = r.causes(merged(), java.util.List.of(
+                "frontend -> ledgerwriter", "ledgerwriter -> balancereader", "frontend -> contacts"));
+
+        assertTrue(text.contains("- frontend -> ledgerwriter: frontend makes this call while handling /payment."), text);
+        // The second hop: ledgerwriter's own route, and the entry route that calls ledgerwriter.
+        assertTrue(text.contains("- ledgerwriter -> balancereader: ledgerwriter makes this call while handling its own POST /transactions."), text);
+        assertTrue(text.contains("frontend calls ledgerwriter while handling /payment"), text);
+        // No reach row for the contacts address: the edge is not mentioned rather than guessed.
+        assertFalse(text.contains("frontend -> contacts"), text);
+    }
+
+    @Test
+    void nothingIsSaidWhenTheSourceTiesNoRouteToAnyMissingEdge() {
+        EntryRoutes r = routes(ISTIO); // no reach rows at all
+        assertEquals("", r.causes(merged(), java.util.List.of("frontend -> ledgerwriter")));
+    }
 }
