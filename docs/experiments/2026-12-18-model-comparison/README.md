@@ -67,12 +67,14 @@ cat > experiment/operator-answers.properties <<'ANS'
 username=testuser
 password=（自己填）
 account_num=1033623433
+amount=10.00
+uuid=tx-${time}
 ANS
 EXPERIMENT_DIR=/experiment docker compose up -d --build chatops4msa
 nohup bash docs/experiments/2026-12-18-model-comparison/traffic-driver.sh > experiment/driver.out 2>&1 &
 ```
 
-- **答案檔**（`experiment/operator-answers.properties`，在 `.gitignore` 裡，不會 commit）代替操作者：bot 照樣問、照樣在頻道列出問了什麼；按「Provide values」時不開表單，檔案裡有的鍵用檔案的值，沒有的鍵當作留空（＝沒有這個值）。所以每一次的操作者行為完全一樣。`amount`、`uuid` 故意不放：操作者不該需要回答這兩個。
+- **答案檔**（`experiment/operator-answers.properties`，在 `.gitignore` 裡，不會 commit）代替操作者：bot 照樣問、照樣在頻道列出問了什麼；按「Provide values」時不開表單，檔案裡有的鍵用檔案的值，沒有的鍵當作留空（＝沒有這個值）。所以每一次的操作者行為完全一樣。`amount`、`uuid` 也放：留空會被當成「沒有這個值」，轉帳請求少了金額就走不到 `ledgerwriter`；真的操作者被問到也會隨手填一個，第 1 次就是這樣填的。`${time}` 會換成作答當下的時間，每次的交易編號才不重複。這兩個值其實不該問人，被問了幾次照樣記在表裡。
 - **`traffic-driver.sh`** 聽 Discord 上的 `!exp <編號> restart`／`!exp <編號> model <模型名>`，在機器 B 重啟 pod、換模型；`!exp status` 讓 bot 回覆它的狀態檔。
 - 進入點的 hosts 改寫在 `docker-compose.yaml` 的 `extra_hosts`，重建容器不會掉。
 

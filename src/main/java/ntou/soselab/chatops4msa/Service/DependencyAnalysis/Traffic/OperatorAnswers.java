@@ -62,7 +62,10 @@ public final class OperatorAnswers {
      */
     public static Map<String, String> answer(List<AskItem> pending, Map<String, String> file) {
         Map<String, String> typed = new LinkedHashMap<>();
-        for (AskItem ask : pending) typed.put(ask.key, file.getOrDefault(ask.key, ""));
+        // ${time} in a value is the moment of answering: an operator asked for "a unique
+        // transaction id" types a new one each run, and a fixed one would be a duplicate.
+        String now = String.valueOf(System.currentTimeMillis());
+        for (AskItem ask : pending) typed.put(ask.key, file.getOrDefault(ask.key, "").replace("${time}", now));
         return typed;
     }
 

@@ -40,6 +40,13 @@ class OperatorAnswersTest {
     }
 
     @Test
+    void timeInAValueIsTheMomentOfAnswering() {
+        Map<String, String> typed = OperatorAnswers.answer(
+                List.of(new AskItem("uuid", "a unique transaction id", "")), Map.of("uuid", "tx-${time}"));
+        assertTrue(typed.get("uuid").matches("tx-\\d{13}"), typed.get("uuid"));
+    }
+
+    @Test
     void statusIsTheLastLinesOfTheDriversFile(@TempDir Path dir) throws Exception {
         assertEquals("", OperatorAnswers.status(dir, 3));
         Files.writeString(dir.resolve(OperatorAnswers.STATUS_NAME), "one\ntwo\nthree\nfour\n");
