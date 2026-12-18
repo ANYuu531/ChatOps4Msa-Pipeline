@@ -56,4 +56,26 @@ docker logs chatops4msa 2>&1 | grep "chat model"    # 確認實際用的模型
 - `amount`、`uuid` 不需要問人也問了。
 - 14:33 那一次不算：容器 hosts 沒有 `bankofanthos.local`（transport error 1）、pod 也沒重啟。
 
+## 流量實驗不用人顧的跑法（2026-12-18 加）
+
+每次執行原本要人在機器 B 重啟 pod、在 Discord 表單貼密碼，換模型還要重建容器。改成機器 B 設定一次：
+
+```bash
+git pull
+mkdir -p experiment
+cat > experiment/operator-answers.properties <<'ANS'
+username=testuser
+password=（自己填）
+account_num=1033623433
+ANS
+EXPERIMENT_DIR=/experiment docker compose up -d --build chatops4msa
+nohup bash docs/experiments/2026-12-18-model-comparison/traffic-driver.sh > experiment/driver.out 2>&1 &
+```
+
+- **答案檔**（`experiment/operator-answers.properties`，在 `.gitignore` 裡，不會 commit）代替操作者：bot 照樣問、照樣在頻道列出問了什麼；按「Provide values」時不開表單，檔案裡有的鍵用檔案的值，沒有的鍵當作留空（＝沒有這個值）。所以每一次的操作者行為完全一樣。`amount`、`uuid` 故意不放：操作者不該需要回答這兩個。
+- **`traffic-driver.sh`** 聽 Discord 上的 `!exp <編號> restart`／`!exp <編號> model <模型名>`，在機器 B 重啟 pod、換模型；`!exp status` 讓 bot 回覆它的狀態檔。
+- 進入點的 hosts 改寫在 `docker-compose.yaml` 的 `extra_hosts`，重建容器不會掉。
+
+這些是在第 1 次之後加的（第 1 次是 `0d0f819`、人工填表）。改動不碰腳本產生，只是把人工步驟換掉；第 1 次要不要在新版重跑，由使用者決定。
+
 要報的數字：每個模型到 7/7 的次數／5、操作者平均回答幾次。5 次只能看出大的差別（例如 5/5 對 1/5），差一次不能下結論。

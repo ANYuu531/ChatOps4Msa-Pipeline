@@ -20,6 +20,7 @@ import ntou.soselab.chatops4msa.Service.DependencyAnalysis.DependencyAnalysisSta
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.DependencyReportService;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Graph.AliasResolution;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.AskItem;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.OperatorAnswers;
 import org.json.JSONObject;
 import ntou.soselab.chatops4msa.Service.NLPService.DialogueTracker;
 import org.jetbrains.annotations.NotNull;
@@ -42,6 +43,7 @@ public class ButtonListener extends ListenerAdapter {
     private final McpToolkit mcpToolkit;
     private final ExternalHostDetector externalHostDetector;
     private final DependencyAnalysisRunner analysisRunner;
+    private final ModalListener modalListener;
 
     @Lazy
     @Autowired
@@ -52,7 +54,8 @@ public class ButtonListener extends ListenerAdapter {
                           DependencyAnalysisStateStore stateStore,
                           McpToolkit mcpToolkit,
                           ExternalHostDetector externalHostDetector,
-                          DependencyAnalysisRunner analysisRunner) {
+                          DependencyAnalysisRunner analysisRunner,
+                          ModalListener modalListener) {
 
         this.dialogueTracker = dialogueTracker;
         this.orchestrator = orchestrator;
@@ -62,6 +65,7 @@ public class ButtonListener extends ListenerAdapter {
         this.mcpToolkit = mcpToolkit;
         this.externalHostDetector = externalHostDetector;
         this.analysisRunner = analysisRunner;
+        this.modalListener = modalListener;
     }
 
     @Override
@@ -272,6 +276,16 @@ public class ButtonListener extends ListenerAdapter {
             event.reply("There are no values to fill in right now — "
                     + "either they were already supplied, or the checkpoint has expired.")
                     .setEphemeral(true).queue();
+            return;
+        }
+
+        // A series of unattended runs: the operator's answers were written down once, so
+        // the button takes them from that file instead of opening the form.
+        java.util.Map<String, String> onFile = OperatorAnswers.loadOrNull(OperatorAnswers.dirOrNull());
+        DependencyAnalysisStateStore.State state = stateStore.get(testerId);
+        if (onFile != null && state != null) {
+            event.reply(modalListener.accept(testerId, state, OperatorAnswers.answer(asks, onFile),
+                    event.getMember(), "_Answered from the operator answers file, not typed._\n")).queue();
             return;
         }
 

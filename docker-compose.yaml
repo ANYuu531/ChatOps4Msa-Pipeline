@@ -35,7 +35,17 @@ services:
       # application.properties):  MODEL=gpt-4.1 docker compose up -d
       # The startup log prints "[INFO] chat model: …".
       - OPENAI_API_MODEL_OVERRIDE=${MODEL:-}
+      # A series of unattended runs (off unless set):  EXPERIMENT_DIR=/experiment docker compose up -d
+      # ./experiment/operator-answers.properties then answers the values the tool asks
+      # for, and "!exp ..." messages are logged for ./docs/experiments/.../traffic-driver.sh.
+      - DEPENDENCY_EXPERIMENT_DIR=${EXPERIMENT_DIR:-}
+    # The analysed system's entry host, so it survives recreating the container.
+    extra_hosts:
+      - "${ENTRY_HOST:-bankofanthos.local}:${CLUSTER_IP:-192.168.100.106}"
     volumes:
+      # The experiment directory: the answers file (holds a password; never committed)
+      # and the driver's status file.
+      - ./experiment:/experiment:ro
       - /etc/localtime:/etc/localtime:ro
       # k6 is launched as a sibling container through the host's Docker daemon.
       - /var/run/docker.sock:/var/run/docker.sock

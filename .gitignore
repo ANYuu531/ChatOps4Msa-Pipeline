@@ -52,3 +52,6 @@ rabbitmq/
 .DS_Store
 __pycache__/
 .$*.bkp
+
+### unattended experiment runs: holds the operator answers file (a password) ###
+/experiment/

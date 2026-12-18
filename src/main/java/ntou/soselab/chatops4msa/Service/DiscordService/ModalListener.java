@@ -69,6 +69,22 @@ public class ModalListener extends ListenerAdapter {
             return;
         }
 
+        Map<String, String> typed = new LinkedHashMap<>();
+        for (ModalMapping mapping : event.getValues()) typed.put(mapping.getId(), mapping.getAsString());
+        event.reply(accept(testerId, state, typed, event.getMember(), "")).queue();
+
+        System.out.println("<<< end of current modal interaction event");
+    }
+
+    /**
+     * Takes one round of answers (a key with a blank value is "there is no such value"),
+     * stores them in the checkpoint and re-drives traffic. Returns what to say in the
+     * channel. Shared by the form and by the answers file
+     * ({@link ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.OperatorAnswers}),
+     * so both go through exactly the same steps.
+     */
+    public String accept(String testerId, DependencyAnalysisStateStore.State state,
+                         Map<String, String> typed, Member member, String note) {
         List<AskItem> pending = AskItem.fromJson(
                 stateStore.getStage(testerId, DependencyAnalysisStateStore.STAGE_PENDING_ASKS));
 
@@ -86,18 +102,18 @@ public class ModalListener extends ListenerAdapter {
 
         List<String> answered = new ArrayList<>();
         List<String> leftBlank = new ArrayList<>();
-        for (ModalMapping mapping : event.getValues()) {
-            String value = AskItem.sanitize(mapping.getAsString());
+        for (Map.Entry<String, String> mapping : typed.entrySet()) {
+            String value = AskItem.sanitize(mapping.getValue());
             if (value.isEmpty()) {
-                if (!values.containsKey(mapping.getId())) {
-                    declined.add(mapping.getId());
-                    leftBlank.add(mapping.getId());
+                if (!values.containsKey(mapping.getKey())) {
+                    declined.add(mapping.getKey());
+                    leftBlank.add(mapping.getKey());
                 }
                 continue;
             }
-            values.put(mapping.getId(), value);
-            declined.remove(mapping.getId());
-            answered.add(mapping.getId());
+            values.put(mapping.getKey(), value);
+            declined.remove(mapping.getKey());
+            answered.add(mapping.getKey());
         }
 
         stateStore.putStage(testerId, DependencyAnalysisStateStore.STAGE_USER_VALUES,
@@ -112,12 +128,11 @@ public class ModalListener extends ListenerAdapter {
         stateStore.putStage(testerId, DependencyAnalysisStateStore.STAGE_PENDING_ASKS,
                 AskItem.toJson(stillPending));
 
-        event.reply(summary(pending, values, answered, leftBlank, stillPending)).queue();
+        String reply = note + summary(pending, values, answered, leftBlank, stillPending);
 
         // Re-drive traffic with the new values. Off the event thread: the resume runs
         // for minutes, and Discord's ack window is three seconds.
         List<String> roleNameList = new ArrayList<>();
-        Member member = event.getMember();
         if (member != null) {
             for (Role role : member.getRoles()) roleNameList.add(role.getName());
         }
@@ -126,7 +141,7 @@ public class ModalListener extends ListenerAdapter {
                 orchestrator.performTheCapability(
                         "resume-dependency-analysis", Map.of("namespace", namespace), roleNameList));
 
-        System.out.println("<<< end of current modal interaction event");
+        return reply;
     }
 
     /**

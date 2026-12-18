@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Qa.ReportQaService;
+import ntou.soselab.chatops4msa.Service.DependencyAnalysis.Traffic.OperatorAnswers;
 import ntou.soselab.chatops4msa.Service.NLPService.DialogueTracker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -35,6 +36,21 @@ public class MessageListener extends ListenerAdapter {
     @Override
     public void onMessageReceived(MessageReceivedEvent event) {
         if (event.getAuthor().isBot()) return;
+
+        // Experiment driver signals. A series of runs needs the cluster reset and the chat
+        // model switched on the host between runs, and the person sending the Discord
+        // commands may have no shell there. A line starting with "!exp" is only written to
+        // the log, where a script on the host picks it up, and answered with that script's
+        // status file. Nothing else happens here; off unless the directory is configured.
+        String raw = event.getMessage().getContentRaw().trim();
+        java.nio.file.Path experimentDir = OperatorAnswers.dirOrNull();
+        if (experimentDir != null && raw.startsWith("!exp")) {
+            System.out.println("[EXPERIMENT] " + raw.substring(4).replaceAll("[^A-Za-z0-9._ -]", "").trim());
+            String status = OperatorAnswers.status(experimentDir, 12);
+            event.getChannel().sendMessage(status.isEmpty() ? "noted (no status yet)"
+                    : "```\n" + status + "\n```").queue();
+            return;
+        }
 
         // A message in a report's Q&A thread is a question about that report: no
         // mention needed, and it bypasses the intent flow (which ends in a Perform
