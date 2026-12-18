@@ -464,6 +464,9 @@ final class CalibrationSupport {
             if (remote == null) return "no key: cache only";
             return remote.calls() + " new calls, " + remote.promptTokens() + " prompt tokens, "
                     + remote.completionTokens() + " completion tokens"
+                    + " (" + remote.cachedTokens() + " of the prompt tokens cached, "
+                    + remote.reasoningTokens() + " of the completion tokens reasoning), "
+                    + remote.millis() + " ms in calls"
                     + (remote.temperatureRefused() ? "; the model refused temperature=0 and ran at its default" : "");
         }
 

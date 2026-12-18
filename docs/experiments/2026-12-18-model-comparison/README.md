@@ -48,6 +48,12 @@ docker logs chatops4msa 2>&1 | grep "chat model"    # 確認實際用的模型
 
 | 模型 | 次 | 第一輪 | 被問的值（依序） | 回答幾次 | 「Changed before sending」拿掉了什麼 | 最後 | 停住的原因 |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| gpt-4.1-mini | 1 | 1/5（只有入口探測；腳本 0 步，全部等值） | username、password、account_num、amount、uuid | 1 | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7 |
+
+第 1 次的備註（12/18 17:42 送出，程式 `0d0f819`，pod 剛重啟）：
+
+- 第一輪的分母是 5、資料層 3/3，補值後那一輪變成 7、5/5。第一輪少掉的是跟 `userservice`、`contacts` 有關的邊，原因還沒查。
+- `amount`、`uuid` 不需要問人也問了。
+- 14:33 那一次不算：容器 hosts 沒有 `bankofanthos.local`（transport error 1）、pod 也沒重啟。
 
 要報的數字：每個模型到 7/7 的次數／5、操作者平均回答幾次。5 次只能看出大的差別（例如 5/5 對 1/5），差一次不能下結論。

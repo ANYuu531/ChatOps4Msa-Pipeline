@@ -26,6 +26,9 @@ public final class ChatCompletions {
     private int calls;
     private int promptTokens;
     private int completionTokens;
+    private int cachedTokens;
+    private int reasoningTokens;
+    private long millis;
 
     private ChatCompletions(String url, String key, String model) {
         this.url = url;
@@ -55,6 +58,21 @@ public final class ChatCompletions {
 
     public int completionTokens() {
         return completionTokens;
+    }
+
+    /** Prompt tokens the API billed at the cached rate; part of {@link #promptTokens()}. */
+    public int cachedTokens() {
+        return cachedTokens;
+    }
+
+    /** Tokens a reasoning model spent before answering; part of {@link #completionTokens()}. */
+    public int reasoningTokens() {
+        return reasoningTokens;
+    }
+
+    /** Wall time of the calls that succeeded, request to response. */
+    public long millis() {
+        return millis;
     }
 
     public String ask(String system, String user) throws Exception {
@@ -111,7 +129,9 @@ public final class ChatCompletions {
                 .timeout(Duration.ofSeconds(180))
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
                 .build();
+        long started = System.nanoTime();
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        long took = (System.nanoTime() - started) / 1_000_000;
         // A model that accepts only its default temperature: the same request without the parameter.
         if (response.statusCode() == 400 && body.has("temperature") && response.body().contains("temperature")) {
             temperatureRefused = true;
@@ -121,9 +141,15 @@ public final class ChatCompletions {
         if (response.statusCode() / 100 != 2) throw new IllegalStateException("chat " + response.statusCode() + ": " + response.body());
         JSONObject json = new JSONObject(response.body());
         calls++;
-        if (json.has("usage")) {
-            promptTokens += json.getJSONObject("usage").optInt("prompt_tokens");
-            completionTokens += json.getJSONObject("usage").optInt("completion_tokens");
+        millis += took;
+        JSONObject usage = json.optJSONObject("usage");
+        if (usage != null) {
+            promptTokens += usage.optInt("prompt_tokens");
+            completionTokens += usage.optInt("completion_tokens");
+            JSONObject in = usage.optJSONObject("prompt_tokens_details");
+            if (in != null) cachedTokens += in.optInt("cached_tokens");
+            JSONObject out = usage.optJSONObject("completion_tokens_details");
+            if (out != null) reasoningTokens += out.optInt("reasoning_tokens");
         }
         return json;
     }
