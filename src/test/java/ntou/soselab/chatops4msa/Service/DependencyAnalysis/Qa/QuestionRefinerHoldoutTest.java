@@ -359,6 +359,7 @@ public class QuestionRefinerHoldoutTest {
         StringBuilder sb = new StringBuilder();
         sb.append("# Question refiner on the hold-out\n\n");
         sb.append("- embedding model: `").append(embeddingModel).append("`; chat model: `").append(chat.model()).append("`\n");
+        sb.append("- chat usage this run (cache hits ").append(chat.hits).append("): ").append(chat.usage()).append('\n');
         sb.append(String.format(Locale.ROOT, "- thresholds T=%.2f M=%.2f H=%.2f; menu: %d nearest intents × %d examples, %s; same-meaning judge %s%n",
                 t, m, h, shortlistWidth(), QuestionRefiner.EXAMPLES_PER_INTENT,
                 restExamples() > 0 ? "every other intent × " + restExamples() + " example" : "nothing else",

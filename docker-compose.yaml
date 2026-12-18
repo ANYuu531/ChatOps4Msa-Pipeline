@@ -31,6 +31,10 @@ services:
       # operator:  DEPENDENCY_EXAMPLE_REQUESTS_ENABLED=false docker compose up -d
       # Declared here because compose only forwards variables it is told about.
       - DEPENDENCY_EXAMPLE_REQUESTS_ENABLED=${DEPENDENCY_EXAMPLE_REQUESTS_ENABLED:-true}
+      # Another chat model on the same image, for the model comparison (blank = the one in
+      # application.properties):  MODEL=gpt-4.1 docker compose up -d
+      # The startup log prints "[INFO] chat model: …".
+      - OPENAI_API_MODEL_OVERRIDE=${MODEL:-}
     volumes:
       - /etc/localtime:/etc/localtime:ro
       # k6 is launched as a sibling container through the host's Docker daemon.

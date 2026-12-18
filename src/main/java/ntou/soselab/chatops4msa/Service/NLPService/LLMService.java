@@ -39,7 +39,12 @@ public class LLMService {
     public LLMService(Environment env, CapabilityGenerator capabilityGenerator, CapabilityConfigLoader configLoader) {
         this.OPENAI_API_URL = env.getProperty("openai.api.url");
         this.OPENAI_API_KEY = env.getProperty("openai.api.key");
-        this.OPENAI_API_MODEL = env.getProperty("openai.api.model");
+        // openai.api.model-override (env OPENAI_API_MODEL_OVERRIDE, forwarded by compose) picks
+        // another model without rebuilding the jar; blank means the packaged setting. Used
+        // to compare models on the same build (2026-12-18).
+        String override = env.getProperty("openai.api.model-override", "");
+        this.OPENAI_API_MODEL = override.isBlank() ? env.getProperty("openai.api.model") : override.trim();
+        System.out.println("[INFO] chat model: " + OPENAI_API_MODEL);
         String embeddingUrl = env.getProperty("openai.api.embedding-url");
         if (embeddingUrl == null || embeddingUrl.isBlank()) embeddingUrl = EmbeddingClient.deriveUrl(OPENAI_API_URL);
         this.embeddingClient = new EmbeddingClient(embeddingUrl, OPENAI_API_KEY,
@@ -183,6 +188,30 @@ public class LLMService {
         return allMessages.put(userMessage);
     }
 
+    /** Set once a model has refused the temperature parameter; later calls leave it out. */
+    private volatile boolean temperatureRefused = false;
+
+    /**
+     * Sends a chat request. Every call asks for temperature 0; some models accept only
+     * their default and answer 400 naming the parameter. For those the request is sent
+     * again without it (and later ones start without it), so the same build runs on
+     * either kind of model.
+     */
+    private ResponseEntity<String> post(RestTemplate restTemplate, JSONObject requestBody, HttpHeaders headers) {
+        if (temperatureRefused) requestBody.remove("temperature");
+        try {
+            return restTemplate.exchange(OPENAI_API_URL, HttpMethod.POST,
+                    new HttpEntity<>(requestBody.toString(), headers), String.class);
+        } catch (org.springframework.web.client.HttpClientErrorException.BadRequest e) {
+            if (!requestBody.has("temperature") || !e.getResponseBodyAsString().contains("temperature")) throw e;
+            temperatureRefused = true;
+            System.out.println("[INFO] " + OPENAI_API_MODEL + " does not accept temperature=0; sending without it");
+            requestBody.remove("temperature");
+            return restTemplate.exchange(OPENAI_API_URL, HttpMethod.POST,
+                    new HttpEntity<>(requestBody.toString(), headers), String.class);
+        }
+    }
+
     private String callAPI(JSONArray promptMessages) {
         RestTemplate restTemplate = newRestTemplate();
 
@@ -204,9 +233,7 @@ public class LLMService {
             throw new RuntimeException(e);
         }
 
-        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody.toString(), headers);
-
-        ResponseEntity<String> responseEntity = restTemplate.exchange(OPENAI_API_URL, HttpMethod.POST, requestEntity, String.class);
+        ResponseEntity<String> responseEntity = post(restTemplate, requestBody, headers);
         String completionString;
         try {
             JSONObject completionJSON = new JSONObject(responseEntity.getBody());
@@ -244,9 +271,7 @@ public class LLMService {
             throw new RuntimeException(e);
         }
 
-        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody.toString(), headers);
-
-        ResponseEntity<String> responseEntity = restTemplate.exchange(OPENAI_API_URL, HttpMethod.POST, requestEntity, String.class);
+        ResponseEntity<String> responseEntity = post(restTemplate, requestBody, headers);
         String completionString;
         try {
             JSONObject completionJSON = new JSONObject(responseEntity.getBody());
@@ -288,9 +313,7 @@ public class LLMService {
         } catch (JSONException e) {
             throw new RuntimeException(e);
         }
-
-        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody.toString(), headers);
-        ResponseEntity<String> responseEntity = restTemplate.exchange(OPENAI_API_URL, HttpMethod.POST, requestEntity, String.class);
+        ResponseEntity<String> responseEntity = post(restTemplate, requestBody, headers);
         try {
             JSONObject completionJSON = new JSONObject(responseEntity.getBody());
             int usedTokens = completionJSON.getJSONObject("usage").getInt("total_tokens");

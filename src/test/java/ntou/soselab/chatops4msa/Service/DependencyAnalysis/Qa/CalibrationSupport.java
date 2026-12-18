@@ -459,6 +459,14 @@ final class CalibrationSupport {
             return model;
         }
 
+        /** What the calls of this run cost: only the ones that were not in the cache. */
+        String usage() {
+            if (remote == null) return "no key: cache only";
+            return remote.calls() + " new calls, " + remote.promptTokens() + " prompt tokens, "
+                    + remote.completionTokens() + " completion tokens"
+                    + (remote.temperatureRefused() ? "; the model refused temperature=0 and ran at its default" : "");
+        }
+
         boolean isEmpty() {
             return entries.isEmpty();
         }

@@ -38,7 +38,7 @@ public final class ChatCompletions {
         String key = p.getProperty("openai.api.key", "");
         if (key.isBlank()) return null;
         return new ChatCompletions(p.getProperty("openai.api.url", "https://api.openai.com/v1/chat/completions"),
-                key, p.getProperty("openai.api.model", "gpt-3.5-turbo"));
+                key, System.getProperty("qa.chat-model", p.getProperty("openai.api.model", "gpt-3.5-turbo")));
     }
 
     public String model() {
@@ -97,7 +97,14 @@ public final class ChatCompletions {
         return send(body).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content");
     }
 
+    private boolean temperatureRefused;
+
+    public boolean temperatureRefused() {
+        return temperatureRefused;
+    }
+
     private JSONObject send(JSONObject body) throws Exception {
+        if (temperatureRefused) body.remove("temperature");
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + key)
@@ -105,6 +112,12 @@ public final class ChatCompletions {
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
                 .build();
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        // A model that accepts only its default temperature: the same request without the parameter.
+        if (response.statusCode() == 400 && body.has("temperature") && response.body().contains("temperature")) {
+            temperatureRefused = true;
+            body.remove("temperature");
+            return send(body);
+        }
         if (response.statusCode() / 100 != 2) throw new IllegalStateException("chat " + response.statusCode() + ": " + response.body());
         JSONObject json = new JSONObject(response.body());
         calls++;
