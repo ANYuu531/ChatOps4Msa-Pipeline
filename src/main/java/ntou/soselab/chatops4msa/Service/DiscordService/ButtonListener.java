@@ -281,7 +281,7 @@ public class ButtonListener extends ListenerAdapter {
 
         // A series of unattended runs: the operator's answers were written down once, so
         // the button takes them from that file instead of opening the form.
-        java.util.Map<String, String> onFile = OperatorAnswers.loadOrNull(OperatorAnswers.dirOrNull());
+        OperatorAnswers.Answers onFile = OperatorAnswers.loadOrNull(OperatorAnswers.dirOrNull());
         DependencyAnalysisStateStore.State state = stateStore.get(testerId);
         if (onFile != null && state != null) {
             event.reply(modalListener.accept(testerId, state, OperatorAnswers.answer(asks, onFile),

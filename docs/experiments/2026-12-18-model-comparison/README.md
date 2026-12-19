@@ -49,6 +49,24 @@ docker logs chatops4msa 2>&1 | grep "chat model"    # 確認實際用的模型
 | 模型 | 次 | 第一輪 | 被問的值（依序） | 回答幾次 | 「Changed before sending」拿掉了什麼 | 最後 | 停住的原因 |
 |---|---|---|---|---|---|---|---|
 | gpt-4.1-mini | 1 | 1/5（只有入口探測；腳本 0 步，全部等值） | username、password、account_num、amount、uuid | 1 | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7 |
+| gpt-4.1-mini | 2 | 1/5（同上） | username、password、account_num、contact_account_num、contact_label | 1（答案檔：前三個有值，後兩個留空） | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7 |
+| gpt-4.1-mini | 3 | 1/5（同上） | 同第 2 次 | 1（同第 2 次） | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7 |
+| gpt-4.1-mini | 4 | 1/5（同上） | 同第 2 次 | 1（同第 2 次） | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7 |
+| gpt-4.1-mini | 5 | 1/5（同上） | 第一批 username、password、account_num、amount、uuid；第二批 contact_account_num、contact_label | 2（第一批五個都有值；第二批兩個留空） | （附件沒讀到） | 7/7、資料層 5/5 | 第一批補值後 5/7（轉帳請求還在等第二批的值）；第二批留空後到 7/7 |
+| gpt-4.1-2025-04-14 | 1 | 1/5（同上） | 第一批 username、password、account_num（它指「登入者自己的帳號」）；第二批 recipient_account_num | 2（第一批三個都有值；第二批留空） | （附件沒讀到） | 7/7、資料層 5/5 | 第一批後 6/7（差 ledgerwriter→balancereader）；第二批留空後到 7/7 |
+| gpt-4.1-2025-04-14 | 2 | 1/5（同上） | username、password、account_num | 1（三個都有值） | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7。按 Provide values 時 bot 約兩分鐘沒回應（Discord 顯示未及時回應、沒有「Got it」那則回覆），之後自己續跑，只跑了一輪補充 |
+| gpt-4.1-2025-04-14 | 3 | 1/5（同上） | username、password、account_num（自己的帳號）、external_account_num、external_routing_num | 1（前三個有值，後兩個留空） | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7 |
+| gpt-4.1-2025-04-14 | 4 | 1/5（同上） | 第一批 username、password、account_num（自己的帳號）、recipient_account_num；第三輪又問 contact_account_num、contact_label | 2（第一批前三個有值、recipient_account_num 留空；第二批兩個留空） | （附件沒讀到） | **6/7**、資料層 5/5 | 沒到：補充輪一 6/7（差 ledgerwriter→balancereader），之後三輪都停在 6/7（第二輪照送、第三輪被擋著等 contact 兩個值、第四輪留空後照送）。收款帳號被問成 `recipient_account_num`／`contact_account_num`，答案檔只有 `account_num`，所以三個收款欄位都是留空；真的操作者答得出來，這一次沒到不能全算在模型上 |
+| gpt-4.1-2025-04-14 | 5 | 1/5（同上） | 同第 3 次 | 1（同第 3 次） | （附件沒讀到） | 7/7、資料層 5/5 | 補值後一輪就到 7/7 |
+| gpt-6-luna | 1 | 1/5（同上） | 第一批 username、password、recipient_account_num；第二批 own_account_num、external_account_num、external_routing_num | 2（第一批只有帳號密碼有值；其餘四個都留空） | （附件沒讀到） | **5/7**、資料層 5/5 | **不列入比較**：兩輪補充都停在 5/7（差 frontend→ledgerwriter、ledgerwriter→balancereader）。它唯一問的收款帳號叫 `recipient_account_num`，答案檔沒有這個名字，轉帳從頭到尾沒有收款帳號可用。量到的是答案檔認不認得變數名，不是模型。跑到這裡先停，`gpt-6-luna` 其餘四次等答案檔修好再跑 |
+
+`gpt-4.1-mini` 小計：5 次都到 7/7；操作者回答 1、1、1、1、2 次。
+
+`gpt-4.1-2025-04-14` 小計：5 次有 4 次到 7/7（第 4 次停在 6/7，見該列）；操作者回答 2、1、1、2、1 次。
+
+從 `gpt-4.1` 第 2 次起，bot 對按鈕和 `!exp` 訊息偶爾晚一到兩分鐘才回應（Discord 顯示「未及時回應」），之後自己接著做；原因要看機器 B 的 log，不影響量到的涵蓋率。
+
+第 2 次起是 `659612e`、答案檔作答、機器 B 的腳本重啟 pod。
 
 第 1 次的備註（12/18 17:42 送出，程式 `0d0f819`，pod 剛重啟）：
 
@@ -79,5 +97,18 @@ nohup bash docs/experiments/2026-12-18-model-comparison/traffic-driver.sh > expe
 - 進入點的 hosts 改寫在 `docker-compose.yaml` 的 `extra_hosts`，重建容器不會掉。
 
 這些是在第 1 次之後加的（第 1 次是 `0d0f819`、人工填表）。改動不碰腳本產生，只是把人工步驟換掉；第 1 次要不要在新版重跑，由使用者決定。
+
+### 答案檔改成看問題內容作答（2026-12-19 加）
+
+上面十一次用的答案檔只認變數名，而變數名是模型自己取的：`gpt-4.1-mini` 每次把收款帳號叫 `account_num`，`gpt-4.1` 有時把 `account_num` 當成登入者自己的帳號、收款帳號另叫 `recipient_account_num` 或 `contact_account_num`，`gpt-6-luna` 只問了 `recipient_account_num`。答案檔不認得的名字被當成「沒有這個值」，`gpt-4.1` 第 4 次（6/7）與 `gpt-6-luna` 第 1 次（5/7）都是這樣少了收款帳號。真的操作者看到問題就答得出來，所以那兩次量到的是答案檔，不是模型。
+
+答案檔多一種寫法：`正規表示式 => 值`，比對的是「變數名＋問題文字」（不分大小寫），規則先比、照檔案順序，都不符合才比名字。機器 B 的答案檔在原本五行前面加兩行：
+
+```
+(?=.*account)(?=.*(own|logged-in|belonging to \{\{username)) => 1011226111
+(?=.*account)(?=.*(recipient|contact|another|different|receive|pay)) => 1033623433
+```
+
+這兩條規則是看過上面十一次實際被問的句子之後寫的，等於事後替操作者補上判斷力；寫論文時要照實說明。因為操作者的行為變了，**上面十一次不列入比較，三個模型在新版上各重跑五次**（紀錄在下一節）。
 
 要報的數字：每個模型到 7/7 的次數／5、操作者平均回答幾次。5 次只能看出大的差別（例如 5/5 對 1/5），差一次不能下結論。
